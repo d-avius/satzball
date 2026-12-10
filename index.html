@@ -4,94 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Satzball – Badminton-Punktezähler</title>
-<meta name="claude:search" content="Satzball ist ein Badminton-Punktezähler für Tablet oder E-Book-Reader am Spielfeldrand. Zwei große farbige Spielfeldhälften mit riesigen Ziffern, Aufschlaganzeige mit Mini-Spielfeld, Satzpunkte, Pausen- und Satzende-Hinweise. Bedienung per Antippen, Bluetooth-Maus (Links-/Rechtsklick, Mausrad) oder Tastatur; E-Ink-Kontrastmodus. Ähnlich einer elektronischen Anzeigetafel oder Scoreboard-App.">
+<meta name="claude:search" content="Satzball ist ein Badminton-Punktezähler für Tablet oder E-Book-Reader am Spielfeldrand. Zwei große farbige Spielfeldhälften mit riesigen Ziffern, Aufschlaganzeige mit Mini-Spielfeld, Satzpunkte und Pausen. Gespeicherte Spiele ergeben eine Rangliste mit Elo-Wertung und eine Partner-Analyse für Doppel; Abgleich zweier Tablets per Datei. Bedienung per Antippen, Bluetooth-Maus oder Tastatur.">
+<meta name="theme-color" content="#121416">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Satzball">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
-<style>
-/* VOICE: a sports-hall scoreboard: loud, legible from 8 m, nothing decorative.
-   IDEA: the umpire's flip-score board, split by the net into two team fields.
-   PICTURE: the two halves themselves, digits filling them; a mini court shows who serves to whom.
-   COLOUR and TYPE: coral team / cobalt team in flat full-bleed fields, white digits; Barlow Condensed 800.
-   LAYOUT: thin status bar, two halves (stacked on portrait phones), slim footer with court and controls hint. */
-:root{color-scheme:light dark;--bg:light-dark(#f4f3ef,#121416);--ink:light-dark(#16181b,#f1f1ee);--mut:light-dark(#5d6168,#9ba1a9);--line:light-dark(#d9d6cf,#2b2f34);--a:#d9432f;--b:#1f57c8;--card:light-dark(#fff,#1c1f23)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow:hidden;display:grid;grid-template-rows:auto 1fr auto;height:100dvh;user-select:none;-webkit-user-select:none;touch-action:manipulation}
-button,select,input{font:inherit;color:inherit}
-header{position:relative;z-index:6;background:var(--bg);display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
-#brand{font:800 24px/1 'Barlow Condensed',sans-serif;letter-spacing:.01em;padding-right:10px;border-right:2px solid var(--line)}
-#info{font:600 22px/1 'Barlow Condensed',sans-serif;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-right:auto}
-.chip{font-size:17px;padding:4px 9px;border-radius:7px;color:#fff;font-variant-numeric:tabular-nums}
-.chip.ta{background:var(--a)}.chip.tb{background:var(--b)}
-#clock{font:600 20px/1 'Barlow Condensed',sans-serif;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
-.btn{min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--card);border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
-.btn:focus-visible{outline:3px solid var(--b);outline-offset:2px}
-.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.btn svg{width:20px;height:20px}
-#main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-.pan{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#fff;padding:14px;overflow:hidden;cursor:pointer;transition:filter .15s}
-.pan.ta{background:var(--a)}.pan.tb{background:var(--b)}
-.pan:not(.srv){filter:saturate(.75) brightness(.9)}
-.pan.hit{filter:brightness(1.25)}
-.nm{font:600 clamp(20px,3.4vw,38px)/1.1 'Barlow Condensed',sans-serif;text-align:center;opacity:.85}
-.nm i{font-style:normal;opacity:.5;margin:0 .3em}
-.nm .me{opacity:1;text-decoration:underline;text-underline-offset:.18em;text-decoration-thickness:3px}
-.num{font:800 min(50vh,36vw)/.82 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.dots{display:flex;gap:8px}
-.dots b{width:16px;height:16px;border:2.5px solid currentColor;border-radius:50%}
-.dots b.on{background:currentColor}
-.sv{min-height:34px;display:flex;align-items:center;gap:8px;font:600 clamp(18px,2.4vw,26px)/1 'Barlow Condensed',sans-serif}
-.sv svg{width:30px;height:30px}
-footer{display:flex;align-items:center;gap:16px;padding:8px 14px;border-top:1px solid var(--line)}
-#court{width:250px;height:100px;flex:none}
-#court text{font:600 12px Barlow,sans-serif;fill:var(--ink)}
-.hint{font-size:14px;color:var(--mut);display:grid;gap:2px}
-.hint b{color:var(--ink);font-weight:600}
-#ral{display:flex;gap:2px;flex-wrap:wrap;align-content:center;margin-left:auto;max-width:34%}
-#ral span{width:7px;height:18px;border-radius:2px}
-#ral .ta{background:var(--a)}#ral .tb{background:var(--b)}
-.ov{position:fixed;inset:0;display:none;place-items:center;background:rgb(0 0 0/.55);padding:16px;z-index:5}
-.ov.show{display:grid}
-.card{background:var(--card);color:var(--ink);border-radius:18px;padding:26px 28px;width:min(94vw,560px);max-height:92dvh;overflow:auto;text-align:center;box-shadow:0 20px 60px rgb(0 0 0/.35)}
-.card h2{font:800 44px/1.05 'Barlow Condensed',sans-serif;margin:0 0 6px;text-wrap:balance}
-.card p{margin:6px 0;color:var(--mut)}
-.cd{font:800 88px/1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;margin:10px 0}
-.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
-#cfg .card{text-align:left;width:min(94vw,640px)}
-#cfg h2{font-size:36px}
-fieldset{border:0;padding:0;margin:14px 0}
-legend{font-weight:600;margin-bottom:6px}
-.seg{display:flex;flex-wrap:wrap;gap:6px}
-.seg label{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;cursor:pointer}
-.seg input{position:absolute;opacity:0;width:1px;height:1px}
-.seg label:has(input:checked){background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.seg label:has(input:focus-visible){outline:3px solid var(--b)}
-.names{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-.names div{display:grid;gap:6px;padding:10px;border-radius:12px;border-left:6px solid var(--a);background:light-dark(#f6f4f0,#24282d)}
-.names div+div{border-left-color:var(--b)}
-.names input{min-height:44px;font-size:16px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
-.single .p2{display:none}
-.note{font-size:13px;color:var(--mut)}
-/* E-Ink: reines Schwarz/Weiß, keine Übergänge, Aufschlagseite invertiert */
-body.ink{--bg:#fff;--ink:#000;--mut:#000;--line:#000;--card:#fff;--a:#000;--b:#000}
-body.ink .pan{background:#fff;color:#000;filter:none;border:3px solid #000}
-body.ink .pan.srv{background:#000;color:#fff}
-body.ink .chip{background:#fff;color:#000;border:2px solid #000}
-body.ink .chip.w{background:#000;color:#fff}
-body.ink .ov{background:rgb(255 255 255/.7)}
-body.ink .card{border:3px solid #000;box-shadow:none}
-body.ink #ral{display:none}
-body.ink *{transition:none!important}
-@media (max-width:700px) and (orientation:portrait){
-  #main{grid-template-columns:none;grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
-  .num{font-size:min(28vh,60vw)}
-  .hint,#ral{display:none}
-  footer{justify-content:center}
-}
-@media (max-width:600px){#brand{display:none}.btn .lb{display:none}.names{grid-template-columns:none}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
@@ -101,7 +24,7 @@ body.ink *{transition:none!important}
   <button class="btn" id="bUndo" title="Rückgängig (Mausrad runter)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span class="lb">Zurück</span></button>
   <button class="btn" id="bSwap" title="Seiten tauschen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 4 3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7"/></svg><span class="lb">Seiten</span></button>
   <button class="btn" id="bFull" title="Vollbild"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-  <button class="btn" id="bCfg" title="Spiel &amp; Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="lb">Menü</span></button>
+  <button class="btn" id="bCfg" title="Neues Spiel, Auswertung, Spieler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="lb">Menü</span></button>
 </header>
 <main id="main">
   <section class="pan" id="p0" data-side="0"><div class="nm"></div><div class="num">0</div><div class="dots"></div><div class="sv"></div></section>
@@ -119,191 +42,100 @@ body.ink *{transition:none!important}
 
 <div class="ov" id="ov"><div class="card" id="ovc"></div></div>
 
-<div class="ov" id="cfg"><form class="card" id="cf">
-  <h2>Spiel &amp; Einstellungen</h2>
-  <div id="hist" class="note"></div>
-  <fieldset><legend>Spielart</legend><div class="seg">
-    <label><input type="radio" name="dbl" value="0">Einzel</label>
-    <label><input type="radio" name="dbl" value="1">Doppel</label></div></fieldset>
-  <fieldset><legend>Spieler</legend><div class="names" id="nms">
-    <div><input id="n00" placeholder="Team A, Spieler 1" maxlength="20"><input class="p2" id="n01" placeholder="Team A, Spieler 2" maxlength="20"></div>
-    <div><input id="n10" placeholder="Team B, Spieler 1" maxlength="20"><input class="p2" id="n11" placeholder="Team B, Spieler 2" maxlength="20"></div>
-  </div><p class="note">Spieler 1 steht zu Beginn im rechten Aufschlagfeld.</p></fieldset>
-  <fieldset><legend>Erster Aufschlag (bei neuem Spiel)</legend><div class="seg">
-    <label><input type="radio" name="first" value="0">Team A</label>
-    <label><input type="radio" name="first" value="1">Team B</label></div></fieldset>
-  <fieldset><legend>Gewinnsätze</legend><div class="seg">
-    <label><input type="radio" name="best" value="1">1 Satz</label>
-    <label><input type="radio" name="best" value="3">2 aus 3</label>
-    <label><input type="radio" name="best" value="5">3 aus 5</label></div></fieldset>
-  <fieldset><legend>Punkte pro Satz</legend><div class="seg">
-    <label><input type="radio" name="target" value="21">21 (max. 30)</label>
-    <label><input type="radio" name="target" value="15">15 (max. 21)</label>
-    <label><input type="radio" name="target" value="11">11 (max. 15)</label></div></fieldset>
-  <fieldset><legend>Doppelklick-Sperre</legend><div class="seg">
-    <label><input type="radio" name="lock" value="0">aus</label>
-    <label><input type="radio" name="lock" value="0.8">0,8 s</label>
-    <label><input type="radio" name="lock" value="1.5">1,5 s</label>
-    <label><input type="radio" name="lock" value="3">3 s</label></div>
-    <p class="note">Ignoriert weitere Punkte kurz nach einem Klick – gegen versehentliche Doppelklicks.</p></fieldset>
-  <fieldset><legend>Anzeige</legend><div class="seg">
-    <label><input type="radio" name="ink" value="0">Farbe</label>
-    <label><input type="radio" name="ink" value="1">E-Ink (Schwarz/Weiß)</label></div></fieldset>
-  <div class="row" style="justify-content:flex-start">
-    <button class="btn pri" type="submit" id="bApply">Übernehmen</button>
-    <button class="btn" type="button" id="bNew">Neues Spiel starten</button>
-    <button class="btn" type="button" id="bClose">Schließen</button>
+<div id="menu" role="dialog" aria-label="Menü">
+  <div class="mh">
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" data-tab="spiel">Neues Spiel</button>
+      <button class="tab" role="tab" data-tab="stat">Auswertung</button>
+      <button class="tab" role="tab" data-tab="spieler">Spieler &amp; Daten</button>
+    </div>
+    <button class="btn pri" id="mClose">Zum Spielstand</button>
   </div>
-</form></div>
+  <div class="mb">
+    <section id="t-spiel" class="wrap" hidden>
+      <form id="cf">
+        <div class="grid2">
+          <div>
+            <h3>Wer spielt?</h3>
+            <div class="seg">
+              <label><input type="radio" name="dbl" value="0">Einzel</label>
+              <label><input type="radio" name="dbl" value="1">Doppel</label>
+            </div>
+            <div id="teams" class="slots" style="margin-top:12px"></div>
+            <div class="row start">
+              <button type="button" class="btn" id="bMix">Zufällig mischen</button>
+              <button type="button" class="btn" id="bBal">Teams ausgleichen</button>
+              <button type="button" class="btn" id="bClr">Leeren</button>
+            </div>
+            <p class="note">Ein Name füllt den nächsten freien Platz, ein Platz wird durch Antippen wieder frei. Spieler 1 steht zu Beginn im rechten Aufschlagfeld.</p>
+            <div id="roster" class="roster"></div>
+            <div class="add"><input class="inp" id="qName" placeholder="Neuer Spieler" maxlength="24" autocomplete="off"><button type="button" class="btn" id="qAdd">Hinzufügen</button></div>
+          </div>
+          <div>
+            <h3>Regeln</h3>
+            <fieldset><legend>Erster Aufschlag</legend><div class="seg">
+              <label><input type="radio" name="first" value="0">Team A</label>
+              <label><input type="radio" name="first" value="1">Team B</label></div></fieldset>
+            <fieldset><legend>Gewinnsätze</legend><div class="seg">
+              <label><input type="radio" name="best" value="1">1 Satz</label>
+              <label><input type="radio" name="best" value="3">2 aus 3</label>
+              <label><input type="radio" name="best" value="5">3 aus 5</label></div></fieldset>
+            <fieldset><legend>Punkte pro Satz</legend><div class="seg">
+              <label><input type="radio" name="target" value="21">21 (max. 30)</label>
+              <label><input type="radio" name="target" value="15">15 (max. 21)</label>
+              <label><input type="radio" name="target" value="11">11 (max. 15)</label></div></fieldset>
+            <fieldset><legend>Doppelklick-Sperre</legend><div class="seg">
+              <label><input type="radio" name="lock" value="0">aus</label>
+              <label><input type="radio" name="lock" value="0.8">0,8 s</label>
+              <label><input type="radio" name="lock" value="1.5">1,5 s</label>
+              <label><input type="radio" name="lock" value="3">3 s</label></div></fieldset>
+            <fieldset><legend>Anzeige</legend><div class="seg">
+              <label><input type="radio" name="ink" value="0">Farbe</label>
+              <label><input type="radio" name="ink" value="1">E-Ink (Schwarz/Weiß)</label></div></fieldset>
+          </div>
+        </div>
+        <p id="sNote" class="msg" hidden></p>
+        <div class="row start">
+          <button type="submit" class="btn pri" id="bStart">Spiel starten</button>
+          <button type="button" class="btn" id="bApply">Übernehmen, Spielstand behalten</button>
+        </div>
+      </form>
+    </section>
 
+    <section id="t-stat" class="wrap" hidden></section>
+
+    <section id="t-spieler" class="wrap" hidden>
+      <div class="grid2">
+        <div>
+          <h3>Spielerliste</h3>
+          <div class="add"><input class="inp" id="pName" placeholder="Neuer Spieler" maxlength="24" autocomplete="off"><button type="button" class="btn" id="pAdd">Hinzufügen</button></div>
+          <div id="plist"></div>
+          <p class="note">Umbenennen ändert den Namen auch in alten Spielen. Ausgeblendete Spieler erscheinen nicht mehr bei „Neues Spiel“, ihre Spiele zählen weiter.</p>
+        </div>
+        <div>
+          <h3>Daten &amp; Abgleich</h3>
+          <p id="dInfo"></p>
+          <div class="row start">
+            <button type="button" class="btn pri" id="dExp">Exportieren</button>
+            <button type="button" class="btn" id="dShare" hidden>Teilen …</button>
+            <label class="btn" for="dFile">Importieren</label>
+            <input type="file" id="dFile" accept=".json,application/json" hidden>
+          </div>
+          <p id="dMsg" class="msg" hidden></p>
+          <h4>Zwei Tablets abgleichen</h4>
+          <p>Auf Tablet 1 exportieren, die Datei per Messenger, Cloud-Ordner oder USB auf Tablet 2 bringen und dort importieren. Danach umgekehrt, dann haben beide alle Spiele. Bereits vorhandene Spiele werden erkannt und nicht doppelt gezählt. Spieler mit gleichem Namen werden zusammengeführt.</p>
+          <h4>Sicherung</h4>
+          <p>Die Daten liegen nur in diesem Browser. Wer die Browserdaten löscht, löscht auch die Spiele. Deshalb ab und zu exportieren.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script src="app.js"></script>
 <script>
-{
-const $=s=>document.querySelector(s), K='bmz-v1', CAP={21:30,15:21,11:15};
-const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const SH='<svg viewBox="0 0 24 24"><path d="M5 2.5 12 14l7-11.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 2.5 12 14l3.5-11.5" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="12" cy="18" r="4" fill="currentColor"/></svg>';
-const CFG={names:[['Anna','Ben'],['Clara','David']],dbl:true,best:3,target:21,lock:0.8,ink:false,first:0};
-const fresh=cfg=>({cfg,sets:[],s:[0,0],srv:cfg.first,pos:[[0,1],[0,1]],swap:false,ral:[],start:null,done:-1,intD:false,ov:null});
-const demo=()=>Object.assign(fresh({...CFG}),{demo:true,sets:[{s:[21,17],w:0}],s:[12,14],srv:1,pos:[[1,0],[0,1]],swap:true,intD:true,start:Date.now()-31*60000,
-  ral:[0,1,1,0,0,1,1,1,0,1,0,0,1,1,0,1,0,1,1,0,0,1,0,1,0,1]});
-let st=null;try{st=JSON.parse(localStorage.getItem(K))}catch(e){}
-if(!st||!st.cfg||!Array.isArray(st.s))st=demo();
-let undo=[],redo=[],last=0,wl=null;
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
-const snap=()=>{undo.push(JSON.stringify(st));if(undo.length>600)undo.shift();redo=[]};
-const won=t=>st.sets.filter(x=>x.w===t).length;
-const L=()=>st.swap?1:0;
-const team=t=>(st.cfg.dbl?st.cfg.names[t]:[st.cfg.names[t][0]]).map(esc).join(' / ');
-const srvPlayer=t=>st.cfg.dbl?st.pos[t][st.s[t]%2]:0;
-const decisive=()=>st.sets.length===st.cfg.best-1;
-const mmss=ms=>{ms=Math.max(0,Math.ceil(ms/1000));return Math.floor(ms/60)+':'+String(ms%60).padStart(2,'0')};
-
-function point(t){
-  if(st.done>=0)return;
-  snap();
-  if(st.demo)st.demo=false;
-  if(!st.start)st.start=Date.now();
-  const o=1-t,T=st.cfg.target;
-  if(st.srv===t){if(st.cfg.dbl)st.pos[t].reverse()}else st.srv=t;
-  st.s[t]++;st.ral.push(t);
-  if((st.s[t]>=T&&st.s[t]-st.s[o]>=2)||st.s[t]>=CAP[T]){
-    st.sets.push({s:[...st.s],w:t});
-    if(won(t)>st.cfg.best/2){st.done=t;st.ov={k:'end'}}
-    else st.ov={k:'set',until:Date.now()+120000};
-  }else if(!st.intD&&st.s[t]===Math.ceil(T/2)&&st.s[o]<st.s[t]){
-    st.intD=true;const sw=decisive();if(sw)st.swap=!st.swap;
-    st.ov={k:'int',until:Date.now()+60000,sw};
-  }
-  save();render();
-  const p=$('#p'+(t^L()));p.classList.add('hit');setTimeout(()=>p.classList.remove('hit'),180);
-}
-function nextSet(){
-  snap();const w=st.sets[st.sets.length-1].w;
-  Object.assign(st,{s:[0,0],srv:w,pos:[[0,1],[0,1]],swap:!st.swap,intD:false,ral:[],ov:null});
-  save();render();
-}
-function doUndo(){if(!undo.length)return;redo.push(JSON.stringify(st));st=JSON.parse(undo.pop());save();render()}
-function doRedo(){if(!redo.length)return;undo.push(JSON.stringify(st));st=JSON.parse(redo.pop());save();render()}
-function side(sd){
-  const now=Date.now();if(now-last<st.cfg.lock*1000)return;last=now;wake();
-  if(st.ov){
-    if(st.ov.k==='set')return nextSet();
-    if(st.ov.k==='end')return;
-    st.ov=null;
-  }
-  point(sd^L());
-}
-
-function court(){
-  const c=st.cfg,ps=st.srv^L(),par=st.s[st.srv]%2,box=(sd,ct)=>sd===0?(ct?[10,10]:[10,50]):(ct?[125,50]:[125,10]);
-  let g='<rect x="10" y="10" width="230" height="80" fill="none" stroke="currentColor" stroke-width="2"/>'+
-    '<line x1="125" y1="4" x2="125" y2="96" stroke="currentColor" stroke-width="3"/>'+
-    '<line x1="10" y1="50" x2="240" y2="50" stroke="currentColor" stroke-width="1.2"/>';
-  if(st.done<0)[0,1].forEach(sd=>{
-    const t=sd^L(),isS=t===st.srv;
-    [0,1].forEach(ct=>{
-      const [x,y]=box(sd,ct),pl=c.dbl?st.pos[t][ct]:(ct===par?0:-1),act=ct===par;
-      if(act)g+=`<rect x="${x+2}" y="${y+2}" width="111" height="36" rx="4" fill="${isS?(t?'var(--b)':'var(--a)'):'none'}" stroke="${t?'var(--b)':'var(--a)'}" stroke-width="${isS?0:2.5}"/>`;
-      if(pl>=0)g+=`<text x="${x+57}" y="${y+25}" text-anchor="middle" ${act&&isS?'style="fill:#fff"':''}>${esc(c.names[t][pl])}${act&&isS?' ●':''}</text>`;
-    });
-  });
-  $('#court').innerHTML=g;$('#court').style.color='var(--mut)';
-}
-function render(){
-  const c=st.cfg,need=Math.ceil(c.best/2);
-  document.body.classList.toggle('ink',!!c.ink);
-  [0,1].forEach(sd=>{
-    const t=sd^L(),p=$('#p'+sd),isS=st.srv===t&&st.done<0,sp=isS?srvPlayer(t):-1;
-    p.className='pan '+(t?'tb':'ta')+(isS?' srv':'');
-    p.querySelector('.num').textContent=st.s[t];
-    p.querySelector('.nm').innerHTML=(c.dbl?c.names[t]:[c.names[t][0]]).map((n,i)=>`<span class="${i===sp?'me':''}">${esc(n)}</span>`).join('<i>/</i>');
-    p.querySelector('.dots').innerHTML=Array.from({length:need},(_,i)=>`<b class="${i<won(t)?'on':''}"></b>`).join('');
-    p.querySelector('.sv').innerHTML=isS?`${SH}Aufschlag von ${st.s[t]%2?'links':'rechts'}`:'';
-  });
-  const no=st.ov&&st.ov.k!=='int'?st.sets.length:st.sets.length+1,l=L();
-  $('#info').innerHTML=`<span>Satz ${no}</span>`+st.sets.map(x=>`<span class="chip ${x.w?'tb':'ta'} w">${x.s[l]}:${x.s[1-l]}</span>`).join('');
-  $('#ral').innerHTML=st.ral.map(t=>`<span class="${t?'tb':'ta'}"></span>`).join('');
-  $('#demo').textContent=st.demo?'Beispielstand geladen – Menü › Neues Spiel startet von vorn.':'';
-  court();overlay();tick();
-}
-function overlay(){
-  const o=st.ov,ov=$('#ov');ov.classList.toggle('show',!!o);if(!o)return;
-  const last=st.sets[st.sets.length-1];
-  if(o.k==='int')$('#ovc').innerHTML=`<h2>Pause</h2><p>Intervall bei ${Math.ceil(st.cfg.target/2)} Punkten${o.sw?' · <b>Seitenwechsel</b>':''}</p><div class="cd" data-u="${o.until}"></div><p>Der nächste Punkt (Klick/Tippen) setzt das Spiel fort.</p>`;
-  else if(o.k==='set')$('#ovc').innerHTML=`<h2>Satz ${st.sets.length} an ${team(last.w)}</h2><p>${last.s[last.w]}:${last.s[1-last.w]} · Sätze ${won(0)}:${won(1)} · danach Seitenwechsel</p><div class="cd" data-u="${o.until}"></div><p>Klick oder Tippen startet Satz ${st.sets.length+1}. Mausrad ↓ nimmt den letzten Punkt zurück.</p>`;
-  else $('#ovc').innerHTML=`<h2>Sieg für ${team(st.done)}</h2><p>${st.sets.map(x=>x.s[st.done]+':'+x.s[1-st.done]).join(' · ')}</p><p>Spieldauer ${st.start?Math.round((Date.now()-st.start)/60000)+' min':'–'}</p><div class="row"><button class="btn" id="oUndo">Letzten Punkt zurück</button><button class="btn pri" id="oNew">Neues Spiel</button></div>`;
-}
-function tick(){
-  $('#clock').textContent=st.start?Math.floor((Date.now()-st.start)/60000)+' min':'0 min';
-  const cd=$('#ovc .cd');if(cd){const r=+cd.dataset.u-Date.now();cd.textContent=r>0?mmss(r):'Weiter!'}
-}
-setInterval(tick,1000);
-
-async function wake(){if(wl||!navigator.wakeLock)return;try{wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}catch(e){}}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
-
-const isUI=e=>e.target.closest('header,footer button,#cfg,#ovc .row');
-document.addEventListener('contextmenu',e=>e.preventDefault());
-document.addEventListener('pointerup',e=>{
-  if(isUI(e)||$('#cfg').classList.contains('show'))return;
-  if(e.pointerType==='mouse'){
-    if(e.button===0)side(0);else if(e.button===2)side(1);else if(e.button===1)doUndo();
-  }else{const p=e.target.closest('.pan');if(p)side(+p.dataset.side);else if(st.ov&&st.ov.k==='set')nextSet();else if(st.ov&&st.ov.k==='int'){st.ov=null;save();render()}}
-});
-document.addEventListener('mousedown',e=>{if(e.button===1)e.preventDefault()});
-let wt=0;
-document.addEventListener('wheel',e=>{e.preventDefault();if($('#cfg').classList.contains('show'))return;const n=Date.now();if(n-wt<350)return;wt=n;e.deltaY>0?doUndo():doRedo()},{passive:false});
-document.addEventListener('keydown',e=>{
-  if(e.target.closest('input')||$('#cfg').classList.contains('show'))return;
-  const k=e.key;
-  if(['ArrowLeft','PageUp','a','A'].includes(k))side(0);
-  else if(['ArrowRight','PageDown','l','L'].includes(k))side(1);
-  else if(['Backspace','ArrowDown','z','Z'].includes(k))doUndo();
-  else if(['ArrowUp','y','Y'].includes(k))doRedo();
-  else if((k===' '||k==='Enter')&&st.ov&&st.ov.k==='set')nextSet();
-  else return;
-  e.preventDefault();
-});
-$('#ovc').addEventListener('click',e=>{if(e.target.id==='oUndo')doUndo();if(e.target.id==='oNew')openCfg()});
-$('#bUndo').onclick=doUndo;
-$('#bSwap').onclick=()=>{snap();st.swap=!st.swap;save();render()};
-$('#bFull').onclick=()=>{const d=document;(d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen?.())?.catch?.(()=>{})};
-
-const f=$('#cf'),radio=(n,v)=>{const r=f.querySelector(`input[name=${n}][value="${v}"]`);if(r)r.checked=true},val=n=>f.querySelector(`input[name=${n}]:checked`)?.value;
-function openCfg(){
-  const c=st.cfg;radio('dbl',c.dbl?1:0);radio('first',c.first);radio('best',c.best);radio('target',c.target);radio('lock',c.lock);radio('ink',c.ink?1:0);
-  [0,1].forEach(t=>[0,1].forEach(i=>$('#n'+t+i).value=c.names[t][i]));
-  $('#nms').classList.toggle('single',!c.dbl);
-  $('#hist').textContent=st.sets.length?'Bisher: '+st.sets.map((x,i)=>`Satz ${i+1} ${x.s[0]}:${x.s[1]}`).join(' · ')+' (Team A : Team B)':'Noch kein Satz beendet.';
-  $('#cfg').classList.add('show');
-}
-const readCfg=()=>({names:[0,1].map(t=>[0,1].map(i=>$('#n'+t+i).value.trim()||(t?'Team B':'Team A')+' '+(i+1))),dbl:val('dbl')==='1',best:+val('best'),target:+val('target'),lock:+val('lock'),ink:val('ink')==='1',first:+val('first')});
-f.addEventListener('change',e=>{if(e.target.name==='dbl')$('#nms').classList.toggle('single',e.target.value==='0')});
-f.addEventListener('submit',e=>{e.preventDefault();snap();st.cfg=readCfg();$('#cfg').classList.remove('show');save();render()});
-$('#bNew').onclick=()=>{snap();st=fresh(readCfg());$('#cfg').classList.remove('show');save();render()};
-$('#bClose').onclick=()=>$('#cfg').classList.remove('show');
-$('#bCfg').onclick=openCfg;
-render();
-}
+if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 </script>
 </body>
 </html>

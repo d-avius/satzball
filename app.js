@@ -126,25 +126,25 @@ function buildField(){
   ln(0,.46,13.4,.46)+ln(0,5.64,13.4,5.64)+ln(4.72,0,4.72,6.1)+ln(8.68,0,8.68,6.1)+ln(.76,0,.76,6.1)+ln(12.64,0,12.64,6.1)+
   ln(0,3.05,4.72,3.05)+ln(8.68,3.05,13.4,3.05)+ln(6.7,-.35,6.7,6.45,'net')+
   `<line id="arr" class="arr" marker-end="url(#ah)"/>`+
-  [0,1].map(sd=>{const x=sd?13.4-4.25:4.25;return `<text class="dg" id="d${sd}" x="${x}" y="3.12"></text><g id="dt${sd}" class="fdots"></g><text class="svl" id="sl${sd}" x="${x}" y="5.25"></text>`}).join('')+
-  [0,1].map(t=>[0,1].map(i=>`<g class="pl" id="c${t}${i}"><rect x="-.95" y="-.38" width="1.9" height=".76" rx=".38"/><text></text></g>`).join('')).join('');
+  [0,1].map(sd=>{const x=sd?13.4-2.6:2.6,h=sd?13.4-3.35:3.35;return `<text class="dg" id="d${sd}" x="${x}" y="2.92"></text><g id="dt${sd}" class="fdots"></g><text class="svl" id="sl${sd}" x="${h}" y="6.42"></text>`}).join('')+
+  [0,1].map(t=>[0,1].map(i=>`<g class="pl" id="c${t}${i}"><rect x="-1.65" y="-.56" width="3.3" height="1.12" rx=".56"/><text></text></g>`).join('')).join('');
 }
 buildField();
 function fbox(sd,ct,dbl){ // ct 0 = rechtes, 1 = linkes Aufschlagfeld (aus Sicht des Spielers)
   const x0=sd?8.68:(dbl?.76:0),x1=sd?(dbl?12.64:13.4):4.72,top=[dbl?0:.46,3.05],bot=[3.05,dbl?6.1:5.64];
   const yy=(sd===0)===(ct===0)?bot:top;
-  return {x:x0,y:yy[0],w:x1-x0,h:yy[1]-yy[0],cx:sd?x1-1.05:x0+1.05,cy:(yy[0]+yy[1])/2};
+  return {x:x0,y:yy[0],w:x1-x0,h:yy[1]-yy[0],cx:(x0+x1)/2,cy:(yy[0]+yy[1])/2};
 }
 const setR=(el,b)=>{el.setAttribute('x',b.x);el.setAttribute('y',b.y);el.setAttribute('width',b.w);el.setAttribute('height',b.h)};
-const short=n=>{n=String(n);return n.length>11?n.slice(0,10)+'…':n};
+const short=n=>{n=String(n);return n.length>16?n.slice(0,15)+'…':n};
 function fieldRender(){
   const c=st.cfg,dbl=c.dbl,need=Math.ceil(c.best/2),live=st.done<0,par=st.s[st.srv]%2,o=1-st.srv;
   [0,1].forEach(sd=>{
     const t=sd^L(),d=$('#d'+sd);
     d.textContent=st.s[t];d.setAttribute('class','dg '+(t?'tb':'ta'));
     $('#h'+sd).setAttribute('class','half '+(t?'tb':'ta'));
-    const x=sd?13.4-4.25:4.25;
-    $('#dt'+sd).innerHTML=Array.from({length:need},(_,i)=>`<circle cx="${x+(i-(need-1)/2)*.42}" cy=".95" r=".14" class="${i<won(t)?'on':''}"/>`).join('');
+    const x=sd?13.4-5.7:5.7;
+    $('#dt'+sd).innerHTML=Array.from({length:need},(_,i)=>`<circle cx="${x+(i-(need-1)/2)*.42}" cy="3.05" r=".14" class="${i<won(t)?'on':''}"/>`).join('');
     if(!flashing)$('#sl'+sd).textContent=live&&st.srv===t?`Aufschlag von ${par?'links':'rechts'}`:'';
     [0,1].forEach(i=>{
       const g=$('#c'+t+i),show=dbl||i===0;g.style.display=show?'':'none';if(!show||flashing)return;
@@ -152,7 +152,8 @@ function fieldRender(){
       const role=!live?'':t===st.srv&&ct===par?'srv':t===o&&ct===par?'rcv':'';
       g.style.transform=`translate(${b.cx}px,${b.cy}px)`;
       g.setAttribute('class',`pl ${t?'tb':'ta'} ${role}`);
-      g.querySelector('text').textContent=short(c.names[t][i])+(role==='srv'?' ●':'');
+      const tx=g.querySelector('text');tx.removeAttribute('textLength');tx.textContent=short(c.names[t][i])+(role==='srv'?' ●':'');
+      try{if(tx.getComputedTextLength()>3){tx.setAttribute('textLength',3);tx.setAttribute('lengthAdjust','spacingAndGlyphs')}}catch(e){}
     });
   });
   if(flashing)return;
@@ -161,7 +162,7 @@ function fieldRender(){
   ['bs','br'].forEach(id=>$('#'+id).style.display=live?'':'none');
   a.style.display=live?'':'none';
   const dx=br.cx-bs.cx,dy=br.cy-bs.cy,len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len;
-  a.setAttribute('x1',bs.cx+ux*1.05);a.setAttribute('y1',bs.cy+uy*1.05);a.setAttribute('x2',br.cx-ux*1.15);a.setAttribute('y2',br.cy-uy*1.15);
+  a.setAttribute('x1',bs.cx+ux*1.8);a.setAttribute('y1',bs.cy+uy*1.8);a.setAttribute('x2',br.cx-ux*1.9);a.setAttribute('y2',br.cy-uy*1.9);
 }
 /* Große Punktanzeige nach jedem Punkt (nur Spielfeld-Ansicht); danach startet die Aufschlag-Animation */
 function startFlash(t){

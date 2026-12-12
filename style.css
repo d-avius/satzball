@@ -187,3 +187,16 @@ body.cv #court{display:none}
 @keyframes dpop{0%{transform:scale(1.12)}100%{transform:scale(1)}}
 body.mono.light #field .pl,body.mono.light #field .pop{transition:none;animation:none}
 @media (prefers-reduced-motion:reduce){#field .pl{transition:none}#field .pop{animation:none}}
+
+/* Große Punktanzeige nach jedem Punkt */
+#flash{position:fixed;inset:0;z-index:7;display:grid;place-content:center;justify-items:center;background:rgb(0 0 0/.8);color:#fff;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .4s,visibility 0s .45s}
+#flash.show{opacity:1;visibility:visible;transition:opacity .2s}
+#flash .who{font:600 clamp(22px,3.6vw,44px)/1.1 'Barlow Condensed',sans-serif;margin-bottom:.2em;text-align:center}
+#flash .big{display:flex;align-items:center;gap:.06em;font:800 min(68vh,33vw)/.84 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;transform:scale(.32);transition:transform .45s cubic-bezier(.4,0,.6,1)}
+#flash.show .big{transform:scale(1);transition:transform .38s cubic-bezier(.2,1.25,.35,1)}
+#flash .big span{opacity:.5}#flash .big span.w{opacity:1}
+#flash .big i{font-style:normal;font-size:.55em;opacity:.5;margin-top:-.08em}
+body.mono.light #flash{background:rgb(255 255 255/.92);color:#000}
+body.mono.light #flash,body.mono.light #flash .big{transition:none}
+body.mono.light #flash .big{transform:none}
+@media (prefers-reduced-motion:reduce){#flash .big{transform:none;transition:none}}

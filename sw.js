@@ -1,6 +1,6 @@
 /* Satzball Service Worker: App offline verfügbar machen.
    Bei jeder Änderung an den App-Dateien VERSION erhöhen. */
-const VERSION = 'satzball-v4';
+const VERSION = 'satzball-v5';
 const CORE = ['./', './index.html', './style.css', './app.js', './manifest.webmanifest',
   './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png'];
 

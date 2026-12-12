@@ -37,7 +37,7 @@ const demo=()=>Object.assign(fresh({...RULES,view:'court',teams:[[null,null],[nu
    ral:[0,1,1,0,0,1,1,1,0,1,0,0,1,1,0,1,0,1,1,0,0,1,0,1,0,1]});
 let st=load(SK);
 if(!st||!st.cfg||!st.gid||!Array.isArray(st.s))st=demo();
-let undo=[],redo=[],last=0,wl=null;
+let undo=[],redo=[],last=0,wl=null,flashing=false,flashT=[];
 const nPer=()=>st.cfg.dbl?2:1;
 const recIds=()=>st.cfg.teams.map(t=>t.slice(0,nPer()));
 const isRec=()=>!st.demo&&recIds().every(t=>t.every(Boolean));
@@ -75,17 +75,18 @@ function point(t){
     st.intD=true;const sw=decisive();if(sw)st.swap=!st.swap;
     st.ov={k:'int',until:Date.now()+60000,sw};
   }
+  cancelFlash();const fl=viewOf(st.cfg)==='court'&&!st.ov;flashing=fl;
   save();render();
   const p=$('#p'+(t^L()));p.classList.add('hit');setTimeout(()=>p.classList.remove('hit'),180);
-  if(viewOf(st.cfg)==='court'){pop($('#d'+(t^L())),'pop');pop($('#arr'),'pop');pop($('#bs'),'pop')}
+  if(fl)startFlash(t);
 }
 function nextSet(){
   snap();const w=st.sets[st.sets.length-1].w;
   Object.assign(st,{s:[0,0],srv:w,pos:[[0,1],[0,1]],swap:!st.swap,intD:false,ral:[],ov:null});
   save();render();
 }
-function doUndo(){if(!undo.length)return;redo.push(JSON.stringify(st));st=JSON.parse(undo.pop());save();render()}
-function doRedo(){if(!redo.length)return;undo.push(JSON.stringify(st));st=JSON.parse(redo.pop());save();render()}
+function doUndo(){if(!undo.length)return;cancelFlash();redo.push(JSON.stringify(st));st=JSON.parse(undo.pop());save();render()}
+function doRedo(){if(!redo.length)return;cancelFlash();undo.push(JSON.stringify(st));st=JSON.parse(redo.pop());save();render()}
 function side(sd){
   const now=Date.now();if(now-last<st.cfg.lock*1000)return;last=now;wake();
   if(st.ov){
@@ -144,9 +145,9 @@ function fieldRender(){
     $('#h'+sd).setAttribute('class','half '+(t?'tb':'ta'));
     const x=sd?13.4-4.25:4.25;
     $('#dt'+sd).innerHTML=Array.from({length:need},(_,i)=>`<circle cx="${x+(i-(need-1)/2)*.42}" cy=".95" r=".14" class="${i<won(t)?'on':''}"/>`).join('');
-    $('#sl'+sd).textContent=live&&st.srv===t?`Aufschlag von ${par?'links':'rechts'}`:'';
+    if(!flashing)$('#sl'+sd).textContent=live&&st.srv===t?`Aufschlag von ${par?'links':'rechts'}`:'';
     [0,1].forEach(i=>{
-      const g=$('#c'+t+i),show=dbl||i===0;g.style.display=show?'':'none';if(!show)return;
+      const g=$('#c'+t+i),show=dbl||i===0;g.style.display=show?'':'none';if(!show||flashing)return;
       const ct=dbl?st.pos[t].indexOf(i):par,b=fbox(sd,ct,dbl);
       const role=!live?'':t===st.srv&&ct===par?'srv':t===o&&ct===par?'rcv':'';
       g.style.transform=`translate(${b.cx}px,${b.cy}px)`;
@@ -154,6 +155,7 @@ function fieldRender(){
       g.querySelector('text').textContent=short(c.names[t][i])+(role==='srv'?' ●':'');
     });
   });
+  if(flashing)return;
   const ss=st.srv^L(),bs=fbox(ss,par,dbl),br=fbox(1-ss,par,dbl),a=$('#arr');
   setR($('#bs'),bs);setR($('#br'),br);
   ['bs','br'].forEach(id=>$('#'+id).style.display=live?'':'none');
@@ -161,6 +163,15 @@ function fieldRender(){
   const dx=br.cx-bs.cx,dy=br.cy-bs.cy,len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len;
   a.setAttribute('x1',bs.cx+ux*1.05);a.setAttribute('y1',bs.cy+uy*1.05);a.setAttribute('x2',br.cx-ux*1.15);a.setAttribute('y2',br.cy-uy*1.15);
 }
+/* Große Punktanzeige nach jedem Punkt (nur Spielfeld-Ansicht); danach startet die Aufschlag-Animation */
+function startFlash(t){
+  const f=$('#flash'),a=L(),b=1-a,big=x=>`<span class="${x===t?'w':''}">${st.s[x]}</span>`;
+  f.innerHTML=`<div class="who">Punkt für ${team(t)}</div><div class="big">${big(a)}<i>:</i>${big(b)}</div>`;
+  f.classList.remove('show');void f.offsetWidth;f.classList.add('show');
+  flashT.push(setTimeout(()=>f.classList.remove('show'),1500));
+  flashT.push(setTimeout(()=>{flashing=false;render();pop($('#d'+(t^L())),'pop');pop($('#arr'),'pop');pop($('#bs'),'pop')},1950));
+}
+function cancelFlash(){flashT.forEach(clearTimeout);flashT=[];if(flashing){flashing=false;$('#flash').classList.remove('show')}}
 function pop(el,cls){el.classList.remove(cls);void el.getBoundingClientRect();el.classList.add(cls)}
 function render(){
   const c=st.cfg,need=Math.ceil(c.best/2);

@@ -126,8 +126,8 @@ function buildField(){
   ln(0,.46,13.4,.46)+ln(0,5.64,13.4,5.64)+ln(4.72,0,4.72,6.1)+ln(8.68,0,8.68,6.1)+ln(.76,0,.76,6.1)+ln(12.64,0,12.64,6.1)+
   ln(0,3.05,4.72,3.05)+ln(8.68,3.05,13.4,3.05)+ln(6.7,-.35,6.7,6.45,'net')+
   `<line id="arr" class="arr" marker-end="url(#ah)"/>`+
-  [0,1].map(sd=>{const x=sd?13.4-2.6:2.6,h=sd?13.4-3.35:3.35;return `<text class="dg" id="d${sd}" x="${x}" y="2.92"></text><g id="dt${sd}" class="fdots"></g><text class="svl" id="sl${sd}" x="${h}" y="6.42"></text>`}).join('')+
-  [0,1].map(t=>[0,1].map(i=>`<g class="pl" id="c${t}${i}"><rect x="-1.65" y="-.56" width="3.3" height="1.12" rx=".56"/><text></text></g>`).join('')).join('');
+  [0,1].map(sd=>{const x=sd?13.4-2.6:2.6,h=sd?13.4-3.35:3.35;return `<text class="dg" id="d${sd}" x="${x}" y="3.05" dy=".35em" text-anchor="middle"></text><text class="stl" x="${h-.2}" y="-.55" dy=".35em" text-anchor="end">Sätze</text><g id="dt${sd}" class="fdots"></g><text class="svl" id="sl${sd}" x="${h}" y="6.45" dy=".35em" text-anchor="middle"></text>`}).join('')+
+  [0,1].map(t=>[0,1].map(i=>`<g class="pl" id="c${t}${i}"><rect x="-1.65" y="-.56" width="3.3" height="1.12" rx=".56"/><text x="0" y="0" dy=".35em" text-anchor="middle"></text></g>`).join('')).join('');
 }
 buildField();
 function fbox(sd,ct,dbl){ // ct 0 = rechtes, 1 = linkes Aufschlagfeld (aus Sicht des Spielers)
@@ -143,8 +143,8 @@ function fieldRender(){
     const t=sd^L(),d=$('#d'+sd);
     d.textContent=st.s[t];d.setAttribute('class','dg '+(t?'tb':'ta'));
     $('#h'+sd).setAttribute('class','half '+(t?'tb':'ta'));
-    const x=sd?13.4-5.7:5.7;
-    $('#dt'+sd).innerHTML=Array.from({length:need},(_,i)=>`<circle cx="${x+(i-(need-1)/2)*.42}" cy="3.05" r=".14" class="${i<won(t)?'on':''}"/>`).join('');
+    const x=(sd?13.4-3.35:3.35)+.12;
+    $('#dt'+sd).innerHTML=Array.from({length:need},(_,i)=>`<circle cx="${x+.2+i*.5}" cy="-.55" r=".18" class="${i<won(t)?'on':''}"/>`).join('');
     if(!flashing)$('#sl'+sd).textContent=live&&st.srv===t?`Aufschlag von ${par?'links':'rechts'}`:'';
     [0,1].forEach(i=>{
       const g=$('#c'+t+i),show=dbl||i===0;g.style.display=show?'':'none';if(!show||flashing)return;
@@ -152,7 +152,7 @@ function fieldRender(){
       const role=!live?'':t===st.srv&&ct===par?'srv':t===o&&ct===par?'rcv':'';
       g.style.transform=`translate(${b.cx}px,${b.cy}px)`;
       g.setAttribute('class',`pl ${t?'tb':'ta'} ${role}`);
-      const tx=g.querySelector('text');tx.removeAttribute('textLength');tx.textContent=short(c.names[t][i])+(role==='srv'?' ●':'');
+      const tx=g.querySelector('text');tx.removeAttribute('textLength');tx.textContent=short(c.names[t][i]);
       try{if(tx.getComputedTextLength()>3){tx.setAttribute('textLength',3);tx.setAttribute('lengthAdjust','spacingAndGlyphs')}}catch(e){}
     });
   });

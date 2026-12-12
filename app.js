@@ -32,7 +32,7 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 const RULES={dbl:true,best:3,target:21,lock:0.8,theme:'dark',first:0};
 const theme=c=>c.theme||(c.ink?'light':'dark');
 const fresh=cfg=>({cfg,gid:uid(),sets:[],s:[0,0],srv:cfg.first,pos:[[0,1],[0,1]],swap:false,ral:[],start:null,done:-1,intD:false,ov:null});
-const demo=()=>Object.assign(fresh({...RULES,teams:[[null,null],[null,null]],names:[['Anna','Ben'],['Clara','David']]}),
+const demo=()=>Object.assign(fresh({...RULES,view:'court',teams:[[null,null],[null,null]],names:[['Anna','Ben'],['Clara','David']]}),
   {demo:true,sets:[{s:[21,17],w:0}],s:[12,14],srv:1,pos:[[1,0],[0,1]],swap:true,intD:true,start:Date.now()-31*60000,
    ral:[0,1,1,0,0,1,1,1,0,1,0,0,1,1,0,1,0,1,1,0,0,1,0,1,0,1]});
 let st=load(SK);
@@ -77,6 +77,7 @@ function point(t){
   }
   save();render();
   const p=$('#p'+(t^L()));p.classList.add('hit');setTimeout(()=>p.classList.remove('hit'),180);
+  if(viewOf(st.cfg)==='court'){pop($('#d'+(t^L())),'pop');pop($('#arr'),'pop');pop($('#bs'),'pop')}
 }
 function nextSet(){
   snap();const w=st.sets[st.sets.length-1].w;
@@ -112,6 +113,55 @@ function court(){
   });
   $('#court').innerHTML=g;$('#court').style.color='var(--mut)';
 }
+/* ---------- Spielfeld-Ansicht: echtes Badmintonfeld (13,40 × 6,10 m) mit Spielerpositionen ---------- */
+const FD=$('#field'),SVGNS='http://www.w3.org/2000/svg';
+const viewOf=c=>c.view||'num';
+function buildField(){
+  const ln=(x1,y1,x2,y2,c='ln')=>`<line class="${c}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+  FD.innerHTML=`<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="ahd"/></marker></defs>
+  <rect class="half" id="h0" x="0" y="0" width="6.7" height="6.1"/><rect class="half" id="h1" x="6.7" y="0" width="6.7" height="6.1"/>
+  <rect class="bx s" id="bs" rx=".08"/><rect class="bx r" id="br" rx=".08"/>
+  <rect class="ln" x="0" y="0" width="13.4" height="6.1" fill="none"/>`+
+  ln(0,.46,13.4,.46)+ln(0,5.64,13.4,5.64)+ln(4.72,0,4.72,6.1)+ln(8.68,0,8.68,6.1)+ln(.76,0,.76,6.1)+ln(12.64,0,12.64,6.1)+
+  ln(0,3.05,4.72,3.05)+ln(8.68,3.05,13.4,3.05)+ln(6.7,-.35,6.7,6.45,'net')+
+  `<line id="arr" class="arr" marker-end="url(#ah)"/>`+
+  [0,1].map(sd=>{const x=sd?13.4-4.25:4.25;return `<text class="dg" id="d${sd}" x="${x}" y="3.12"></text><g id="dt${sd}" class="fdots"></g><text class="svl" id="sl${sd}" x="${x}" y="5.25"></text>`}).join('')+
+  [0,1].map(t=>[0,1].map(i=>`<g class="pl" id="c${t}${i}"><rect x="-.95" y="-.38" width="1.9" height=".76" rx=".38"/><text></text></g>`).join('')).join('');
+}
+buildField();
+function fbox(sd,ct,dbl){ // ct 0 = rechtes, 1 = linkes Aufschlagfeld (aus Sicht des Spielers)
+  const x0=sd?8.68:(dbl?.76:0),x1=sd?(dbl?12.64:13.4):4.72,top=[dbl?0:.46,3.05],bot=[3.05,dbl?6.1:5.64];
+  const yy=(sd===0)===(ct===0)?bot:top;
+  return {x:x0,y:yy[0],w:x1-x0,h:yy[1]-yy[0],cx:sd?x1-1.05:x0+1.05,cy:(yy[0]+yy[1])/2};
+}
+const setR=(el,b)=>{el.setAttribute('x',b.x);el.setAttribute('y',b.y);el.setAttribute('width',b.w);el.setAttribute('height',b.h)};
+const short=n=>{n=String(n);return n.length>11?n.slice(0,10)+'…':n};
+function fieldRender(){
+  const c=st.cfg,dbl=c.dbl,need=Math.ceil(c.best/2),live=st.done<0,par=st.s[st.srv]%2,o=1-st.srv;
+  [0,1].forEach(sd=>{
+    const t=sd^L(),d=$('#d'+sd);
+    d.textContent=st.s[t];d.setAttribute('class','dg '+(t?'tb':'ta'));
+    $('#h'+sd).setAttribute('class','half '+(t?'tb':'ta'));
+    const x=sd?13.4-4.25:4.25;
+    $('#dt'+sd).innerHTML=Array.from({length:need},(_,i)=>`<circle cx="${x+(i-(need-1)/2)*.42}" cy=".95" r=".14" class="${i<won(t)?'on':''}"/>`).join('');
+    $('#sl'+sd).textContent=live&&st.srv===t?`Aufschlag von ${par?'links':'rechts'}`:'';
+    [0,1].forEach(i=>{
+      const g=$('#c'+t+i),show=dbl||i===0;g.style.display=show?'':'none';if(!show)return;
+      const ct=dbl?st.pos[t].indexOf(i):par,b=fbox(sd,ct,dbl);
+      const role=!live?'':t===st.srv&&ct===par?'srv':t===o&&ct===par?'rcv':'';
+      g.style.transform=`translate(${b.cx}px,${b.cy}px)`;
+      g.setAttribute('class',`pl ${t?'tb':'ta'} ${role}`);
+      g.querySelector('text').textContent=short(c.names[t][i])+(role==='srv'?' ●':'');
+    });
+  });
+  const ss=st.srv^L(),bs=fbox(ss,par,dbl),br=fbox(1-ss,par,dbl),a=$('#arr');
+  setR($('#bs'),bs);setR($('#br'),br);
+  ['bs','br'].forEach(id=>$('#'+id).style.display=live?'':'none');
+  a.style.display=live?'':'none';
+  const dx=br.cx-bs.cx,dy=br.cy-bs.cy,len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len;
+  a.setAttribute('x1',bs.cx+ux*1.05);a.setAttribute('y1',bs.cy+uy*1.05);a.setAttribute('x2',br.cx-ux*1.15);a.setAttribute('y2',br.cy-uy*1.15);
+}
+function pop(el,cls){el.classList.remove(cls);void el.getBoundingClientRect();el.classList.add(cls)}
 function render(){
   const c=st.cfg,need=Math.ceil(c.best/2);
   const th=theme(c);document.body.classList.toggle('mono',th!=='color');document.body.classList.toggle('light',th==='light');
@@ -128,7 +178,8 @@ function render(){
   $('#info').innerHTML=`<span>Satz ${no}</span>`+st.sets.map(x=>`<span class="chip ${x.w?'tb':'ta'} w">${x.s[l]}:${x.s[1-l]}</span>`).join('');
   $('#ral').innerHTML=st.ral.map(t=>`<span class="${t?'tb':'ta'}"></span>`).join('');
   $('#demo').textContent=st.demo?'Beispielstand, wird nicht gespeichert. Menü › Neues Spiel startet ein echtes Spiel.':'';
-  court();overlay();tick();
+  const cv=viewOf(c)==='court';document.body.classList.toggle('cv',cv);
+  if(cv)fieldRender();else court();overlay();tick();
 }
 function overlay(){
   const o=st.ov,ov=$('#ov');ov.classList.toggle('show',!!o);if(!o)return;
@@ -156,8 +207,9 @@ document.addEventListener('pointerup',e=>{
   if(e.pointerType==='mouse'){
     if(e.button===0)side(0);else if(e.button===2)side(1);else if(e.button===1)doUndo();
   }else{
-    const p=e.target.closest('.pan');
-    if(p)side(+p.dataset.side);
+    const p=e.target.closest('.pan'),fd=e.target.closest('#field');
+    if(fd&&!st.ov){const r=fd.getBoundingClientRect();side(e.clientX<r.left+r.width/2?0:1)}
+    else if(p)side(+p.dataset.side);
     else if(st.ov&&st.ov.k==='set')nextSet();
     else if(st.ov&&st.ov.k==='int'){st.ov=null;save();render()}
   }
@@ -206,7 +258,7 @@ let dr=null;
 function initSetup(){
   const c=st.cfg;
   dr={teams:st.demo?[[null,null],[null,null]]:c.teams.map(t=>[...t])};
-  radio('dbl',c.dbl?1:0);radio('first',c.first);radio('best',c.best);radio('target',c.target);radio('lock',c.lock);radio('theme',theme(c));
+  radio('dbl',c.dbl?1:0);radio('first',c.first);radio('best',c.best);radio('target',c.target);radio('lock',c.lock);radio('theme',theme(c));radio('view',viewOf(c));
   note('');rSetup();
 }
 const drDbl=()=>val('dbl')==='1';
@@ -247,7 +299,7 @@ $('#bBal').onclick=()=>{
 function cfgFromForm(){
   const dbl=drDbl(),n=dbl?2:1;
   const teams=dr.teams.map(t=>[t[0],dbl?t[1]:null]);
-  return {dbl,best:+val('best'),target:+val('target'),lock:+val('lock'),theme:val('theme'),first:+val('first'),
+  return {dbl,best:+val('best'),target:+val('target'),lock:+val('lock'),theme:val('theme'),view:val('view'),first:+val('first'),
     teams,names:teams.map((t,ti)=>t.map((id,i)=>i<n?(player(id)?.name||`Team ${ti?'B':'A'}`):''))};
 }
 f.addEventListener('submit',e=>{

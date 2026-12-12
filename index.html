@@ -29,6 +29,7 @@
 <main id="main">
   <section class="pan" id="p0" data-side="0"><div class="nm"></div><div class="num">0</div><div class="dots"></div><div class="sv"></div></section>
   <section class="pan" id="p1" data-side="1"><div class="nm"></div><div class="num">0</div><div class="dots"></div><div class="sv"></div></section>
+  <svg id="field" viewBox="-0.45 -0.6 14.3 7.3" preserveAspectRatio="xMidYMid meet" aria-label="Spielfeld mit Spielerpositionen"></svg>
 </main>
 <footer>
   <svg id="court" viewBox="0 0 250 100" aria-label="Aufschlagfelder"></svg>
@@ -89,7 +90,10 @@
               <label><input type="radio" name="lock" value="0.8">0,8 s</label>
               <label><input type="radio" name="lock" value="1.5">1,5 s</label>
               <label><input type="radio" name="lock" value="3">3 s</label></div></fieldset>
-            <fieldset><legend>Anzeige</legend><div class="seg">
+            <fieldset><legend>Ansicht</legend><div class="seg">
+              <label><input type="radio" name="view" value="num">Große Zahlen</label>
+              <label><input type="radio" name="view" value="court">Spielfeld</label></div></fieldset>
+            <fieldset><legend>Farben</legend><div class="seg">
               <label><input type="radio" name="theme" value="dark">Schwarz</label>
               <label><input type="radio" name="theme" value="light">Weiß (E-Ink)</label>
               <label><input type="radio" name="theme" value="color">Farbe</label></div></fieldset>

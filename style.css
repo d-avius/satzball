@@ -155,3 +155,35 @@ body.mono .btn{background:var(--bg)}
 body.mono .btn.pri{background:var(--ink);color:var(--bg)}
 body.mono.light .team,body.mono.light .msg{border:2px solid #000}
 body.mono.light *{transition:none!important}
+
+/* Spielfeld-Ansicht */
+:root{--fa:var(--a);--fb:var(--b);--fl:rgb(255 255 255/.8);--fi:#fff;--chip:rgb(0 0 0/.28);--st:#16181b}
+body.mono{--fa:var(--bg);--fb:var(--bg);--fl:var(--mut);--fi:var(--ink);--chip:var(--bg);--st:var(--bg)}
+#main{position:relative}
+#field{position:absolute;inset:0;width:100%;height:100%;display:none;cursor:pointer}
+body.cv #field{display:block}
+body.cv .pan{visibility:hidden}
+body.cv #court{display:none}
+#field .half.ta{fill:var(--fa)}#field .half.tb{fill:var(--fb)}
+#field .ln{stroke:var(--fl);stroke-width:.05;fill:none}
+#field .net{stroke:var(--fi);stroke-width:.1}
+#field .dg{font:800 3.5px/1 'Barlow Condensed',sans-serif;fill:var(--fi);text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke-width:.16;stroke-linejoin:round;font-variant-numeric:tabular-nums;transform-box:fill-box;transform-origin:center}
+#field .dg.ta{stroke:var(--fa)}#field .dg.tb{stroke:var(--fb)}
+#field .fdots circle{fill:none;stroke:var(--fi);stroke-width:.06}#field .fdots circle.on{fill:var(--fi)}
+#field .svl{font:600 .42px 'Barlow Condensed',sans-serif;fill:var(--fi);text-anchor:middle;dominant-baseline:central}
+#field .bx.s{fill:var(--fi);fill-opacity:.16}
+#field .bx.r{fill:none;stroke:var(--fi);stroke-width:.06;stroke-dasharray:.18 .12}
+#field .arr{stroke:var(--fi);stroke-width:.07;stroke-dasharray:.22 .14}
+#field .ahd{fill:var(--fi)}
+#field .pl{transition:transform .55s cubic-bezier(.3,.7,.2,1)}
+#field .pl rect{fill:var(--chip);stroke:var(--fi);stroke-width:.04}
+#field .pl text{font:600 .4px Barlow,sans-serif;fill:var(--fi);text-anchor:middle;dominant-baseline:central}
+#field .pl.srv rect{fill:var(--fi);stroke-width:0}
+#field .pl.srv text{fill:var(--st)}
+#field .pl.rcv rect{stroke-width:.1}
+#field .pop{animation:fpop .5s ease-out}
+#field .dg.pop{animation:dpop .45s ease-out}
+@keyframes fpop{from{opacity:0}to{opacity:1}}
+@keyframes dpop{0%{transform:scale(1.12)}100%{transform:scale(1)}}
+body.mono.light #field .pl,body.mono.light #field .pop{transition:none;animation:none}
+@media (prefers-reduced-motion:reduce){#field .pl{transition:none}#field .pop{animation:none}}

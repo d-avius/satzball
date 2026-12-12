@@ -36,6 +36,7 @@ Mit der Maus muss man nicht zielen, nur die richtige Taste drücken. Eine einste
 - Unbegrenztes Rückgängig/Wiederholen, Punkteverlauf, Satzergebnisse, Spieldauer.
 - Spielerliste: Spieler werden beim neuen Spiel ausgewählt statt getippt. Teams lassen sich zufällig mischen oder nach Wertung ausgleichen. Revanche mit einem Klick.
 - Die Teamfarben wandern beim Seitenwechsel mit.
+- **Zwei Ansichten:** „Große Zahlen“ oder „Spielfeld“. Die Spielfeld-Ansicht zeigt ein maßstabsgetreues Badmintonfeld mit allen Linien. Nach jedem Punkt laufen die Spieler-Markierungen in ihre neuen Aufschlagfelder; Aufschläger, Rückschläger, beide Aufschlagfelder und die Aufschlagrichtung sind hervorgehoben.
 - **Drei Anzeigen:** „Schwarz“ (Standard: weiße Schrift auf Schwarz), „Weiß“ für E-Ink (dieselbe Gestaltung umgekehrt, ohne Animationen) und „Farbe“. Die aufschlagende Seite erkennt man an einem Balken oben und der Markierung „Aufschlag von rechts/links“.
 - Der laufende Spielstand übersteht ein Neuladen.
 - Bildschirm bleibt an (Wake Lock API), Vollbild-Taste.

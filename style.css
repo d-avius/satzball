@@ -63,16 +63,6 @@ legend{font-weight:600;margin-bottom:6px}
 .names input{min-height:44px;font-size:16px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
 .single .p2{display:none}
 .note{font-size:13px;color:var(--mut)}
-/* E-Ink: reines Schwarz/Weiß, keine Übergänge, Aufschlagseite invertiert */
-body.ink{--bg:#fff;--ink:#000;--mut:#000;--line:#000;--card:#fff;--a:#000;--b:#000}
-body.ink .pan{background:#fff;color:#000;filter:none;border:3px solid #000}
-body.ink .pan.srv{background:#000;color:#fff}
-body.ink .chip{background:#fff;color:#000;border:2px solid #000}
-body.ink .chip.w{background:#000;color:#fff}
-body.ink .ov{background:rgb(255 255 255/.7)}
-body.ink .card{border:3px solid #000;box-shadow:none}
-body.ink #ral{display:none}
-body.ink *{transition:none!important}
 @media (max-width:700px) and (orientation:portrait){
   #main{grid-template-columns:none;grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
   .num{font-size:min(28vh,60vw)}
@@ -144,5 +134,24 @@ tr.dim td{color:var(--mut)}
   .slots{grid-template-columns:none}
   .pl{grid-template-columns:minmax(0,1fr) auto}.pl .cnt{display:none}
 }
-body.ink .tab[aria-selected=true]{background:#000;color:#fff}
-body.ink .team,body.ink .msg{background:#fff;border:2px solid #000}
+
+/* Schwarz/Weiß-Design: „Schwarz“ (Standard) und „Weiß“ für E-Ink – gleiche Gestaltung, Farben vertauscht */
+:root{--on:#fff}
+body.mono{--bg:#000;--ink:#fff;--mut:#9a9a9a;--line:#333;--card:#0c0c0c;--soft:#161616;--a:#fff;--b:#9a9a9a;--pos:#fff;--neg:#9a9a9a;--on:#000;color-scheme:dark}
+body.mono.light{--bg:#fff;--ink:#000;--mut:#555;--line:#000;--card:#fff;--soft:#fff;--a:#000;--b:#777;--pos:#000;--neg:#555;--on:#fff;color-scheme:light}
+body.mono .pan{background:var(--bg);color:var(--ink);filter:none;transition:background .15s}
+body.mono .pan+.pan{border-left:4px solid var(--ink)}
+body.mono .pan.srv::before{content:"";position:absolute;inset:0 0 auto;height:12px;background:var(--ink)}
+body.mono .pan.hit{background:var(--soft)}
+body.mono .pan.srv .sv{background:var(--ink);color:var(--bg);padding:6px 16px 6px 10px;border-radius:999px}
+body.mono .nm{opacity:1}
+body.mono .dots b{border-color:var(--ink)}
+body.mono .chip{background:none;color:var(--ink);border:2px solid var(--ink)}
+body.mono #ral .ta{background:var(--a)}body.mono #ral .tb{background:var(--b)}
+body.mono .ov{background:rgb(0 0 0/.72)}
+body.mono.light .ov{background:rgb(255 255 255/.8)}
+body.mono .card{border:2px solid var(--ink);box-shadow:none}
+body.mono .btn{background:var(--bg)}
+body.mono .btn.pri{background:var(--ink);color:var(--bg)}
+body.mono.light .team,body.mono.light .msg{border:2px solid #000}
+body.mono.light *{transition:none!important}

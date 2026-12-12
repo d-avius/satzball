@@ -29,7 +29,8 @@ function addPlayer(name){
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 
 /* ---------- Laufendes Spiel ---------- */
-const RULES={dbl:true,best:3,target:21,lock:0.8,ink:false,first:0};
+const RULES={dbl:true,best:3,target:21,lock:0.8,theme:'dark',first:0};
+const theme=c=>c.theme||(c.ink?'light':'dark');
 const fresh=cfg=>({cfg,gid:uid(),sets:[],s:[0,0],srv:cfg.first,pos:[[0,1],[0,1]],swap:false,ral:[],start:null,done:-1,intD:false,ov:null});
 const demo=()=>Object.assign(fresh({...RULES,teams:[[null,null],[null,null]],names:[['Anna','Ben'],['Clara','David']]}),
   {demo:true,sets:[{s:[21,17],w:0}],s:[12,14],srv:1,pos:[[1,0],[0,1]],swap:true,intD:true,start:Date.now()-31*60000,
@@ -106,14 +107,15 @@ function court(){
     [0,1].forEach(ct=>{
       const [x,y]=box(sd,ct),pl=c.dbl?st.pos[t][ct]:(ct===par?0:-1),act=ct===par;
       if(act)g+=`<rect x="${x+2}" y="${y+2}" width="111" height="36" rx="4" fill="${isS?(t?'var(--b)':'var(--a)'):'none'}" stroke="${t?'var(--b)':'var(--a)'}" stroke-width="${isS?0:2.5}"/>`;
-      if(pl>=0)g+=`<text x="${x+57}" y="${y+25}" text-anchor="middle" ${act&&isS?'style="fill:#fff"':''}>${esc(c.names[t][pl])}${act&&isS?' ●':''}</text>`;
+      if(pl>=0)g+=`<text x="${x+57}" y="${y+25}" text-anchor="middle" ${act&&isS?'style="fill:var(--on)"':''}>${esc(c.names[t][pl])}${act&&isS?' ●':''}</text>`;
     });
   });
   $('#court').innerHTML=g;$('#court').style.color='var(--mut)';
 }
 function render(){
   const c=st.cfg,need=Math.ceil(c.best/2);
-  document.body.classList.toggle('ink',!!c.ink);
+  const th=theme(c);document.body.classList.toggle('mono',th!=='color');document.body.classList.toggle('light',th==='light');
+  document.querySelector('meta[name=theme-color]').content=th==='light'?'#ffffff':th==='dark'?'#000000':'#121416';
   [0,1].forEach(sd=>{
     const t=sd^L(),p=$('#p'+sd),isS=st.srv===t&&st.done<0,sp=isS?srvPlayer(t):-1;
     p.className='pan '+(t?'tb':'ta')+(isS?' srv':'');
@@ -204,7 +206,7 @@ let dr=null;
 function initSetup(){
   const c=st.cfg;
   dr={teams:st.demo?[[null,null],[null,null]]:c.teams.map(t=>[...t])};
-  radio('dbl',c.dbl?1:0);radio('first',c.first);radio('best',c.best);radio('target',c.target);radio('lock',c.lock);radio('ink',c.ink?1:0);
+  radio('dbl',c.dbl?1:0);radio('first',c.first);radio('best',c.best);radio('target',c.target);radio('lock',c.lock);radio('theme',theme(c));
   note('');rSetup();
 }
 const drDbl=()=>val('dbl')==='1';
@@ -245,7 +247,7 @@ $('#bBal').onclick=()=>{
 function cfgFromForm(){
   const dbl=drDbl(),n=dbl?2:1;
   const teams=dr.teams.map(t=>[t[0],dbl?t[1]:null]);
-  return {dbl,best:+val('best'),target:+val('target'),lock:+val('lock'),ink:val('ink')==='1',first:+val('first'),
+  return {dbl,best:+val('best'),target:+val('target'),lock:+val('lock'),theme:val('theme'),first:+val('first'),
     teams,names:teams.map((t,ti)=>t.map((id,i)=>i<n?(player(id)?.name||`Team ${ti?'B':'A'}`):''))};
 }
 f.addEventListener('submit',e=>{

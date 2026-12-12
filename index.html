@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Satzball – Badminton-Punktezähler</title>
-<meta name="claude:search" content="Satzball ist ein Badminton-Punktezähler für Tablet oder E-Book-Reader am Spielfeldrand. Zwei große farbige Spielfeldhälften mit riesigen Ziffern, Aufschlaganzeige mit Mini-Spielfeld, Satzpunkte und Pausen. Gespeicherte Spiele ergeben eine Rangliste mit Elo-Wertung und eine Partner-Analyse für Doppel; Abgleich zweier Tablets per Datei. Bedienung per Antippen, Bluetooth-Maus oder Tastatur.">
-<meta name="theme-color" content="#121416">
+<meta name="claude:search" content="Satzball ist ein Badminton-Punktezähler für Tablet oder E-Book-Reader am Spielfeldrand. Zwei große Spielfeldhälften mit riesigen weißen Ziffern auf Schwarz (umkehrbar für E-Ink, optional farbig), Aufschlaganzeige mit Mini-Spielfeld, Satzpunkte und Pausen. Gespeicherte Spiele ergeben eine Rangliste mit Elo-Wertung und eine Partner-Analyse für Doppel; Abgleich zweier Tablets per Datei. Bedienung per Antippen, Bluetooth-Maus oder Tastatur.">
+<meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Satzball">
@@ -90,8 +90,9 @@
               <label><input type="radio" name="lock" value="1.5">1,5 s</label>
               <label><input type="radio" name="lock" value="3">3 s</label></div></fieldset>
             <fieldset><legend>Anzeige</legend><div class="seg">
-              <label><input type="radio" name="ink" value="0">Farbe</label>
-              <label><input type="radio" name="ink" value="1">E-Ink (Schwarz/Weiß)</label></div></fieldset>
+              <label><input type="radio" name="theme" value="dark">Schwarz</label>
+              <label><input type="radio" name="theme" value="light">Weiß (E-Ink)</label>
+              <label><input type="radio" name="theme" value="color">Farbe</label></div></fieldset>
           </div>
         </div>
         <p id="sNote" class="msg" hidden></p>

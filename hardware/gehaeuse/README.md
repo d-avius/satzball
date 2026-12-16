@@ -8,9 +8,9 @@ Kleines Gehäuse für die Zwei-Tasten-Fernbedienung, das man an T-Shirt-Saum ode
 
 | Teil | Beschreibung | Druck |
 |---|---|---|
-| **Unterteil** | Wanne für die Platine. Sie sitzt oben auf zwei Stützen mit Zentrierzapfen in den M2-Löchern und unten auf zwei Randleisten. Im Boden ist ein Langloch (20,8 mm breit) unter der Knopfzelle, hinten eine breite Schwalbenschwanz-Nut. | Rückseite aufs Bett, ohne Stützen |
+| **Unterteil** | Rahmen für die Platine. Sie liegt mit den vier freien Ecken auf Leisten. Der Boden ist über die ganze Innenlänge offen (Langloch 20,8 mm breit), hinten läuft eine breite Schwalbenschwanz-Nut. | Rückseite aufs Bett, ohne Stützen |
 | **Deckel** | Zwei große Federzungen als Tasten (17 × 20 mm, Gelenk zur Mitte) mit Nase auf dem Tasterstößel, quer dazwischen ein fühlbarer Steg. Vier Niederhalter drücken die Platinenecken nach unten. Rastet mit Wulst und Falz aufs Unterteil. | Oberseite aufs Bett |
-| **Clip** | Die Grundplatte ist zugleich der **Batteriedeckel**: Sie läuft bündig in der Nut, deckt das Langloch ab und rastet auf den letzten Millimetern ein. Oben sitzt der Federbügel. Beim Tragen drückt das Gewicht die Platte gegen den Anschlag. | Auf der Seite liegend, damit die Schichten in Biegerichtung des Bügels laufen |
+| **Clip** | Die Grundplatte ist zugleich der **Batteriedeckel**: Sie läuft bündig in der Nut, deckt das Langloch ab und rastet auf den letzten Millimetern ein. Unten steht sie 1,5 mm als Griffkante über. Oben sitzt der Federbügel. Der Clip ist überall gleich breit (23,5 mm). Beim Tragen drückt das Gewicht die Platte gegen den Anschlag. | Auf der Seite liegend, damit die Schichten in Biegerichtung des Bügels laufen |
 
 Außenmaße ohne Clip 26,9 × 52,3 × 21,3 mm, mit Clip 27,8 mm tief. Taste OBEN liegt am Bügel, Taste UNTEN am offenen Ende. Kein Ein/Aus-Schalter, keine Schrauben.
 
@@ -64,7 +64,7 @@ Stand: Alle Teile sind gültige Volumenkörper, berühren sich nicht und kollidi
 | `usb_b` | 0 | Breite der USB-C-Öffnung rechts; 0 = keine |
 | `taster_vorspann` | 0,2 | Luft zwischen Nase und Stößel. Taste zu schwammig → 0 oder negativ; Taste löst von selbst aus → größer |
 | `zunge_t` | 1,0 | Dicke der Federzungen: dünner = leichter zu drücken |
-| `fach_b`, `fach_ab_ey` | 20,8 / 18,6 | Größe des Langlochs über der Zelle |
+| `fach_b` | 20,8 | Breite des durchgehenden Langlochs |
 | `passung` | 0,15 | Spiel Deckel/Unterteil; Rastwulst über `rast_ueberstand` |
 | `clip_passung` | 0,15 | Spiel der Grundplatte in der Nut |
 | `clip_spalt_spitze` | 0,4 | Spalt an der Klemmstelle: kleiner = fester |
@@ -73,6 +73,6 @@ Stand: Alle Teile sind gültige Volumenkörper, berühren sich nicht und kollidi
 ## Offen
 
 - Die Höhe des Keystone-103-Halters ist nicht verifiziert (6 mm eingeplant). Bitte am Muster messen und `h_unten` anpassen.
-- Ob sich die Zelle durch das Langloch bequem herausschieben lässt, hängt von der Federklammer des Halters ab; beim ersten Muster ausprobieren, ggf. `fach_ab_ey` verkleinern (Langloch länger).
+- Ob sich die Zelle durch das Langloch bequem herausschieben lässt, hängt von der Federklammer des Halters ab; beim ersten Muster ausprobieren, ggf. den Halter auf der Platine ein Stück versetzen.
 - Ein Loch für die RGB-LED des XIAO ist noch nicht vorgesehen, weil ihre Lage am Modul noch nicht feststeht. Bei hellem Filament scheint sie durch die Deckelwand.
 - Das Fusion-Skript ist bisher nur außerhalb von Fusion getestet (gegen eine nachgebildete API). Die Geometrie selbst ist mit CadQuery geprüft.

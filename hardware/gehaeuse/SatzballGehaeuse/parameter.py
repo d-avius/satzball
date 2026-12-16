@@ -21,7 +21,7 @@ Knopfzelle wird nach unten aus dem Halter geschoben.
 
 Batteriewechsel: Die Grundplatte des Clips ist zugleich der Batteriedeckel.
 Sie läuft als breiter Schwalbenschwanz in einer Nut auf der Rückseite und
-deckt das Langloch über der Knopfzelle ab. Clip nach unten herausziehen,
+deckt das durchgehende Langloch im Boden ab. Clip nach unten herausziehen,
 Zelle nach unten aus dem Halter schieben und durch das Langloch entnehmen.
 """
 
@@ -60,9 +60,8 @@ STANDARD = {
     # Knopfzelle (Keystone 103 auf der Unterseite) und Langloch im Boden
     'zelle_ey': 29.4,        # Zellmitte
     'zelle_d': 20.0,
-    'fach_b': 20.8,          # Breite des Langlochs (Zelle 20 mm)
-    'fach_ab_ey': 18.6,      # Langloch beginnt hier und reicht bis zur unteren Innenwand
-    'fach_r': 3.0,
+    'fach_b': 20.8,          # Breite des Langlochs (Zelle 20 mm); läuft über die ganze Innenlänge
+    'fach_r': 1.0,
 
     # Wände
     'wand': 1.6,
@@ -81,13 +80,11 @@ STANDARD = {
     'rast_ueberstand': 0.35, # so weit steht der Wulst vor
     'rast_l': 16.0,          # Länge des Wulstes
 
-    # Platinenhalter
-    'stuetze_d': 4.0,        # Stützen unter den oberen M2-Löchern
-    'loch_ex': 1.27, 'loch_ey1': 3.81, 'loch_ey2': 44.45,
-    'zapfen_d': 1.8,         # Zentrierzapfen in den M2-Löchern (Ø 2,2)
-    'zapfen_h': 1.2,
-    'leiste_ab_ey': 41.2,    # Auflageleisten unten links/rechts (Ecken frei ab ey 41)
+    # Platinenhalter: Auflageleisten an den vier freien Ecken, neben dem Langloch
+    'leiste_bis_ey1': 10.0,  # oben: ey 0 .. 10
+    'leiste_ab_ey2': 41.2,   # unten: ey 41,2 .. Ende
     'leiste_ex': 1.0,        # Leisten reichen bis ex = 1,0 bzw. pcb_b - 1,0
+    'loch_ex': 1.27, 'loch_ey1': 3.81, 'loch_ey2': 44.45,  # M2-Löcher (nur für Platzhalter)
     'halter_d': 1.8,         # Niederhalter im Deckel auf den freien Ecken
     'halter_ex': 0.95,
     'halter_ey1': 7.5,
@@ -111,17 +108,18 @@ STANDARD = {
     'nut_anschlag': 2.5,     # Nut endet so weit vor der Oberkante
     'clip_passung': 0.15,
     # Clip-Bügel
-    'clip_b': 20.0,
     'clip_dicke': 2.0,
     'clip_wurzel_l': 8.0,    # Länge des Sockels oben auf der Grundplatte
     'clip_spalt_oben': 2.5,  # Spalt am Bügel
     'clip_spalt_spitze': 0.4,# Spalt zwischen Zunge und Gehäuserückseite
-    'clip_spitze_abstand': 2.0,  # Zungenende über Unterkante
+    'clip_griff': 1.5,       # Grundplatte steht unten so weit über (zum Herausziehen)
+    'clip_spitze_abstand': 2.0,  # Zungenende über Unterkante der Grundplatte
     'clip_auslauf_l': 5.0,   # Einführschräge
     'clip_auslauf_h': 1.8,
-    # Rastung: Wulst im Nutgrund nahe dem Anschlag, Gegenwulst in einer Rinne
-    # der Grundplatte; rastet erst auf den letzten Millimetern ein.
-    'clip_rast_y': 5.0,      # Wulst: Abstand unter dem Nutende
+    # Rastung: Wulst im Nutgrund unter der unteren Stirnwand, Gegenwulst am
+    # unteren Ende der Grundplatte in einer Rinne; rastet erst auf den letzten
+    # Millimetern ein.
+    'clip_rast_y': 1.1,      # Wulst: Abstand über der Unterkante des Gehäuses
     'clip_rast_d': 1.0,
     'clip_rast_l': 3.0,      # Breite (x)
     'clip_rast_tiefe': 0.4,  # so weit ragt der Wulst unter den Nutgrund
@@ -203,21 +201,15 @@ def operationen(p=None):
                 falz_b, falz_l, d['cav_r'] + p['falz_t']))
     ops.append(('rrect', U, 'abziehen', p['boden'], zt + p['falz_h'] + 1, 0, 0,
                 d['cav_b'], d['cav_l'], d['cav_r']))
-    # Stützen mit Zentrierzapfen unter den oberen M2-Löchern
-    for ex in (p['loch_ex'], p['pcb_b'] - p['loch_ex']):
-        sx, sy = pxy(ex, p['loch_ey1'])
-        ops.append(('cyl_z', U, 'vereinigen', p['boden'] - 0.01, d['z_pcb_u'], sx, sy,
-                    p['stuetze_d']))
-        ops.append(('cyl_z', U, 'vereinigen', d['z_pcb_u'] - 0.01,
-                    d['z_pcb_u'] + p['zapfen_h'], sx, sy, p['zapfen_d']))
-    # Auflageleisten unten links/rechts (neben dem Langloch)
-    _, y_l_o = pxy(0, p['leiste_ab_ey'])
-    y_cav_u = -d['cav_l'] / 2
+    # Auflageleisten an den vier Ecken (neben dem Langloch)
     lb = p['leiste_ex'] + p['pcb_spiel']
+    y_cav_u, y_cav_o = -d['cav_l'] / 2, d['cav_l'] / 2
+    _, y_l1 = pxy(0, p['leiste_bis_ey1'])
+    _, y_l2 = pxy(0, p['leiste_ab_ey2'])
     for sx in (-1, 1):
-        ops.append(('rrect', U, 'vereinigen', p['boden'] - 0.01, d['z_pcb_u'],
-                    sx * (d['cav_b'] / 2 - lb / 2), (y_l_o + y_cav_u) / 2, lb,
-                    y_l_o - y_cav_u, 0))
+        for ya, yb in ((y_l1, y_cav_o), (y_cav_u, y_l2)):
+            ops.append(('rrect', U, 'vereinigen', p['boden'] - 0.01, d['z_pcb_u'],
+                        sx * (d['cav_b'] / 2 - lb / 2), (ya + yb) / 2, lb, yb - ya, 0))
     # Rastwulst am Falz (lange Seiten)
     zr = zt + p['falz_h'] / 2
     xr = falz_b / 2 - (p['rast_r'] - p['rast_ueberstand'])
@@ -235,13 +227,12 @@ def operationen(p=None):
     nut = [(-nutb(-1) / 2, -1.0), (nutb(-1) / 2, -1.0),
            (p['nut_b1'] / 2, p['nut_t']), (-p['nut_b1'] / 2, p['nut_t'])]
     ops.append(('poly_y', U, 'abziehen', -L / 2 - 1, nut_o, nut))
-    # Langloch für die Knopfzelle
-    _, y_fach_o = pxy(0, p['fach_ab_ey'])
-    ops.append(('rrect', U, 'abziehen', p['nut_t'] - 0.5, p['boden'] + 0.5, 0,
-                (y_fach_o + y_cav_u) / 2, p['fach_b'], y_fach_o - y_cav_u, p['fach_r']))
+    # Langloch für die Knopfzelle über die ganze Innenlänge
+    ops.append(('rrect', U, 'abziehen', p['nut_t'] - 0.5, p['boden'] + 0.5, 0, 0,
+                p['fach_b'], d['cav_l'], p['fach_r']))
     # Rastwulst im Nutgrund
     rd = p['clip_rast_d']
-    y_rast = nut_o - p['clip_rast_y']
+    y_rast = -L / 2 + p['clip_rast_y']
     z_wulst_u = p['nut_t'] - p['clip_rast_tiefe']
     ops.append(('cyl_x', U, 'vereinigen', -p['clip_rast_l'] / 2, p['clip_rast_l'] / 2,
                 y_rast, z_wulst_u + rd / 2, rd))
@@ -298,8 +289,9 @@ def operationen(p=None):
     # ---------------- Clip ----------------
     cp = p['clip_passung']
     zs = p['nut_t'] - cp                     # Oberkante der Grundplatte im Nutgrund
-    y0 = -L / 2
+    y0 = -L / 2 - p['clip_griff']
     y1 = nut_o - cp
+    clip_b = nutb(zs) - 2 * cp               # überall gleich breit (druckt auf der Seite)
     # Grundplatte = Batteriedeckel (Schwalbenschwanz, bündig mit der Rückseite)
     platte = [(-nutb(0) / 2 + cp, 0.0), (nutb(0) / 2 - cp, 0.0),
               (nutb(zs) / 2 - cp, zs), (-nutb(zs) / 2 + cp, zs)]
@@ -315,7 +307,7 @@ def operationen(p=None):
     ut0 = y0 + p['clip_spitze_abstand']
     ut = ut0 + p['clip_auslauf_l']
     fh = p['clip_auslauf_h']
-    prof = [(y_w, -0.3), (uc, -0.3)]          # 0,3 mm in die Grundplatte hinein
+    prof = [(y_w, 0.0)]
     for i in range(2 * BOEGEN + 1):            # äußerer Bogen
         a = math.radians(-90 + 180 * i / (2 * BOEGEN))
         prof.append((uc + R * math.cos(a), vc + R * math.sin(a)))
@@ -325,7 +317,10 @@ def operationen(p=None):
         prof.append((uc + g0 / 2 * math.cos(a), vc + g0 / 2 * math.sin(a)))
     prof.append((y_w, t))
     prof = [(y, -v) for y, v in prof]          # v zeigt vom Gehäuse weg -> z negativ
-    ops.append(('poly_x', C, 'vereinigen', -p['clip_b'] / 2, p['clip_b'] / 2, prof))
+    ops.append(('poly_x', C, 'vereinigen', -clip_b / 2, clip_b / 2, prof))
+    # Verbindungssteg Bügel/Grundplatte (schmaler als die Nutöffnung)
+    ops.append(('rrect', C, 'vereinigen', -0.3, 0.3, 0, (y_w + uc) / 2,
+                nutb(0) - 2 * cp - 0.4, uc - y_w, 0))
     # Rinne und Gegenwulst für die Rastung
     rinne_b = p['clip_rast_l'] + 1.0
     z_rinne = zs - p['clip_rinne_t']

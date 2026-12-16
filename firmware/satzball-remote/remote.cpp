@@ -312,6 +312,10 @@ void remoteSetup() {
   // Akkuteiler dauerhaft aktiv (P0.14 LOW), LEDs aus.
   pinMode(VBAT_ENABLE, OUTPUT);
   digitalWrite(VBAT_ENABLE, LOW);
+#if CHARGE_100MA
+  pinMode(PIN_CHARGING_CURRENT, OUTPUT);     // bleibt auch im System OFF LOW
+  digitalWrite(PIN_CHARGING_CURRENT, LOW);
+#endif
   pinMode(PIN_LED_R, OUTPUT);
   pinMode(PIN_LED_G, OUTPUT);
   pinMode(PIN_LED_B, OUTPUT);

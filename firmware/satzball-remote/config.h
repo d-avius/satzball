@@ -41,6 +41,10 @@
 #define VBAT_OFF_MV           3300   // darunter sofort Tiefschlaf (Akkuschutz)
 #define VBAT_DIVIDER          (1510.0f / 510.0f)
 
+// Ladestrom des Onboard-Laders BQ25101: 1 = 100 mA (P0.13 LOW), 0 = 50 mA.
+// 100 mA passt zum 402535-Akku (~300 mAh, ca. 0,33 C), abgestimmt mit der Elektronik.
+#define CHARGE_100MA          1
+
 // ---------- Bluetooth ----------
 #define BLE_NAME              "Satzball"
 #define BLE_TX_POWER          4      // dBm; reicht übers Spielfeld, auch am Körper

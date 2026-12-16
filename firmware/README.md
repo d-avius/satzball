@@ -32,11 +32,12 @@ Abgestimmt mit dem Elektronik-Thread (Doku dort: `hardware/elektronik/README.md`
 
 | Funktion | XIAO-Pin | nRF52840 | Hinweis |
 |---|---|---|---|
-| Taste LINKS | D0 | P0.02 | gegen GND, interner Pull-up |
+| Taste LINKS (Draufsicht, USB-C unten) | D0 | P0.02 | gegen GND, interner Pull-up |
 | Taste RECHTS | D1 | P0.03 | gegen GND, interner Pull-up |
 | Akkuspannung | – | P0.31 (AIN7) | Onboard-Teiler 1 MΩ/510 kΩ |
 | Teiler-Enable | – | P0.14 | **dauerhaft LOW** |
 | LED rot/grün/blau | – | P0.26 / P0.30 / P0.06 | Onboard-RGB, aktiv LOW |
+| Ladestrom | – | P0.13 | LOW = 100 mA (Standard hier), Eingang = 50 mA |
 | Akku | BAT+/BAT− | – | LiPo 1S, z. B. 402535 (ca. 300 mAh), Laden über USB-C |
 
 Board: **Seeed XIAO nRF52840** (ohne „Sense“). Andere Pins stellt man in `satzball-remote/config.h` ein.

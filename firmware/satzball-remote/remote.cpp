@@ -10,7 +10,7 @@
 //   beide kurz            Rückgängig        (Backspace)
 //   beide 1,5 s halten    Wiederholen       (Pfeil hoch; LED blinkt blau = jetzt loslassen)
 //   beide 6 s halten      Kopplungen löschen und neu koppeln (LED blinkt türkis)
-//   eine Taste 3 s        Status: Akku grün/gelb/rot, danach blau = verbunden
+//   eine Taste 3 s        Status: Knopfzelle grün/gelb/rot, danach blau = verbunden
 //
 // Energie
 //   Ohne Schalter schläft die Fernbedienung im System OFF des nRF52840 (wenige
@@ -47,7 +47,7 @@ static uint32_t lastActivity = 0;   // letzte Tastenbewegung oder Verbindungsauf
 static uint32_t advSince = 0;       // seit wann ohne Verbindung
 static uint32_t advTimeout = ADV_SLEEP_MS;
 static uint32_t lastBattery = 0;
-static uint16_t vbatMv = 4000;
+static uint16_t vbatMv = 3000;
 static bool lowBattery = false;
 
 // Kleine Warteschlange für Tasten, die vor dem (Wieder-)Verbinden gedrückt wurden.
@@ -111,20 +111,21 @@ static void flashDeepPowerDown() {
   nrf_gpio_cfg_input(MOSI, NRF_GPIO_PIN_PULLDOWN);
 }
 
+// Spannung der Knopfzelle = VDD des nRF52840 (Zelle direkt an 3V3).
+// Interne Referenz 0,6 V, Verstärkung 1/6 -> Messbereich 0..3,6 V.
 static uint16_t readBatteryMv() {
-  analogReference(AR_INTERNAL_3_0);
+  analogReference(AR_INTERNAL);
   analogReadResolution(12);
-  analogSampleTime(40);   // Teiler ist hochohmig (1M/510k)
   uint32_t sum = 0;
-  for (int i = 0; i < 8; i++) sum += analogRead(PIN_VBAT);
-  float mv = (sum / 8.0f) * 3000.0f / 4095.0f * VBAT_DIVIDER;
-  return (uint16_t)mv;
+  for (int i = 0; i < 8; i++) sum += analogReadVDD();
+  return (uint16_t)((sum / 8) * 3600UL / 4095UL);
 }
 
 static uint8_t batteryPercent(uint16_t mv) {
+  // CR2032 in Ruhe: lange flach um 2,9-3,0 V, gegen Ende steiler Abfall.
   static const uint16_t tab[][2] = {
-    {4200, 100}, {4100, 90}, {4000, 78}, {3900, 65}, {3800, 50},
-    {3700, 35}, {3600, 20}, {3500, 10}, {3300, 0}};
+    {3000, 100}, {2900, 80}, {2800, 60}, {2700, 40}, {2600, 25},
+    {2500, 12}, {2300, 4}, {2000, 0}};
   if (mv >= tab[0][0]) return 100;
   for (unsigned i = 1; i < sizeof(tab) / sizeof(tab[0]); i++) {
     if (mv >= tab[i][0]) {
@@ -235,8 +236,8 @@ static void sendNow(uint8_t key) {
 static void sendKey(uint8_t key) {
   if (connHandle != BLE_CONN_HANDLE_INVALID) {
     sendNow(key);
-    if (lowBattery) blink(true, false, false, 1, 40, 0);
-    else blink(false, true, false, 1, 15, 0);
+    if (lowBattery) blink(true, false, false, 1, LED_FLASH_MS, 0);
+    else blink(false, true, false, 1, LED_FLASH_MS, 0);
     return;
   }
   // Noch nicht verbunden: merken und nach dem Verbinden senden.
@@ -260,7 +261,7 @@ static void flushQueue() {
     }
   }
   queued = 0;
-  blink(false, true, false, 1, 15, 0);
+  blink(false, true, false, 1, LED_FLASH_MS, 0);
 }
 
 static void dropStaleQueue() {
@@ -272,9 +273,9 @@ static void dropStaleQueue() {
 }
 
 static void showStatus() {
-  if (vbatMv >= 3800) blink(false, true, false, 3, 200, 200);       // grün
-  else if (vbatMv >= 3600) blink(true, true, false, 3, 200, 200);   // gelb
-  else blink(true, false, false, 3, 200, 200);                      // rot
+  if (vbatMv >= 2800) blink(false, true, false, 3, 150, 200);       // grün
+  else if (vbatMv >= 2600) blink(true, true, false, 3, 150, 200);   // gelb
+  else blink(true, false, false, 3, 150, 200);                      // rot
   delay(400);
   if (connHandle != BLE_CONN_HANDLE_INVALID) blink(false, false, true, 1, 600, 0);
   else blink(false, false, true, 5, 60, 120);  // schnell blau: sucht Verbindung
@@ -309,13 +310,9 @@ void remoteSetup() {
   const bool fromSleep = (reg & 0xF0) == SLEEP_MAGIC;
   const uint8_t stuck = fromSleep ? (reg & 0x03) : 0;
 
-  // Akkuteiler dauerhaft aktiv (P0.14 LOW), LEDs aus.
-  pinMode(VBAT_ENABLE, OUTPUT);
-  digitalWrite(VBAT_ENABLE, LOW);
-#if CHARGE_100MA
-  pinMode(PIN_CHARGING_CURRENT, OUTPUT);     // bleibt auch im System OFF LOW
-  digitalWrite(PIN_CHARGING_CURRENT, LOW);
-#endif
+  // Onboard-Akkuteiler aus (P0.14 als Eingang ohne Pull, kein Querstrom), LEDs aus.
+  // Der Core setzt P0.14 beim Start auf HIGH; mit Knopfzelle unnötig.
+  pinMode(VBAT_ENABLE, INPUT);
   pinMode(PIN_LED_R, OUTPUT);
   pinMode(PIN_LED_G, OUTPUT);
   pinMode(PIN_LED_B, OUTPUT);
@@ -355,7 +352,7 @@ void remoteSetup() {
 
   startBle();
   lastActivity = lastBattery = millis();
-  DBG("Start, Akku %u mV, aus Schlaf %d, klemmt %u", vbatMv, fromSleep, stuck);
+  DBG("Start, Zelle %u mV, aus Schlaf %d, klemmt %u", vbatMv, fromSleep, stuck);
 }
 
 // ---------------------------------------------------------------- Hauptschleife
@@ -374,7 +371,7 @@ void remoteLoop() {
     case EV_RIGHT:     sendKey(KEY_RIGHT); break;
     case EV_UNDO:      sendKey(KEY_UNDO); break;
     case EV_REDO:      sendKey(KEY_REDO); break;
-    case EV_HINT_REDO: blink(false, false, true, 1, 120, 0); break;
+    case EV_HINT_REDO: blink(false, false, true, 1, 60, 0); break;
     case EV_PAIR:      resetPairing(); break;
     case EV_STATUS:    showStatus(); break;
     default: break;
@@ -384,7 +381,7 @@ void remoteLoop() {
   dropStaleQueue();
   if (connected) flushQueue();
 
-  // Akku regelmäßig prüfen, nur in Ruhe (Messung dauert ~1 ms).
+  // Zellspannung regelmäßig prüfen, nur in Ruhe (Messung dauert ~1 ms).
   if (gesture.idle() && now - lastBattery >= BATTERY_INTERVAL_MS) {
     lastBattery = now;
     vbatMv = readBatteryMv();

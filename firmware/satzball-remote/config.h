@@ -7,9 +7,10 @@
 #define PIN_BTN_LEFT    D0   // P0.02  Taste LINKS
 #define PIN_BTN_RIGHT   D1   // P0.03  Taste RECHTS
 
-// Onboard-RGB-LED (aktiv LOW) und Akku-Messung über den Onboard-Teiler 1M/510k.
-// VBAT_ENABLE (P0.14) bleibt dauerhaft LOW: sonst liegt beim Laden zu hohe
-// Spannung an P0.31 (Seeed-Wiki). Kostet ca. 2,7 µA über den Teiler.
+// Onboard-RGB-LED (aktiv LOW). Versorgung über Knopfzelle (CR2032, 3 V):
+// Die Spannung wird intern über VDD gemessen. Der Onboard-Akkuteiler
+// (P0.31/P0.14) und der LiPo-Lader werden nicht benutzt; P0.14 bleibt Eingang,
+// damit über den Teiler kein Strom fließt.
 #define PIN_LED_R       LED_RED
 #define PIN_LED_G       LED_GREEN
 #define PIN_LED_B       LED_BLUE
@@ -36,18 +37,16 @@
 #define WAKE_SEND_TIMEOUT_MS  5000   // Weckdruck wird gesendet, wenn die Verbindung bis dahin steht
 #define BATTERY_INTERVAL_MS   (60UL * 1000)
 
-// ---------- Akku (LiPo 1S) ----------
-#define VBAT_LOW_MV           3500   // rote LED-Warnung bei jedem Tastendruck
-#define VBAT_OFF_MV           3300   // darunter sofort Tiefschlaf (Akkuschutz)
-#define VBAT_DIVIDER          (1510.0f / 510.0f)
-
-// Ladestrom des Onboard-Laders BQ25101: 1 = 100 mA (P0.13 LOW), 0 = 50 mA.
-// 100 mA passt zum 402535-Akku (~300 mAh, ca. 0,33 C), abgestimmt mit der Elektronik.
-#define CHARGE_100MA          1
+// ---------- Knopfzelle (CR2032, Lithium 3 V) ----------
+// Gemessen wird in Ruhe (ohne Funklast). Unter Last bricht die Zelle kurz ein,
+// das ist normal und wird nicht ausgewertet.
+#define VBAT_LOW_MV           2500   // rote LED statt grün bei jedem Tastendruck
+#define VBAT_OFF_MV           2000   // darunter sofort Tiefschlaf (Zelle leer)
+#define LED_FLASH_MS          5      // Rückmeldung pro Taste; kurz, weil die LED mA zieht
 
 // ---------- Bluetooth ----------
 #define BLE_NAME              "Satzball"
-#define BLE_TX_POWER          4      // dBm; reicht übers Spielfeld, auch am Körper
+#define BLE_TX_POWER          0      // dBm; reicht übers Spielfeld, Spitzenstrom bleibt knopfzellenfreundlich
 // Verbindungsparameter: 15–30 ms Intervall, Slave-Latenz 20 (Ruhe ~0,6 s),
 // erlaubt von iOS und Android. Ein Tastendruck wird trotzdem im nächsten
 // Intervall gesendet, weil Latenz nur das Zuhören in Ruhe überspringt.

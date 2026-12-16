@@ -46,15 +46,16 @@ for n in range(1, 8):
     lines.append(pad(n, -7.62, -7.62 + 2.54*(n-1), 'rect' if n == 1 else 'circle'))
 for n in range(8, 15):
     lines.append(pad(n, 7.62, 7.62 - 2.54*(n-8)))
-# BAT-Pads auf der XIAO-Unterseite (Lage ungefähr, nur zur Doku; kein Lochrasterloch)
-lines.append(f'  (pad "15" smd rect (at -1.6 -6.3) (size 1.2 1.6) (layers "B.Cu") (tstamp {U()}))')
-lines.append(f'  (pad "16" smd rect (at 1.6 -6.3) (size 1.2 1.6) (layers "B.Cu") (tstamp {U()}))')
+# BAT+/BAT- liegen auf der XIAO-Unterseite und werden hier nicht benutzt.
+# Platzhalter-Pads (klein, F.Cu, am USB-fernen Ende), damit Symbol und Footprint zusammenpassen.
+lines.append(f'  (pad "15" smd rect (at -1.3 9.8) (size 0.8 0.8) (layers "F.Cu") (tstamp {U()}))')
+lines.append(f'  (pad "16" smd rect (at 1.3 9.8) (size 0.8 0.8) (layers "F.Cu") (tstamp {U()}))')
 def rect(layer, x1, y1, x2, y2, w):
     return '\n'.join(f'  (fp_line (start {a} {b}) (end {c} {d}) (stroke (width {w}) (type solid)) (layer "{layer}") (tstamp {U()}))'
                      for a,b,c,d in [(x1,y1,x2,y1),(x2,y1,x2,y2),(x2,y2,x1,y2),(x1,y2,x1,y1)])
 fp = f'''(footprint "Seeed_XIAO_THT_Stiftleiste" (version 20221018) (generator satzball_gen)
   (layer "F.Cu")
-  (descr "Seeed XIAO (21 x 17,8 mm) auf 2,54-mm-Stiftleisten, Reihenabstand 15,24 mm. USB-C an der Schmalseite bei -y. Pads 15/16 = BAT+/BAT- auf der XIAO-Unterseite (Lage ungefähr).")
+  (descr "Seeed XIAO (21 x 17,8 mm) auf 2,54-mm-Stiftleisten, Reihenabstand 15,24 mm. USB-C an der Schmalseite bei -y. Pads 15/16 = BAT+/BAT- (nur Platzhalter, nicht verwendet).")
   (tags "XIAO nRF52840 Seeed Lochraster")
   (attr through_hole)
   (fp_text reference "REF**" (at 0 -12) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15))) (tstamp {U()}))
@@ -89,6 +90,22 @@ fp2 = f'''(footprint "SW_Tactile_12x12mm_Lochraster" (version 20221018) (generat
 )
 '''
 open(os.path.join(K, 'satzball.pretty', 'SW_Tactile_12x12mm_Lochraster.kicad_mod'), 'w').write(fp2)
+
+# ---------- 1206-Kondensator quer über zwei benachbarte Lötaugen ----------
+fp3 = f'''(footprint "C_1206_Lochraster" (version 20221018) (generator satzball_gen)
+  (layer "F.Cu")
+  (descr "SMD-Keramikkondensator 1206 (3,2 x 1,6 mm), quer über zwei benachbarte Lötaugen (2,54 mm) gelötet")
+  (tags "capacitor 1206 Lochraster")
+  (attr through_hole)
+  (fp_text reference "REF**" (at 1.27 -1.8) (layer "F.SilkS") (effects (font (size 0.8 0.8) (thickness 0.12))) (tstamp {U()}))
+  (fp_text value "C_1206" (at 1.27 1.8) (layer "F.Fab") (effects (font (size 0.8 0.8) (thickness 0.12))) (tstamp {U()}))
+{rect("F.Fab", -0.33, -0.8, 2.87, 0.8, 0.1)}
+{rect("F.CrtYd", -1.2, -1.2, 3.74, 1.2, 0.05)}
+{pad('1', 0, 0, 'rect')}
+{pad('2', 2.54, 0)}
+)
+'''
+open(os.path.join(K, 'satzball.pretty', 'C_1206_Lochraster.kicad_mod'), 'w').write(fp3)
 
 open(os.path.join(K, 'sym-lib-table'), 'w').write('(sym_lib_table\n  (lib (name "satzball")(type "KiCad")(uri "${KIPRJMOD}/satzball.kicad_sym")(options "")(descr "Satzball-Fernbedienung"))\n)\n')
 open(os.path.join(K, 'fp-lib-table'), 'w').write('(fp_lib_table\n  (lib (name "satzball")(type "KiCad")(uri "${KIPRJMOD}/satzball.pretty")(options "")(descr "Satzball-Fernbedienung, Lochraster"))\n)\n')

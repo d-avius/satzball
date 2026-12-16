@@ -26,6 +26,8 @@ libsyms = [
     extract(os.path.join(K, 'satzball.kicad_sym'), 'Seeed_XIAO_nRF52840', 'satzball'),
     extract(f'{SYS}/Switch.kicad_sym', 'SW_Push', 'Switch'),
     extract(f'{SYS}/Device.kicad_sym', 'Battery_Cell', 'Device'),
+    extract(f'{SYS}/Device.kicad_sym', 'D_Schottky', 'Device'),
+    extract(f'{SYS}/Device.kicad_sym', 'C', 'Device'),
     extract(f'{SYS}/power.kicad_sym', 'GND', 'power'),
     extract(f'{SYS}/power.kicad_sym', 'PWR_FLAG', 'power'),
 ]
@@ -74,47 +76,58 @@ sym('satzball:Seeed_XIAO_nRF52840', 'U1', 'Seeed XIAO nRF52840', XX, XY, [str(i)
     extra={'Bezug': 'Seeed Studio 102010448 (ohne Sense), mit oder ohne vorgelötete Stiftleiste'})
 L = XX - 12.7; R = XX + 12.7
 pin_y = lambda ly: round(XY - ly, 2)
-# D0 = Taste LINKS, D1 = Taste RECHTS, D2..D10 frei
-for i in range(2, 11):
-    nc(L, pin_y(12.7 - 2.54*i))
-nc(R, pin_y(12.7)); nc(R, pin_y(10.16))  # 5V, 3V3
+dy = lambda i: pin_y(12.7 - 2.54*i)   # Zeile von D<i>
+# D2 = Taste OBEN, D9 = Taste UNTEN, Rest frei
+for i in [0, 1, 3, 4, 5, 6, 7, 8, 10]:
+    nc(L, dy(i))
+for ly in (12.7, 2.54, -2.54):   # 5V, BAT+, BAT- bleiben frei
+    nc(R, pin_y(ly))
 
 # ---- Taster ----
-yL, yR = pin_y(12.7), pin_y(10.16)   # 88.9, 91.44
 SX = 101.6
-sym('Switch:SW_Push', 'SW1', 'Taste LINKS', SX, 88.9, ['1', '2'], rot=180, fp='satzball:SW_Tactile_12x12mm_Lochraster',
-    refpos=(SX, 85.09), valpos=(SX, 92.71), extra={'Bezug': 'Kurzhubtaster 12x12x7,3 mm THT + Kappe'})
-sym('Switch:SW_Push', 'SW2', 'Taste RECHTS', SX, 104.14, ['1', '2'], fp='satzball:SW_Tactile_12x12mm_Lochraster',
-    refpos=(SX, 100.33), valpos=(SX, 107.95), extra={'Bezug': 'Kurzhubtaster 12x12x7,3 mm THT + Kappe'})
-wire((SX + 5.08, 88.9), (L, 88.9)); label('TASTE_LINKS', 111.76, 88.9)
-wire((SX + 5.08, 104.14), (119.38, 104.14), (119.38, 91.44), (L, 91.44)); label('TASTE_RECHTS', 121.92, 91.44)
-wire((SX - 5.08, 88.9), (SX - 5.08, 104.14), (SX - 5.08, 111.76)); junction(SX - 5.08, 104.14)
-pwr('GND', SX - 5.08, 111.76)
+yO, yU = dy(2), dy(9)
+sym('Switch:SW_Push', 'SW1', 'Taste OBEN', SX, yO, ['1', '2'], fp='satzball:SW_Tactile_12x12mm_Lochraster',
+    refpos=(SX, yO - 3.81), valpos=(SX, yO + 3.81), extra={'Bezug': 'Kurzhubtaster 12x12x7,3 mm THT + Kappe'})
+sym('Switch:SW_Push', 'SW2', 'Taste UNTEN', SX, yU, ['1', '2'], fp='satzball:SW_Tactile_12x12mm_Lochraster',
+    refpos=(SX, yU - 3.81), valpos=(SX, yU + 3.81), extra={'Bezug': 'Kurzhubtaster 12x12x7,3 mm THT + Kappe'})
+wire((SX + 5.08, yO), (L, yO)); label('TASTE_OBEN', 111.76, yO)
+wire((SX + 5.08, yU), (L, yU)); label('TASTE_UNTEN', 111.76, yU)  # Pin 2 = Signal, Pin 1 = GND
+wire((SX - 5.08, yO), (SX - 5.08, yU), (SX - 5.08, yU + 5.08)); junction(SX - 5.08, yU)
+pwr('GND', SX - 5.08, yU + 5.08)
+wire((SX - 5.08, yU + 5.08), (SX - 10.16, yU + 5.08)); pwr('FLAG', SX - 10.16, yU + 5.08)
 
-# ---- Masse und Akku ----
-gy = pin_y(-12.7)  # 114.3
+# ---- Masse ----
+gy = pin_y(-12.7)
 wire((R, gy), (R + 2.54, gy), (R + 2.54, gy + 5.08))
 pwr('GND', R + 2.54, gy + 5.08)
-wire((SX - 5.08, 111.76), (SX - 10.16, 111.76)); pwr('FLAG', SX - 10.16, 111.76)
-bp, bm = pin_y(2.54), pin_y(-2.54)   # 99.06, 104.14
-BX = 193.04
-sym('Device:Battery_Cell', 'BT1', 'LiPo 3,7 V 402535', BX, bp + 5.08, ['1', '2'], on_board=False,
-    refpos=(BX + 3.81, bp + 2.54), valpos=(BX + 3.81, bp + 6.35),
-    extra={'Bezug': 'LiPo 1S 402535 (~300 mAh) mit Schutzschaltung (PCM), Kabel direkt an XIAO-Pads BAT+/BAT-'})
-wire((R, bp), (180.34, bp), (BX, bp)); pwr('FLAG', 180.34, bp); junction(180.34, bp)
-label('VBAT', 170.18, bp)
-wire((R, bm), (172.72, bm), (172.72, bm + 7.62))
-wire((BX, bp + 7.62), (BX, bp + 12.7))
-pwr('GND', 172.72, bm + 7.62); pwr('GND', BX, bp + 12.7)
+
+# ---- Knopfzelle -> Schottky-Diode -> 3V3 (Regler des XIAO umgangen) ----
+v3 = pin_y(10.16)   # 3V3
+CX, DX, BX = 175.26, 185.42, 200.66
+wire((R, v3), (CX, v3), (DX - 3.81, v3)); junction(CX, v3)
+label('3V3', R + 1.27, v3)
+sym('Device:C', 'C1', '100µ 6,3 V X5R', CX, v3 + 6.35, ['1', '2'], fp='satzball:C_1206_Lochraster',
+    refpos=(CX + 3.81, v3 + 5.08), valpos=(CX + 3.81, v3 + 7.62), extra={'Bezug': 'Keramik 100 µF 6,3 V X5R, 1206 (geringer Leckstrom)'})
+wire((CX, v3), (CX, v3 + 2.54))
+wire((CX, v3 + 10.16), (CX, v3 + 12.7)); pwr('GND', CX, v3 + 12.7)
+sym('Device:D_Schottky', 'D1', 'BAT85', DX, v3, ['1', '2'], fp='Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal',
+    refpos=(DX, v3 - 3.81), valpos=(DX, v3 + 3.81), extra={'Bezug': 'Schottky BAT85 (DO-35): verhindert, dass USB die Knopfzelle lädt'})
+wire((DX + 3.81, v3), (BX, v3))
+pwr('FLAG', BX, v3)
+label('VZELLE', DX + 5.08, v3)
+sym('Device:Battery_Cell', 'BT1', 'CR2032', BX, v3 + 5.08, ['1', '2'], fp='Battery:BatteryHolder_Keystone_103_1x20mm',
+    refpos=(BX + 3.81, v3 + 2.54), valpos=(BX + 3.81, v3 + 6.35),
+    extra={'Bezug': 'Knopfzelle CR2032 in Halter Keystone 103 (THT, auf der Lötseite)'})
+wire((BX, v3 + 7.62), (BX, v3 + 12.7)); pwr('GND', BX, v3 + 12.7)
 
 notes = [
- 'Satzball-Fernbedienung: 2 Taster, kein Ein/Aus-Schalter.',
- 'Taster schalten gegen GND, interne Pull-ups des nRF52840 (ca. 13 kOhm), keine externen Bauteile.',
- 'Ruhezustand: System OFF, Aufwecken über GPIO-SENSE (low) an D0/D1. Ruhestrom ca. 2-3 uA.',
- 'Laden über USB-C des XIAO (Onboard-Lader BQ25101, 50 oder 100 mA).',
- 'Akkuspannung: Onboard-Teiler an P0.31 (AIN7), Freigabe P0.14 = LOW (nie HIGH setzen).',
- 'BAT+/BAT- sind Lötpads auf der XIAO-Unterseite, nicht auf dem Lochraster.',
- 'Beide Tasten gleichzeitig = Rückgängig (Firmware).',
+ 'Satzball-Fernbedienung: 2 Taster, Knopfzelle CR2032, kein Ein/Aus-Schalter.',
+ 'Taster schalten gegen GND, interne Pull-ups des nRF52840, keine externen Widerstände.',
+ 'Ruhezustand: System OFF, Aufwecken über GPIO-SENSE (low) an D2/D9.',
+ 'Die Zelle speist über D1 direkt den 3V3-Pin (Spannungsregler des XIAO umgangen).',
+ 'D1 sperrt, wenn USB steckt: dann versorgt der XIAO sich selbst, die Zelle wird nicht geladen.',
+ 'BAT+/BAT- des XIAO bleiben frei (Lader nie an die Knopfzelle!).',
+ 'C1 puffert die Funk-Stromspitzen (ca. 10 mA) für die hochohmige Knopfzelle.',
 ]
 for i, n in enumerate(notes):
     text(n, 30.48, 137.16 + i*3.81)
@@ -126,8 +139,8 @@ sch = f'''(kicad_sch (version 20230121) (generator eeschema)
   (title_block
     (title "Satzball-Fernbedienung")
     (date "2026-12-16")
-    (rev "1")
-    (comment 1 "Seeed XIAO nRF52840, 2 Taster, LiPo, Lochraster 11 x 15")
+    (rev "2")
+    (comment 1 "Seeed XIAO nRF52840, 2 Taster, CR2032, Lochraster 9 x 19")
   )
   (lib_symbols
 {chr(10).join(libsyms)}

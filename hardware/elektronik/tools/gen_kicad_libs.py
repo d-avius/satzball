@@ -24,7 +24,7 @@ sym = f'''(kicad_symbol_lib (version 20220914) (generator satzball_gen)
   (symbol "Seeed_XIAO_nRF52840" (pin_names (offset 1.016)) (in_bom yes) (on_board yes)
     (property "Reference" "U" (at 0 17.78 0) {F})
     (property "Value" "Seeed_XIAO_nRF52840" (at 0 -17.78 0) {F})
-    (property "Footprint" "satzball:Seeed_XIAO_THT_Stiftleiste" (at 0 -20.32 0) {FH})
+    (property "Footprint" "satzball:Seeed_XIAO_Lochraster_flach" (at 0 -20.32 0) {FH})
     (property "Datasheet" "https://wiki.seeedstudio.com/XIAO_BLE/" (at 0 -22.86 0) {FH})
     (property "ki_description" "Seeed Studio XIAO nRF52840 (BLE 5, LiPo-Lader, USB-C). BAT+/BAT- sind Lötpads auf der Unterseite." (at 0 0 0) {FH})
     (symbol "Seeed_XIAO_nRF52840_0_1"
@@ -53,13 +53,13 @@ lines.append(f'  (pad "16" smd rect (at 1.3 9.8) (size 0.8 0.8) (layers "F.Cu") 
 def rect(layer, x1, y1, x2, y2, w):
     return '\n'.join(f'  (fp_line (start {a} {b}) (end {c} {d}) (stroke (width {w}) (type solid)) (layer "{layer}") (tstamp {U()}))'
                      for a,b,c,d in [(x1,y1,x2,y1),(x2,y1,x2,y2),(x2,y2,x1,y2),(x1,y2,x1,y1)])
-fp = f'''(footprint "Seeed_XIAO_THT_Stiftleiste" (version 20221018) (generator satzball_gen)
+fp = f'''(footprint "Seeed_XIAO_Lochraster_flach" (version 20221018) (generator satzball_gen)
   (layer "F.Cu")
-  (descr "Seeed XIAO (21 x 17,8 mm) auf 2,54-mm-Stiftleisten, Reihenabstand 15,24 mm. USB-C an der Schmalseite bei -y. Pads 15/16 = BAT+/BAT- (nur Platzhalter, nicht verwendet).")
+  (descr "Seeed XIAO (21 x 17,8 mm) flach auf Lochraster gelötet (kurze Drahtstifte durch die Randkontakte), Reihenabstand 15,24 mm. USB-C an der Schmalseite bei -y. Pads 15/16 = BAT+/BAT- (nur Platzhalter, nicht verwendet).")
   (tags "XIAO nRF52840 Seeed Lochraster")
   (attr through_hole)
   (fp_text reference "REF**" (at 0 -12) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15))) (tstamp {U()}))
-  (fp_text value "Seeed_XIAO_THT_Stiftleiste" (at 0 12) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))) (tstamp {U()}))
+  (fp_text value "Seeed_XIAO_Lochraster_flach" (at 0 12) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))) (tstamp {U()}))
   (fp_text user "USB-C" (at 0 -8.5) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))) (tstamp {U()}))
 {rect("F.Fab", -8.9, -10.5, 8.9, 10.5, 0.1)}
 {rect("F.SilkS", -9.0, -10.6, 9.0, 10.6, 0.12)}
@@ -68,28 +68,51 @@ fp = f'''(footprint "Seeed_XIAO_THT_Stiftleiste" (version 20221018) (generator s
 {chr(10).join(lines)}
 )
 '''
-open(os.path.join(K, 'satzball.pretty', 'Seeed_XIAO_THT_Stiftleiste.kicad_mod'), 'w').write(fp)
+open(os.path.join(K, 'satzball.pretty', 'Seeed_XIAO_Lochraster_flach.kicad_mod'), 'w').write(fp)
 
-# ---------- Footprint Taster 12x12 auf Lochraster (stehend) ----------
-# Pads mit gleicher Nummer sind im Taster verbunden (12,7 mm Abstand), geschaltet wird über 5,08 mm.
-# Nur die Beine auf y=12,7 sind verdrahtet; die Beine auf y=0 sind intern verbunden und nur mechanisch (ohne Nummer).
-pads = [pad('', 0, 0), pad('', 5.08, 0), pad('1', 0, 12.7, 'rect'), pad('2', 5.08, 12.7)]
-cx, cy = 2.54, 6.35
-fp2 = f'''(footprint "SW_Tactile_12x12mm_Lochraster" (version 20221018) (generator satzball_gen)
+# ---------- Footprint Taster 6x6 auf Lochraster ----------
+# Beine auf 5,08 x 7,62 mm gebogen. Die beiden Beine einer Spalte (7,62 mm Abstand) sind intern verbunden,
+# geschaltet wird zwischen den Spalten (5,08 mm). Ursprung = äußeres linkes Bein.
+# Die äußeren Beine (y = 0) sind intern parallel und nur mechanisch verlötet (ohne Nummer).
+pads = [pad('', 0, 0), pad('', 5.08, 0), pad('1', 0, 7.62, 'rect'), pad('2', 5.08, 7.62)]
+cx, cy = 2.54, 3.81
+fp2 = f'''(footprint "SW_Tactile_6x6mm_Lochraster" (version 20221018) (generator satzball_gen)
   (layer "F.Cu")
-  (descr "Kurzhubtaster 12 x 12 mm THT, Beine auf 2,54-mm-Raster gebogen (12,7 x 5,08 mm). Verdrahtet werden nur die Beine an der unteren Reihe; die oberen sind intern parallel und nur mechanisch.")
-  (tags "tact switch 12mm Lochraster")
+  (descr "Kurzhubtaster 6 x 6 mm THT (z. B. 6x6x4,3 mm), Beine auf 5,08 x 7,62 mm Lochraster gebogen. Äußere Beine nur mechanisch (intern parallel zu den inneren).")
+  (tags "tact switch 6mm Lochraster")
   (attr through_hole)
   (fp_text reference "REF**" (at {cx} -1.8) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15))) (tstamp {U()}))
-  (fp_text value "SW_12x12" (at {cx} {cy}) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))) (tstamp {U()}))
-{rect("F.Fab", cx-6, cy-6, cx+6, cy+6, 0.1)}
-{rect("F.SilkS", cx-6.1, cy-6.1, cx+6.1, cy+6.1, 0.12)}
-{rect("F.CrtYd", cx-6.3, cy-6.3, cx+6.3, cy+6.3, 0.05)}
-  (fp_circle (center {cx} {cy}) (end {cx+3.5} {cy}) (stroke (width 0.12) (type solid)) (fill none) (layer "F.SilkS") (tstamp {U()}))
+  (fp_text value "SW_6x6" (at {cx} {cy}) (layer "F.Fab") (effects (font (size 0.8 0.8) (thickness 0.12))) (tstamp {U()}))
+{rect("F.Fab", cx-3, cy-3, cx+3, cy+3, 0.1)}
+{rect("F.CrtYd", cx-3.6, cy-4.7, cx+3.6, cy+4.7, 0.05)}
+  (fp_circle (center {cx} {cy}) (end {cx+1.75} {cy}) (stroke (width 0.12) (type solid)) (fill none) (layer "F.SilkS") (tstamp {U()}))
 {chr(10).join(pads)}
 )
 '''
-open(os.path.join(K, 'satzball.pretty', 'SW_Tactile_12x12mm_Lochraster.kicad_mod'), 'w').write(fp2)
+open(os.path.join(K, 'satzball.pretty', 'SW_Tactile_6x6mm_Lochraster.kicad_mod'), 'w').write(fp2)
+
+# ---------- Knopfzellen-Halter MPD BHX1-2032-PC (Ursprung = Zellmitte) ----------
+# Laut Datenblatt: Pins 24,60 mm auseinander (Bohrung 2,03), Minuskontakt = 5 x 5 mm Fläche unter der Zellmitte,
+# Pinlinie 3,17 mm über der Oberkante der Fläche (also 5,67 mm von der Zellmitte), Höhe 4,16 mm.
+# Auf Lochraster: Minusfläche = Stück verzinntes Kupfer- oder Messingblech (5 x 5 x 0,2 mm), auf die Lötaugen gelötet.
+bpads = [f'  (pad "" thru_hole circle (at -12.3 -5.67) (size 2.4 2.4) (drill 2.03) (layers "*.Cu" "*.Mask") (tstamp {U()}))',
+         f'  (pad "1" thru_hole circle (at 12.3 -5.67) (size 2.4 2.4) (drill 2.03) (layers "*.Cu" "*.Mask") (tstamp {U()}))',
+         f'  (pad "2" smd rect (at 0 0) (size 5.0 5.0) (layers "F.Cu" "F.Mask") (tstamp {U()}))']
+fp4 = f'''(footprint "BatteryHolder_MPD_BHX1-2032-PC" (version 20221018) (generator satzball_gen)
+  (layer "F.Cu")
+  (descr "MPD BHX1-2032-PC, Halteklammer CR2032 mit Isolator, THT, 4,16 mm hoch. Minuskontakt 5 x 5 mm auf der Platine (auf Lochraster: verzinntes Blech). https://memoryprotectiondevices.com/datasheets/BHX1-2032-PC/BHX1-2032-PC-datasheet.pdf")
+  (tags "CR2032 coin cell retainer")
+  (attr through_hole)
+  (fp_text reference "REF**" (at 0 -8.5) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15))) (tstamp {U()}))
+  (fp_text value "BHX1-2032-PC" (at 0 7.5) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))) (tstamp {U()}))
+  (fp_circle (center 0 0) (end 10 0) (stroke (width 0.1) (type solid)) (fill none) (layer "F.Fab") (tstamp {U()}))
+  (fp_circle (center 0 0) (end 10.1 0) (stroke (width 0.12) (type solid)) (fill none) (layer "F.SilkS") (tstamp {U()}))
+{rect("F.CrtYd", -12.4, -13.15, 12.4, 13.15, 0.05)}
+  (fp_text user "Zelle raus" (at 0 11.5) (layer "F.Fab") (effects (font (size 0.8 0.8) (thickness 0.12))) (tstamp {U()}))
+{chr(10).join(bpads)}
+)
+'''
+open(os.path.join(K, 'satzball.pretty', 'BatteryHolder_MPD_BHX1-2032-PC.kicad_mod'), 'w').write(fp4)
 
 # ---------- 1206-Kondensator quer über zwei benachbarte Lötaugen ----------
 fp3 = f'''(footprint "C_1206_Lochraster" (version 20221018) (generator satzball_gen)

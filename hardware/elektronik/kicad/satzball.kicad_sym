@@ -2,7 +2,7 @@
   (symbol "Seeed_XIAO_nRF52840" (pin_names (offset 1.016)) (in_bom yes) (on_board yes)
     (property "Reference" "U" (at 0 17.78 0) (effects (font (size 1.27 1.27))))
     (property "Value" "Seeed_XIAO_nRF52840" (at 0 -17.78 0) (effects (font (size 1.27 1.27))))
-    (property "Footprint" "satzball:Seeed_XIAO_THT_Stiftleiste" (at 0 -20.32 0) (effects (font (size 1.27 1.27)) hide))
+    (property "Footprint" "satzball:Seeed_XIAO_Lochraster_flach" (at 0 -20.32 0) (effects (font (size 1.27 1.27)) hide))
     (property "Datasheet" "https://wiki.seeedstudio.com/XIAO_BLE/" (at 0 -22.86 0) (effects (font (size 1.27 1.27)) hide))
     (property "ki_description" "Seeed Studio XIAO nRF52840 (BLE 5, LiPo-Lader, USB-C). BAT+/BAT- sind Lötpads auf der Unterseite." (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
     (symbol "Seeed_XIAO_nRF52840_0_1"

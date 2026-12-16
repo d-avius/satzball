@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
 """Erzeugt die Lochraster-Belegung als KiCad-Platine (benötigt KiCad-Python 'pcbnew').
-Jedes Loch (Spalte c, Reihe r) liegt im 2,54-mm-Raster. Leiterbahnen auf B.Cu = Drahtbrücken auf der Lötseite
-(wegen des Batteriehalters darüber mit isoliertem Draht ausführen).
-Ansicht von oben (Bestückungsseite): Taste OBEN, XIAO quer (USB-C rechts), Taste UNTEN; Knopfzellenhalter auf der Unterseite."""
+Jedes Loch (Spalte c, Reihe r) liegt im 2,54-mm-Raster. Leiterbahnen auf B.Cu = Drahtbrücken auf der Lötseite.
+Ansicht von oben: Taste OBEN, XIAO quer und flach (USB-C rechts), Taste UNTEN, Knopfzelle am unteren Ende
+(Zelle wird zur Unterkante herausgeschoben). Alles auf der Oberseite, Unterseite nur Brücken."""
 import os, pcbnew
 HERE = os.path.dirname(os.path.abspath(__file__))
 K = os.path.normpath(os.path.join(HERE, '..', 'kicad'))
 SYSFP = '/usr/share/kicad/footprints'
-COLS, ROWS, P = 9, 19, 2.54
+COLS, ROWS, P = 11, 28, 2.54
 OX, OY = 100.0, 100.0
+CELL = (13.97, 57.74)     # Zellmitte relativ zur Platinenecke
 mm = pcbnew.FromMM
-def hole(c, r): return pcbnew.VECTOR2I(mm(OX + P/2 + P*c), mm(OY + P/2 + P*r))
-def at_hole(pad, c, r, tol=0.3):
+def xy(x, y): return pcbnew.VECTOR2I(mm(OX + x), mm(OY + y))
+def hole(c, r): return xy(P/2 + P*c, P/2 + P*r)
+def at_hole(pad, c, r, tol=0.45):
     d = pad.GetPosition() - hole(c, r)
     return abs(d.x) <= mm(tol) and abs(d.y) <= mm(tol)
 
@@ -20,52 +22,40 @@ nets = {}
 for n in ['GND', '/TASTE_OBEN', '/TASTE_UNTEN', '/VZELLE', '/3V3']:
     ni = pcbnew.NETINFO_ITEM(b, n); b.Add(ni); nets[n] = ni
 
-def place(lib, fpname, libnick, ref, val, c, r, rot, padnets, back=False):
+def place(lib, fpname, libnick, ref, val, pos, rot, padnets):
     fp = pcbnew.FootprintLoad(lib, fpname)
     fp.SetReference(ref); fp.SetValue(val)
     fp.SetFPIDAsString(f'{libnick}:{fpname}')
     b.Add(fp)
-    fp.SetPosition(hole(c, r))
-    if back: fp.Flip(hole(c, r), False)
+    fp.SetPosition(pos)
     fp.SetOrientationDegrees(rot)
     for p in fp.Pads():
         if p.GetNumber() in padnets: p.SetNet(nets[padnets[p.GetNumber()]])
     return fp
 
 LIB = os.path.join(K, 'satzball.pretty')
-# Taster: verdrahtete Beine zur Platinenmitte (Reihe 5 bzw. 13), mechanische Beine außen (Reihe 0 bzw. 18)
-sw1 = place(LIB, 'SW_Tactile_12x12mm_Lochraster', 'satzball', 'SW1', 'Taste OBEN', 3, 0, 0, {'1': 'GND', '2': '/TASTE_OBEN'})
-sw2 = place(LIB, 'SW_Tactile_12x12mm_Lochraster', 'satzball', 'SW2', 'Taste UNTEN', 5, 18, 180, {'1': 'GND', '2': '/TASTE_UNTEN'})
-# XIAO quer: Mitte Loch (4,9), USB-C rechts
-u1 = place(LIB, 'Seeed_XIAO_THT_Stiftleiste', 'satzball', 'U1', 'Seeed XIAO nRF52840', 4, 9, 270,
+sw1 = place(LIB, 'SW_Tactile_6x6mm_Lochraster', 'satzball', 'SW1', 'Taste OBEN', hole(4, 0), 0, {'1': 'GND', '2': '/TASTE_OBEN'})
+sw2 = place(LIB, 'SW_Tactile_6x6mm_Lochraster', 'satzball', 'SW2', 'Taste UNTEN', hole(6, 16), 180, {'1': 'GND', '2': '/TASTE_UNTEN'})
+u1 = place(LIB, 'Seeed_XIAO_Lochraster_flach', 'satzball', 'U1', 'Seeed XIAO nRF52840', hole(6, 8), 270,
            {'3': '/TASTE_OBEN', '10': '/TASTE_UNTEN', '12': '/3V3', '13': 'GND'})
-# Schottky-Diode und Puffer-C oben, unter dem XIAO (Bauhöhe < 2,5 mm)
-d1 = place(f'{SYSFP}/Diode_THT.pretty', 'D_DO-35_SOD27_P7.62mm_Horizontal', 'Diode_THT', 'D1', 'BAT85', 4, 8, 0,
+d1 = place(f'{SYSFP}/Diode_THT.pretty', 'D_DO-35_SOD27_P7.62mm_Horizontal', 'Diode_THT', 'D1', 'BAT85', hole(10, 12), 270,
            {'1': '/3V3', '2': '/VZELLE'})
-c1 = place(LIB, 'C_1206_Lochraster', 'satzball', 'C1', '100µ', 5, 11, 0, {'1': '/3V3', '2': 'GND'})
-# Knopfzellenhalter auf der Lötseite, Pin + bei (4,5), Pin - bei (4,13)
-bt = None
-for rot in (0, 90, 180, 270):
-    for p in []: pass
-    tmp = place(f'{SYSFP}/Battery.pretty', 'BatteryHolder_Keystone_103_1x20mm', 'Battery', 'BT1', 'CR2032', 4, 5, rot,
-                {'1': '/VZELLE', '2': 'GND'}, back=True)
-    pads = {p.GetNumber(): p for p in tmp.Pads()}
-    if at_hole(pads['1'], 4, 5) and at_hole(pads['2'], 4, 13):
-        bt = tmp; break
-    b.Remove(tmp)
-assert bt, 'Lage des Halters nicht gefunden'
+c1 = place(LIB, 'C_1206_Lochraster', 'satzball', 'C1', '100µ', hole(9, 12), 180, {'1': '/3V3', '2': 'GND'})
+bt = place(LIB, 'BatteryHolder_MPD_BHX1-2032-PC', 'satzball', 'BT1', 'CR2032', xy(*CELL), 0, {'1': '/VZELLE', '2': 'GND'})
+for i, (c, r) in enumerate([(0, 1), (10, 1), (0, 13)]):
+    place(f'{SYSFP}/MountingHole.pretty', 'MountingHole_2.2mm_M2', 'MountingHole', f'H{i+1}', 'M2', hole(c, r), 0, {})
 
-# Plausibilitätsprüfung: Pads liegen auf den erwarteten Löchern
-pads = {p.GetNumber(): p for p in u1.Pads()}
-for num, (c, r) in {'1': (7, 6), '2': (6, 6), '3': (5, 6), '10': (3, 12), '12': (5, 12), '13': (6, 12), '14': (7, 12)}.items():
-    assert at_hole(pads[num], c, r), (num, pads[num].GetPosition())
-for fp, exp in [(sw1, {'2': (5, 5), '1': (3, 5)}), (sw2, {'2': (3, 13), '1': (5, 13)}), (d1, {'1': (4, 8), '2': (7, 8)}), (c1, {'1': (5, 11), '2': (6, 11)})]:
-    pp = {p.GetNumber(): p for p in fp.Pads() if p.GetNumber()}
-    for num, (c, r) in exp.items(): assert at_hole(pp[num], c, r), (fp.GetReference(), num)
-
-# Befestigungslöcher M2 (Lochrasterloch auf 2,2 mm aufbohren): A2, I2, A18, I18
-for i, (c, r) in enumerate([(0, 1), (8, 1), (0, 17), (8, 17)]):
-    place(f'{SYSFP}/MountingHole.pretty', 'MountingHole_2.2mm_M2', 'MountingHole', f'H{i+1}', 'M2', c, r, 0, {})
+# Plausibilitätsprüfung der Pad-Lagen
+def chk(fp, exp):
+    pads = [p for p in fp.Pads()]
+    for num, (c, r) in exp:
+        assert any(p.GetNumber() == num and at_hole(p, c, r) for p in pads), (fp.GetReference(), num, c, r)
+chk(u1, [('1', (9, 5)), ('3', (7, 5)), ('10', (5, 11)), ('12', (7, 11)), ('13', (8, 11)), ('14', (9, 11))])
+chk(sw1, [('1', (4, 3)), ('2', (6, 3))])
+chk(sw2, [('1', (6, 13)), ('2', (4, 13))])
+chk(d1, [('1', (10, 12)), ('2', (10, 15))])
+chk(c1, [('1', (9, 12)), ('2', (8, 12))])
+chk(bt, [('', (0, 20)), ('1', (10, 20))])
 
 W = mm(0.5)
 def bridge(net, *holes):
@@ -74,23 +64,23 @@ def bridge(net, *holes):
         t.SetWidth(W); t.SetLayer(pcbnew.B_Cu); t.SetNet(nets[net]); b.Add(t)
 
 BRIDGES = [
-    ('/TASTE_OBEN', [(5, 5), (5, 6)]),
-    ('/TASTE_UNTEN', [(3, 13), (3, 12)]),
-    ('GND', [(5, 13), (6, 13), (6, 12)]),
-    ('GND', [(4, 13), (5, 13)]),
-    ('GND', [(6, 11), (6, 12)]),
-    ('GND', [(3, 5), (3, 4), (0, 4), (0, 14), (4, 14), (4, 13)]),
-    ('/VZELLE', [(4, 5), (4, 4), (8, 4), (8, 8), (7, 8)]),
-    ('/3V3', [(4, 8), (4, 11), (5, 11), (5, 12)]),
+    ('/TASTE_OBEN', [(6, 3), (6, 4), (7, 4), (7, 5)]),
+    ('/TASTE_UNTEN', [(4, 13), (4, 12), (5, 12), (5, 11)]),
+    ('GND', [(4, 3), (1, 3), (1, 14), (6, 14), (6, 13)]),
+    ('GND', [(8, 11), (8, 12), (8, 13), (7, 13), (6, 13)]),
+    ('GND', [(6, 14), (7, 14), (7, 21), (5, 21), (5, 22)]),
+    ('/3V3', [(7, 11), (7, 10), (10, 10), (10, 12), (9, 12)]),
+    ('/VZELLE', [(10, 15), (10, 20)]),
 ]
 for net, hs in BRIDGES: bridge(net, *hs)
+# Minusfläche des Halters: Blech auf der Oberseite, Draht durch Loch F23 nach unten (als Via dargestellt)
+v = pcbnew.PCB_VIA(b); v.SetPosition(hole(5, 22)); v.SetWidth(mm(1.6)); v.SetDrill(mm(1.0)); v.SetNet(nets['GND']); b.Add(v)
 
 def line(x1, y1, x2, y2, layer, w=0.1):
     s = pcbnew.PCB_SHAPE(b); s.SetShape(pcbnew.SHAPE_T_SEGMENT)
-    s.SetStart(pcbnew.VECTOR2I(mm(x1), mm(y1))); s.SetEnd(pcbnew.VECTOR2I(mm(x2), mm(y2)))
-    s.SetLayer(layer); s.SetWidth(mm(w)); b.Add(s)
-X2, Y2 = OX + COLS*P, OY + ROWS*P
-for a in [(OX, OY, X2, OY), (X2, OY, X2, Y2), (X2, Y2, OX, Y2), (OX, Y2, OX, OY)]:
+    s.SetStart(xy(x1, y1)); s.SetEnd(xy(x2, y2)); s.SetLayer(layer); s.SetWidth(mm(w)); b.Add(s)
+W_, H_ = COLS*P, ROWS*P
+for a in [(0, 0, W_, 0), (W_, 0, W_, H_), (W_, H_, 0, H_), (0, H_, 0, 0)]:
     line(*a, pcbnew.Edge_Cuts)
 for c in range(COLS):
     for r in range(ROWS):
@@ -100,8 +90,6 @@ for c in range(COLS):
 
 ds = b.GetDesignSettings()
 ds.m_CopperEdgeClearance = mm(0.3)
-ds.SetAuxOrigin(pcbnew.VECTOR2I(mm(OX), mm(OY)))
+ds.SetAuxOrigin(xy(0, 0))
 b.Save(os.path.join(K, 'satzball-fernbedienung.kicad_pcb'))
-bb = bt.GetCourtyard(pcbnew.B_CrtYd).BBox() if hasattr(bt, 'GetCourtyard') else None
-print('Halter-Rotation', bt.GetOrientationDegrees(), 'Courtyard', [pcbnew.ToMM(v) for v in ((bb.GetX()), bb.GetY(), bb.GetRight(), bb.GetBottom())] if bb else '')
 print('ok')

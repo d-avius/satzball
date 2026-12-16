@@ -14,6 +14,8 @@ Kleines Gehäuse für die Zwei-Tasten-Fernbedienung, das man an T-Shirt-Saum ode
 
 Außenmaße ohne Clip 26,9 × 52,3 × 21,3 mm, mit Clip 27,8 mm tief. Taste OBEN liegt am Bügel, Taste UNTEN am offenen Ende. Kein Ein/Aus-Schalter, keine Schrauben.
 
+![Batteriewechsel](export/batteriewechsel.png)
+
 **Batterie wechseln:** Clip nach unten herausziehen. Die Zelle mit dem Fingernagel im Langloch nach unten aus dem Halter schieben und herausnehmen, neue Zelle von unten einschieben, Clip wieder einschieben, bis er einrastet. Das Gehäuse bleibt dabei zu.
 
 **USB-C** wird nur noch zum Flashen der Firmware gebraucht, dafür öffnet man das Gehäuse; eine Öffnung gibt es nicht (mit `usb_b` = 12 lässt sie sich wieder einschalten). Zum Öffnen des Gehäuses mit dem Fingernagel an der Kerbe an der Oberkante ansetzen.

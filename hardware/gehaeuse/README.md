@@ -1,6 +1,6 @@
 # Gehäuse der Satzball-Fernbedienung
 
-Kleines Gehäuse für die Zwei-Tasten-Fernbedienung, das man an T-Shirt-Saum oder Hosenbund klippt. Es passt zur Lochrasterplatine aus [`../elektronik/MASSE.md`](../elektronik/MASSE.md) (11 × 15 Löcher, zwei 12-mm-Taster, XIAO nRF52840, LiPo 402535).
+Kleines Gehäuse für die Zwei-Tasten-Fernbedienung, das man an T-Shirt-Saum oder Hosenbund klippt. Es passt zur Lochrasterplatine aus [`../elektronik/MASSE.md`](../elektronik/MASSE.md): 9 × 19 Löcher, XIAO nRF52840 quer in der Mitte, je ein 12-mm-Taster darüber und darunter, Knopfzelle CR2032 im Keystone-103-Halter auf der Unterseite.
 
 ![Vorschau](export/vorschau.png)
 
@@ -8,13 +8,15 @@ Kleines Gehäuse für die Zwei-Tasten-Fernbedienung, das man an T-Shirt-Saum ode
 
 | Teil | Beschreibung | Druck |
 |---|---|---|
-| **Unterteil** | Wanne für Akku und Platine. Die Platine liegt links und rechts auf zwei Rippen; der Akku liegt darunter. Hinten ist eine Schwalbenschwanz-Nut für den Clip. | Rückseite aufs Bett, ohne Stützen |
-| **Deckel** | Zwei Federzungen als Tasten mit Nase auf dem Tasterstößel, Taststeg dazwischen (blind fühlbar: links/rechts). Vier Niederhalter drücken die Platine auf die Rippen. USB-C-Öffnung unten. Rastet mit Wulst und Falz aufs Unterteil. | Oberseite aufs Bett |
-| **Clip** | Federbügel, wird von unten in die Nut geschoben und rastet auf den letzten Millimetern ein. Das Gewicht drückt ihn beim Tragen gegen den Anschlag. Austauschbar, z. B. mit anderer Klemmkraft. | Auf der Seite liegend (Profil aufs Bett), damit die Schichten in Biegerichtung laufen |
+| **Unterteil** | Wanne für die Platine. Sie sitzt oben auf zwei Stützen mit Zentrierzapfen in den M2-Löchern und unten auf zwei Randleisten. Im Boden ist ein Langloch (20,8 mm breit) unter der Knopfzelle, hinten eine breite Schwalbenschwanz-Nut. USB-C-Öffnung rechts. | Rückseite aufs Bett, ohne Stützen |
+| **Deckel** | Zwei große Federzungen als Tasten (17 × 20 mm, Gelenk zur Mitte) mit Nase auf dem Tasterstößel, quer dazwischen ein fühlbarer Steg. Vier Niederhalter drücken die Platinenecken nach unten. Rastet mit Wulst und Falz aufs Unterteil. | Oberseite aufs Bett |
+| **Clip** | Die Grundplatte ist zugleich der **Batteriedeckel**: Sie läuft bündig in der Nut, deckt das Langloch ab und rastet auf den letzten Millimetern ein. Oben sitzt der Federbügel. Beim Tragen drückt das Gewicht die Platte gegen den Anschlag. | Auf der Seite liegend, damit die Schichten in Biegerichtung des Bügels laufen |
 
-Außenmaße ohne Clip 31,9 × 44,1 × 20,6 mm, mit Clip 27,1 mm tief. Die Tasten liegen oben am Bügel, links = Punkt links, rechts = Punkt rechts. Die USB-C-Buchse zeigt nach unten: Dort kommt beim Tragen am wenigsten Schweiß und Staub hinein.
+Außenmaße ohne Clip 26,9 × 52,3 × 21,3 mm, mit Clip 27,8 mm tief. Taste OBEN liegt am Bügel, Taste UNTEN am offenen Ende. Kein Ein/Aus-Schalter, keine Schrauben.
 
-Kein Ein/Aus-Schalter, keine Schrauben. Zum Öffnen mit dem Fingernagel an der Kerbe an der Oberkante ansetzen.
+**Batterie wechseln:** Clip nach unten herausziehen. Die Zelle mit dem Fingernagel im Langloch nach unten aus dem Halter schieben und herausnehmen, neue Zelle von unten einschieben, Clip wieder einschieben, bis er einrastet. Das Gehäuse bleibt dabei zu.
+
+**USB-C** wird nur noch zum Flashen der Firmware gebraucht; die Öffnung rechts bleibt dafür offen. Zum Öffnen des Gehäuses mit dem Fingernagel an der Kerbe an der Oberkante ansetzen.
 
 **Material:** PETG (oder ASA). PLA wird bei Clip und Federzungen schnell spröde bzw. kriecht. 0,2 mm Schichthöhe, 3 Wände.
 
@@ -47,7 +49,7 @@ PYTHONPATH=SatzballGehaeuse python elektronik_dummy.py   # Kollision mit der Ele
 xvfb-run -a python vorschau.py           # Bilder (xvfb nur ohne Bildschirm nötig)
 ```
 
-Stand: Alle Teile sind gültige Volumenkörper, berühren sich nicht und kollidieren nicht mit den Platzhaltern für Platine, Taster, XIAO, USB-Stecker und Akku. Die Clip-Rastung überdeckt nur in den letzten 1–2 mm Schiebeweg (geprüft durch Verschieben des Clips).
+Stand: Alle Teile sind gültige Volumenkörper, berühren sich nicht und kollidieren nicht mit den Platzhaltern für Platine, Taster, XIAO, USB-Stecker und Knopfzellenhalter; der Weg der Zelle beim Herausschieben ist frei. Die Clip-Rastung überdeckt nur in den letzten 1–2 mm Schiebeweg (geprüft durch Verschieben des Clips).
 
 ![Schnitte](export/schnitt.png)
 
@@ -55,17 +57,19 @@ Stand: Alle Teile sind gültige Volumenkörper, berühren sich nicht und kollidi
 
 | Parameter | Standard | Wofür |
 |---|---|---|
-| `h_unten` | 6,5 | Akku (5,0) + Lötseite (1,5) |
+| `h_unten` | 7,2 | Knopfzellenhalter (6,0 eingeplant) + Lötseite (1,2). Nach Messen am echten Halter anpassen |
 | `h_oben` | 8,6 | Platinenoberseite bis Deckel innen; USB-Öffnung (7 mm hoch, Mitte 5,1) passt genau darunter |
 | `taster_vorspann` | 0,2 | Luft zwischen Nase und Stößel. Taste zu schwammig → 0 oder negativ; Taste löst von selbst aus → größer |
 | `zunge_t` | 1,0 | Dicke der Federzungen: dünner = leichter zu drücken |
+| `fach_b`, `fach_ab_ey` | 20,8 / 18,6 | Größe des Langlochs über der Zelle |
 | `passung` | 0,15 | Spiel Deckel/Unterteil; Rastwulst über `rast_ueberstand` |
-| `clip_passung` | 0,15 | Spiel der Schwalbenschwanz-Schiene |
+| `clip_passung` | 0,15 | Spiel der Grundplatte in der Nut |
 | `clip_spalt_spitze` | 0,4 | Spalt an der Klemmstelle: kleiner = fester |
 | `clip_dicke` | 2,0 | Federkraft des Clips |
-| `kabel_spiel` | 2,0 | Platz oben für das Akkukabel |
 
 ## Offen
 
-- Ein Loch für die RGB-LED des XIAO ist noch nicht vorgesehen, weil ihre Lage am Modul noch nicht feststeht. Bei weißem/hellem Filament scheint sie durch die 1,4-mm-Deckelwand.
+- Die Höhe des Keystone-103-Halters ist nicht verifiziert (6 mm eingeplant). Bitte am Muster messen und `h_unten` anpassen.
+- Ob sich die Zelle durch das Langloch bequem herausschieben lässt, hängt von der Federklammer des Halters ab; beim ersten Muster ausprobieren, ggf. `fach_ab_ey` verkleinern (Langloch länger).
+- Ein Loch für die RGB-LED des XIAO ist noch nicht vorgesehen, weil ihre Lage am Modul noch nicht feststeht. Bei hellem Filament scheint sie durch die Deckelwand.
 - Das Fusion-Skript ist bisher nur außerhalb von Fusion getestet (gegen eine nachgebildete API). Die Geometrie selbst ist mit CadQuery geprüft.

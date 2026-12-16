@@ -5,7 +5,6 @@
 import os
 import sys
 
-import cadquery as cq
 import vtk
 
 HIER = os.path.dirname(os.path.abspath(__file__))
@@ -22,40 +21,32 @@ def main():
     p = P.STANDARD
     d, k = ce.bauen()
     dm = ed.dummies(p, d)
-    zx, zy = P.platine_xy(p, d, p['pcb_b'] / 2, p['zelle_ey'])
-    z_zelle = d['z_pcb_u'] - 1.2 - 4.5
-    zelle = cq.Solid.makeCylinder(10, 3.2, cq.Vector(zx, zy, z_zelle))
-    basis = {'Unterteil': k['Unterteil'], 'Platine': dm['Platine'], 'Halter': dm['Halter']}
-    # Halter halbtransparent wäre schöner; hier nur als flacher Block, damit die Zelle sichtbar bleibt
+    zelle = dm['Zelle']
+    basis = {'Unterteil': k['Unterteil'], 'Deckel': k['Deckel'], 'Clip': k['Clip'],
+             'Platine': dm['Platine']}
     schritte = [
-        ('1  Fernbedienung von hinten', {'Clip': (0, 0, 0)}, (0, 0, 0)),
-        ('2  Clip nach unten herausziehen', {'Clip': (0, -30, -6)}, (0, 0, 0)),
-        ('3  Zelle im Langloch nach unten schieben', None, (0, -9, 0)),
-        ('4  Zelle herausnehmen, neue einsetzen, Clip einrasten', None, (0, -22, -14)),
+        ('1  Daumen in die Mulde unten am Deckel', (0, 0, 0)),
+        ('2  Zelle nach unten durch den Schlitz schieben', (0, -12, 0)),
+        ('3  Zelle herausnehmen', (0, -26, 0)),
+        ('4  Neue Zelle einschieben, bis sie einrastet', (0, -8, 0)),
     ]
     w = vtk.vtkRenderWindow()
     w.SetOffScreenRendering(1)
     gr = (700, 900)
     w.SetSize(gr[0] * len(schritte), gr[1])
-    for i, (titel, vs, zv) in enumerate(schritte):
+    for i, (titel, zv) in enumerate(schritte):
         r = vtk.vtkRenderer()
         r.SetViewport(i / len(schritte), 0, (i + 1) / len(schritte), 1)
         r.SetBackground(1, 1, 1)
-        teile = dict(basis)
-        if vs is not None:
-            teile['Clip'] = k['Clip']
-        vs = vs or {}
-        for name, s in teile.items():
-            if name == 'Halter':
-                continue
-            r.AddActor(V._actor(s, V.FARBEN.get(name, '#888'), vs.get(name, (0, 0, 0))))
+        for name, sh in basis.items():
+            r.AddActor(V._actor(sh, V.FARBEN.get(name, '#888')))
         r.AddActor(V._actor(zelle, V.FARBEN['Zelle'], zv))
         cam = r.GetActiveCamera()
-        cam.SetFocalPoint(0, -15, 5)
-        cam.SetPosition(-60, -75, -110)
-        cam.SetViewUp(0, 1, 0)
-        r.ResetCamera(-20, 20, -70, 30, -15, 25)
-        cam.Zoom(1.25)
+        cam.SetFocalPoint(0, -35, 5)
+        cam.SetPosition(70, -110, 90)
+        cam.SetViewUp(0, 0, 1)
+        r.ResetCamera(-18, 18, -68, -5, -6, 14)
+        cam.Zoom(1.1)
         t = vtk.vtkTextActor()
         t.SetInput(titel)
         t.GetTextProperty().SetColor(0.15, 0.15, 0.15)

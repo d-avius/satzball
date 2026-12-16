@@ -21,7 +21,7 @@ import parameter as P  # noqa: E402
 
 FARBEN = {'Unterteil': '#3a3d44', 'Deckel': '#dcdcdc', 'Clip': '#e8742a',
           'Platine': '#2e7d32', 'Akku': '#5c6bc0', 'XIAO': '#455a64',
-          'Taster1': '#212121', 'Taster2': '#212121', 'USB-C': '#9e9e9e', 'Halter': '#b0855a', 'Zellweg': '#c8c8ff'}
+          'Taster1': '#212121', 'Taster2': '#212121', 'USB-C': '#9e9e9e', 'Halter': '#b0855a', 'Zellweg': '#c8c8ff', 'Zelle': '#c0c4c8'}
 
 
 def _rgb(h):
@@ -146,13 +146,13 @@ def main():
     teile.update({n: v for n, v in dm.items() if n != 'Zellweg'})
     render(teile, os.path.join(aus, 'explosion.png'), [
         ('Explosion mit Elektronik-Platzhaltern', (110, -120, 90), (0, 0, 1)),
-    ], versatz={'Deckel': (0, 0, 22), 'Clip': (0, 0, -16)}, groesse=(1100, 900))
+    ], versatz={'Deckel': (0, 0, 14), 'Clip': (0, 0, -12)}, groesse=(1100, 900))
     tx, ty = P.platine_xy(P.STANDARD, d, P.STANDARD['taster1_ex'], P.STANDARD['taster1_ey'])
-    _, zy = P.platine_xy(P.STANDARD, d, 0, P.STANDARD['zelle_ey'])
+    _, zy = P.platine_xy(P.STANDARD, d, 0, P.STANDARD['zelle_ey'] + 8)
     schnitte(teile, os.path.join(aus, 'schnitt.png'), [
         ('Längsschnitt Mitte (x = %.1f)' % tx, 'x', tx),
         ('Querschnitt durch Taste OBEN (y = %.1f)' % ty, 'y', ty),
-        ('Querschnitt durch Zelle und USB (y = %.1f)' % zy, 'y', zy),
+        ('Querschnitt durch Zelle und Daumenmulde (y = %.1f)' % zy, 'y', zy),
     ])
 
 

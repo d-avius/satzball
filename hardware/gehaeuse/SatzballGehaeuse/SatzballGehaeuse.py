@@ -218,7 +218,9 @@ def _werte_aus_dokument(app):
     design = adsk.fusion.Design.cast(app.activeProduct)
     if not design:
         return werte
-    for k in parameter.STANDARD:
+    for k, v in parameter.STANDARD.items():
+        if not isinstance(v, (int, float)):
+            continue
         up = design.userParameters.itemByName(PRAEFIX + k)
         if up:
             werte[k] = up.value / CM
@@ -227,6 +229,8 @@ def _werte_aus_dokument(app):
 
 def _parameter_schreiben(design, werte):
     for k, v in werte.items():
+        if not isinstance(v, (int, float)):
+            continue  # Positionslisten bleiben in parameter.py
         design.userParameters.add(PRAEFIX + k, adsk.core.ValueInput.createByString('%.4f mm' % v),
                                   'mm', 'Satzball-Gehäuse; nach Änderung Skript erneut ausführen')
 

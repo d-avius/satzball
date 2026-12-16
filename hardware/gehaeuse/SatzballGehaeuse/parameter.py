@@ -16,13 +16,12 @@ Alle Maße in mm. Koordinaten (getragenes Gerät von vorne gesehen):
 Platinen-Koordinaten aus der Elektronik (MASSE.md): Ursprung obere linke
 Platinenecke, Bestückungsseite oben, x nach rechts, y nach unten.
 Umrechnung: x = ex - pcb_b/2,  y = pcb_l/2 - ey.
-Taste OBEN liegt damit oben am Clip-Bügel, die USB-C-Buchse rechts, und die
-Knopfzelle wird nach unten aus dem Halter geschoben.
+Taste OBEN liegt damit oben am Clip-Bügel, die Knopfzelle am unteren Ende.
 
-Batteriewechsel: Die Grundplatte des Clips ist zugleich der Batteriedeckel.
-Sie läuft als breiter Schwalbenschwanz in einer Nut auf der Rückseite und
-deckt das durchgehende Langloch im Boden ab. Clip nach unten herausziehen,
-Zelle nach unten aus dem Halter schieben und durch das Langloch entnehmen.
+Batteriewechsel: Die Knopfzelle steckt in einer flachen Klammer und wird
+parallel zur Platine durch einen Schlitz in der unteren Stirnseite
+herausgeschoben. Über der Zelle hat der Deckel eine Daumenmulde (Öffnung),
+mit der man die Zelle herausschiebt. Das Gehäuse bleibt zu.
 """
 
 import math
@@ -32,90 +31,93 @@ import math
 # (Präfix "sb_") ändern; danach das Skript erneut ausführen.
 # ---------------------------------------------------------------------------
 STANDARD = {
-    # Platine (Lochraster 9 x 19 Löcher)
-    'pcb_b': 22.86,          # Breite (x)
-    'pcb_l': 48.26,          # Länge (y)
+    # Platine (Lochraster 11 x 28 Löcher, flache Version)
+    'pcb_b': 27.94,          # Breite (x)
+    'pcb_l': 71.12,          # Länge (y)
     'pcb_t': 1.6,            # Dicke
     'pcb_spiel': 0.4,        # Luft rund um die Platine
 
     # Höhen im Stapel
-    'h_unten': 7.2,          # Knopfzellenhalter (6 eingeplant) + 1,2 Lötseite
-    'h_oben': 8.6,           # Platinenoberseite bis Deckel-Innenseite
-    'taster_h': 7.3,         # Stößel-Oberkante über Platine
+    'h_unten': 1.5,          # Lötseite (Brücken bis 1,2)
+    'h_oben': 5.2,           # Platinenoberseite bis Deckel-Innenseite (XIAO 4,5, Klammer 4,4)
+    'taster_h': 4.3,         # Stößel-Oberkante über Platine (6x6-Taster)
     'taster_vorspann': 0.2,  # Luft zwischen Nase und Stößel (0 = liegt auf)
 
     # Taster-Mittelpunkte in Platinen-Koordinaten (ex, ey)
-    'taster1_ex': 11.43, 'taster1_ey': 7.62,    # OBEN
-    'taster2_ex': 11.43, 'taster2_ey': 40.64,   # UNTEN
-    'xiao_ey': 24.13,        # Mitte des XIAO (für den Taststeg)
+    'taster1_ex': 13.97, 'taster1_ey': 5.08,    # OBEN
+    'taster2_ex': 13.97, 'taster2_ey': 38.10,   # UNTEN
 
     # USB-C rechts: nur zum Flashen bei geöffnetem Gehäuse, daher standardmäßig
     # keine Öffnung. usb_b > 0 schneidet eine Öffnung in die rechte Seitenwand.
-    'usb_ey': 24.13,
-    'usb_z': 5.1,            # Buchsenmitte über Platinenoberseite
+    'usb_ey': 21.59,
+    'usb_z': 2.6,            # Buchsenmitte über Platinenoberseite
     'usb_b': 0.0,            # 0 = keine Öffnung; 12 passt für die Steckerumspritzung
     'usb_h': 7.0,
     'usb_r': 2.0,
 
-    # Knopfzelle (Keystone 103 auf der Unterseite) und Langloch im Boden
-    'zelle_ey': 29.4,        # Zellmitte
-    'zelle_d': 20.0,
-    'fach_b': 20.8,          # Breite des Langlochs (Zelle 20 mm); läuft über die ganze Innenlänge
-    'fach_r': 1.0,
+    # Knopfzelle (CR2032 in Klammer MPD BHX1-2032-PC am unteren Ende)
+    'zelle_ex': 13.97, 'zelle_ey': 57.74,
+    'zelle_z0': 0.2,         # Zelle liegt z 0,2 .. 3,4 über Platine
+    'zelle_t': 3.2,
+    'schlitz_ex0': 3.5, 'schlitz_ex1': 24.5,   # Schlitz in der unteren Stirnseite
+    'schlitz_z1': 4.0,       # Schlitz-Oberkante über Platine
+    'mulde_b': 14.0,         # Daumenmulde im Deckel über der Zelle
+    'mulde_l': 12.0,         # reicht so weit von der Innenwand ins Gehäuse
+    'mulde_r': 3.0,
 
     # Wände
     'wand': 1.6,
-    'boden': 2.5,            # inkl. Nut für die Clip-Grundplatte
+    'boden': 2.3,            # inkl. Nut für den Clip
     'deckel': 1.4,
     'ecke_r': 3.0,           # Radius der senkrechten Außenkanten
-    'kante_vorne_r': 1.5,    # Verrundung oben am Deckel
+    'kante_vorne_r': 1.2,    # Verrundung oben am Deckel
     'kante_hinten_r': 0.8,   # Verrundung hinten am Unterteil
 
     # Trennung Unterteil / Deckel mit Schnappverbindung
     'teilung_ueber_pcb': 1.0,  # Trennfuge über Platinenoberseite
-    'falz_h': 2.5,           # Höhe des Falzes am Unterteil
+    'falz_h': 2.2,           # Höhe des Falzes am Unterteil
     'falz_t': 1.0,           # Dicke des Falzes
     'passung': 0.15,         # Spiel Deckel/Unterteil
     'rast_r': 0.6,           # Rastwulst (Radius)
     'rast_ueberstand': 0.35, # so weit steht der Wulst vor
-    'rast_l': 16.0,          # Länge des Wulstes
+    'rast_l': 20.0,          # Länge des Wulstes
 
-    # Platinenhalter: Auflageleisten an den vier freien Ecken, neben dem Langloch
-    'leiste_bis_ey1': 10.0,  # oben: ey 0 .. 10
-    'leiste_ab_ey2': 41.2,   # unten: ey 41,2 .. Ende
+    # Platinenhalter: Leisten an den Längskanten, Stützen mit Zapfen in den M2-Löchern
     'leiste_ex': 1.0,        # Leisten reichen bis ex = 1,0 bzw. pcb_b - 1,0
-    'loch_ex': 1.27, 'loch_ey1': 3.81, 'loch_ey2': 44.45,  # M2-Löcher (nur für Platzhalter)
-    'halter_d': 1.8,         # Niederhalter im Deckel auf den freien Ecken
-    'halter_ex': 0.95,
-    'halter_ey1': 7.5,
-    'halter_ey2': 41.8,
+    'loecher': ((1.27, 3.81), (26.67, 3.81), (1.27, 34.29)),
+    'stuetze_d': 4.0,
+    'zapfen_d': 1.8,         # in den M2-Löchern (Ø 2,2)
+    'zapfen_h': 1.2,
+    # Niederhalter im Deckel auf freien Randflächen (ex, ey)
+    'halter': ((0.95, 7.0), (26.99, 7.0), (0.95, 40.0), (26.99, 42.0)),
+    'halter_d': 1.8,
 
-    # Federzungen (Tasten) im Deckel; Gelenk zur Mitte, freies Ende außen
-    'zunge_b': 17.0,
-    'zunge_l': 20.0,
-    'zunge_frei': 6.0,       # Tastermitte bis freies Zungenende
+    # Federzungen (Tasten) im Deckel; Gelenk zur Mitte des Tastenfeldes,
+    # freies Ende nach außen
+    'zunge_b': 20.0,
+    'zunge_l': 15.0,
+    'zunge_frei': 5.0,       # Tastermitte bis freies Zungenende
     'zunge_schlitz': 0.8,
-    'zunge_t': 1.0,          # Dicke der Zunge (Deckel wird darunter ausgedünnt)
+    'zunge_t': 0.9,          # Dicke der Zunge (Deckel wird darunter ausgedünnt)
     'nase_d': 3.0,
-    'steg_l': 12.0,          # Taststeg quer zwischen den Tasten
+    'steg_l': 14.0,          # Taststeg quer zwischen den Tasten
     'steg_b': 1.6,
     'steg_h': 0.8,
 
-    # Nut und Clip-Grundplatte (Schwalbenschwanz, von unten eingeschoben)
+    # Nut und Clip (Schwalbenschwanz, von unten eingeschoben)
     'nut_b0': 22.0,          # Nutbreite an der Rückseite
     'nut_b1': 24.0,          # Nutbreite am Nutgrund
-    'nut_t': 1.5,            # Nuttiefe
+    'nut_t': 1.4,            # Nuttiefe
     'nut_anschlag': 2.5,     # Nut endet so weit vor der Oberkante
     'clip_passung': 0.15,
-    # Clip-Bügel
-    'clip_dicke': 2.0,
+    'clip_dicke': 1.8,
     'clip_wurzel_l': 8.0,    # Länge des Sockels oben auf der Grundplatte
-    'clip_spalt_oben': 2.5,  # Spalt am Bügel
+    'clip_spalt_oben': 1.8,  # Spalt am Bügel
     'clip_spalt_spitze': 0.4,# Spalt zwischen Zunge und Gehäuserückseite
     'clip_griff': 1.5,       # Grundplatte steht unten so weit über (zum Herausziehen)
     'clip_spitze_abstand': 2.0,  # Zungenende über Unterkante der Grundplatte
     'clip_auslauf_l': 5.0,   # Einführschräge
-    'clip_auslauf_h': 1.8,
+    'clip_auslauf_h': 1.6,
     # Rastung: Wulst im Nutgrund unter der unteren Stirnwand, Gegenwulst am
     # unteren Ende der Grundplatte in einer Rinne; rastet erst auf den letzten
     # Millimetern ein.
@@ -124,7 +126,7 @@ STANDARD = {
     'clip_rast_l': 3.0,      # Breite (x)
     'clip_rast_tiefe': 0.4,  # so weit ragt der Wulst unter den Nutgrund
     'clip_rast_ueberdeckung': 0.2,
-    'clip_rinne_t': 0.6,     # Rinne in der Grundplatte, in der der Wulst frei läuft
+    'clip_rinne_t': 0.5,     # Rinne in der Grundplatte, in der der Wulst frei läuft
 }
 
 BOEGEN = 16  # Segmente pro Viertelbogen
@@ -201,15 +203,18 @@ def operationen(p=None):
                 falz_b, falz_l, d['cav_r'] + p['falz_t']))
     ops.append(('rrect', U, 'abziehen', p['boden'], zt + p['falz_h'] + 1, 0, 0,
                 d['cav_b'], d['cav_l'], d['cav_r']))
-    # Auflageleisten an den vier Ecken (neben dem Langloch)
+    # Auflageleisten an den Längskanten und Stützen mit Zapfen in den M2-Löchern
     lb = p['leiste_ex'] + p['pcb_spiel']
-    y_cav_u, y_cav_o = -d['cav_l'] / 2, d['cav_l'] / 2
-    _, y_l1 = pxy(0, p['leiste_bis_ey1'])
-    _, y_l2 = pxy(0, p['leiste_ab_ey2'])
+    y_cav_u = -d['cav_l'] / 2
     for sx in (-1, 1):
-        for ya, yb in ((y_l1, y_cav_o), (y_cav_u, y_l2)):
-            ops.append(('rrect', U, 'vereinigen', p['boden'] - 0.01, d['z_pcb_u'],
-                        sx * (d['cav_b'] / 2 - lb / 2), (ya + yb) / 2, lb, yb - ya, 0))
+        ops.append(('rrect', U, 'vereinigen', p['boden'] - 0.01, d['z_pcb_u'],
+                    sx * (d['cav_b'] / 2 - lb / 2), 0, lb, d['cav_l'], 0))
+    for ex, ey in p['loecher']:
+        hx, hy = pxy(ex, ey)
+        ops.append(('cyl_z', U, 'vereinigen', p['boden'] - 0.01, d['z_pcb_u'], hx, hy,
+                    p['stuetze_d']))
+        ops.append(('cyl_z', U, 'vereinigen', d['z_pcb_u'] - 0.01,
+                    d['z_pcb_u'] + p['zapfen_h'], hx, hy, p['zapfen_d']))
     # Rastwulst am Falz (lange Seiten)
     zr = zt + p['falz_h'] / 2
     xr = falz_b / 2 - (p['rast_r'] - p['rast_ueberstand'])
@@ -227,9 +232,6 @@ def operationen(p=None):
     nut = [(-nutb(-1) / 2, -1.0), (nutb(-1) / 2, -1.0),
            (p['nut_b1'] / 2, p['nut_t']), (-p['nut_b1'] / 2, p['nut_t'])]
     ops.append(('poly_y', U, 'abziehen', -L / 2 - 1, nut_o, nut))
-    # Langloch für die Knopfzelle über die ganze Innenlänge
-    ops.append(('rrect', U, 'abziehen', p['nut_t'] - 0.5, p['boden'] + 0.5, 0, 0,
-                p['fach_b'], d['cav_l'], p['fach_r']))
     # Rastwulst im Nutgrund
     rd = p['clip_rast_d']
     y_rast = -L / 2 + p['clip_rast_y']
@@ -253,11 +255,14 @@ def operationen(p=None):
     # Federzungen mit Nase über jedem Taster (Gelenk zur Gerätemitte)
     z_zunge_u = H - p['zunge_t']
     taster = [pxy(p['taster1_ex'], p['taster1_ey']), pxy(p['taster2_ex'], p['taster2_ey'])]
+    ty_mitte = (taster[0][1] + taster[1][1]) / 2
+    gelenke = []
     for tx, ty in taster:
         zb, zl, s = p['zunge_b'], p['zunge_l'], p['zunge_schlitz']
-        richt = 1 if ty >= 0 else -1           # freies Ende zeigt nach außen
+        richt = 1 if ty >= ty_mitte else -1    # freies Ende zeigt nach außen
         y_frei = ty + richt * p['zunge_frei']
         y_gelenk = y_frei - richt * zl
+        gelenke.append(y_gelenk)
         x0, x1 = tx - zb / 2, tx + zb / 2
         yf2 = y_frei + richt * s
         u = [(x0 - s, y_gelenk), (x0, y_gelenk), (x0, y_frei), (x1, y_frei),
@@ -269,12 +274,12 @@ def operationen(p=None):
         if z_nase < z_zunge_u - 0.05:
             ops.append(('cyl_z', D, 'vereinigen', z_nase, z_zunge_u + 0.01, tx, ty, p['nase_d']))
     # Taststeg quer zwischen den Tasten
-    sx, sy = pxy(p['pcb_b'] / 2, p['xiao_ey'])
+    sx, sy = 0, (gelenke[0] + gelenke[1]) / 2
     ops.append(('rrect', D, 'vereinigen', H - 0.01, H + p['steg_h'], sx, sy,
                 p['steg_l'], p['steg_b'], p['steg_b'] / 2 - 0.01))
     # Niederhalter auf den freien Ecken
-    for ex in (p['halter_ex'], p['pcb_b'] - p['halter_ex']):
-        for ey in (p['halter_ey1'], p['halter_ey2']):
+    for ex, ey in p['halter']:
+        if True:
             hx, hy = pxy(ex, ey)
             ops.append(('cyl_z', D, 'vereinigen', d['z_pcb_o'], d['z_deckel_i'] + 0.01,
                         hx, hy, p['halter_d']))
@@ -285,6 +290,19 @@ def operationen(p=None):
     if p['usb_b'] > 0:
         usb = _rrect_pts(uy, uz, p['usb_b'], p['usb_h'], p['usb_r'])
         ops.append(('poly_x', (U, D), 'abziehen', d['cav_b'] / 2 - 0.5, B / 2 + 1, usb))
+
+    # Schlitz für die Knopfzelle in der unteren Stirnseite (Unterteil und Deckel)
+    sx0, _ = pxy(p['schlitz_ex0'], 0)
+    sx1, _ = pxy(p['schlitz_ex1'], 0)
+    z0 = d['z_pcb_o'] + p['zelle_z0'] - 0.3
+    z1 = d['z_pcb_o'] + p['schlitz_z1']
+    schlitz = [(sx0, z0), (sx1, z0), (sx1, z1), (sx0, z1)]
+    ops.append(('poly_y', (U, D), 'abziehen', -L / 2 - 1, -d['cav_l'] / 2 + 0.5, schlitz))
+    # Daumenmulde im Deckel über dem unteren Rand der Zelle, zur Stirnseite offen
+    zx, _ = pxy(p['zelle_ex'], 0)
+    ml = p['mulde_l'] + p['wand'] + 1
+    ops.append(('rrect', D, 'abziehen', z1 - 0.01, H + 1, zx,
+                -L / 2 - 1 + ml / 2, p['mulde_b'], ml, p['mulde_r']))
 
     # ---------------- Clip ----------------
     cp = p['clip_passung']

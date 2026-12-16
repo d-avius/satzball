@@ -19,27 +19,24 @@ def dummies(p, d):
     teile = {}
     (x0, y0), (x1, y1) = xy(0, p['pcb_l']), xy(p['pcb_b'], 0)
     pl = box(x0, x1, y0, y1, d['z_pcb_u'], zo)
-    for ex in (p['loch_ex'], p['pcb_b'] - p['loch_ex']):
-        for ey in (p['loch_ey1'], p['loch_ey2']):
-            lx, ly = xy(ex, ey)
-            pl = pl.cut(cq.Solid.makeCylinder(1.1, 5, cq.Vector(lx, ly, d['z_pcb_u'] - 1)))
+    for ex, ey in p['loecher']:
+        lx, ly = xy(ex, ey)
+        pl = pl.cut(cq.Solid.makeCylinder(1.1, 5, cq.Vector(lx, ly, d['z_pcb_u'] - 1)))
     teile['Platine'] = pl
     for i in (1, 2):
         tx, ty = xy(p['taster%d_ex' % i], p['taster%d_ey' % i])
-        k = box(tx - 6, tx + 6, ty - 6, ty + 6, zo, zo + 3.6)
-        k = k.fuse(cq.Solid.makeCylinder(1.75, p['taster_h'] - 3.6, cq.Vector(tx, ty, zo + 3.6)))
+        k = box(tx - 3, tx + 3, ty - 3, ty + 3, zo, zo + 3.5)
+        k = k.fuse(cq.Solid.makeCylinder(1.75, p['taster_h'] - 3.5, cq.Vector(tx, ty, zo + 3.5)))
         teile['Taster%d' % i] = k
-    (x0, y0), (x1, y1) = xy(0.93, 33.03), xy(21.93, 15.23)
-    teile['XIAO'] = box(x0, x1, y0, y1, zo + 2.5, zo + 6.7)
-    ux, uy = xy(p['pcb_b'] + 0.3, p['usb_ey'])
-    teile['USB-C'] = box(ux - 7.5, ux, uy - 4.45, uy + 4.45, zo + 5.1 - 1.6, zo + 5.1 + 1.6)
-    zu = d['z_pcb_u']
-    (x0, y0), (x1, y1) = xy(-0.3, 40.7), xy(p['pcb_b'] + 0.3, 11.8)
-    teile['Halter'] = box(x0, x1, y0, y1, zu - 1.2 - 6.0, zu - 1.2)
-    # Weg der Zelle beim Herausschieben bis zur unteren Innenwand
-    zx, zy = xy(p['pcb_b'] / 2, p['zelle_ey'])
-    y_end = -d['cav_l'] / 2 + 0.01
-    teile['Zellweg'] = box(zx - 10, zx + 10, y_end, zy, zu - 1.2 - 4.5, zu - 1.2 - 1.3)
+    (x0, y0), (x1, y1) = xy(6.01, 30.49), xy(27.01, 12.69)
+    teile['XIAO'] = box(x0, x1, y0, y1, zo + 0.1, zo + 4.5)
+    (x0, y0), (x1, y1) = xy(1.57, 70.9), xy(26.37, 44.6)
+    teile['Halter'] = box(x0, x1, y0, y1, zo, zo + 4.4).cut(
+        box(x0 - 1, x1 + 1, y0 - 1, y1 + 1, zo + 0.2, zo + 3.4))
+    zx, zy = xy(p['zelle_ex'], p['zelle_ey'])
+    teile['Zelle'] = cq.Solid.makeCylinder(10, 3.2, cq.Vector(zx, zy, zo + 0.2))
+    # Weg der Zelle beim Herausschieben durch den Schlitz nach außen
+    teile['Zellweg'] = box(zx - 10, zx + 10, -d['L'] / 2 - 3, zy, zo + 0.25, zo + 3.35)
     return teile
 
 

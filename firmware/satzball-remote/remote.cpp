@@ -5,8 +5,8 @@
 // und sendet die Tasten, die die Satzball-App schon versteht (siehe config.h).
 //
 // Bedienung
-//   links kurz            Punkt links       (Pfeil links)
-//   rechts kurz           Punkt rechts      (Pfeil rechts)
+//   oben kurz (D2)        Punkt links       (Pfeil links)
+//   unten kurz (D9)       Punkt rechts      (Pfeil rechts)
 //   beide kurz            Rückgängig        (Backspace)
 //   beide 1,5 s halten    Wiederholen       (Pfeil hoch; LED blinkt blau = jetzt loslassen)
 //   beide 6 s halten      Kopplungen löschen und neu koppeln (LED blinkt türkis)

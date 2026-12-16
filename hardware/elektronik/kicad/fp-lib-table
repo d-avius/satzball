@@ -1,0 +1,3 @@
+(fp_lib_table
+  (lib (name "satzball")(type "KiCad")(uri "${KIPRJMOD}/satzball.pretty")(options "")(descr "Satzball-Fernbedienung, Lochraster"))
+)

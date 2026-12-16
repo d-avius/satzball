@@ -22,30 +22,32 @@ def main():
     d, k = ce.bauen()
     dm = ed.dummies(p, d)
     zelle = dm['Zelle']
-    basis = {'Unterteil': k['Unterteil'], 'Deckel': k['Deckel'], 'Clip': k['Clip'],
-             'Platine': dm['Platine']}
+    fest = {'Unterteil': k['Unterteil'], 'Clip': k['Clip'], 'Platine': dm['Platine'],
+            'XIAO': dm['XIAO'], 'Taster1': dm['Taster1'], 'Taster2': dm['Taster2']}
     schritte = [
-        ('1  Daumen in die Mulde unten am Deckel', (0, 0, 0)),
-        ('2  Zelle nach unten durch den Schlitz schieben', (0, -12, 0)),
-        ('3  Zelle herausnehmen', (0, -26, 0)),
-        ('4  Neue Zelle einschieben, bis sie einrastet', (0, -8, 0)),
+        ('1  Deckel an der Kerbe aufhebeln', (0, 0, 3), (0, 0, 0)),
+        ('2  Deckel abnehmen', (0, 0, 25), (0, 0, 0)),
+        ('3  Zelle nach unten aus der Klammer schieben', None, (0, -24, 0)),
+        ('4  Neue Zelle einschieben, Deckel aufrasten', (0, 0, 12), (0, 0, 0)),
     ]
     w = vtk.vtkRenderWindow()
     w.SetOffScreenRendering(1)
     gr = (700, 900)
     w.SetSize(gr[0] * len(schritte), gr[1])
-    for i, (titel, zv) in enumerate(schritte):
+    for i, (titel, dv, zv) in enumerate(schritte):
         r = vtk.vtkRenderer()
         r.SetViewport(i / len(schritte), 0, (i + 1) / len(schritte), 1)
         r.SetBackground(1, 1, 1)
-        for name, sh in basis.items():
+        for name, sh in fest.items():
             r.AddActor(V._actor(sh, V.FARBEN.get(name, '#888')))
+        if dv is not None:
+            r.AddActor(V._actor(k['Deckel'], V.FARBEN['Deckel'], dv))
         r.AddActor(V._actor(zelle, V.FARBEN['Zelle'], zv))
         cam = r.GetActiveCamera()
-        cam.SetFocalPoint(0, -35, 5)
-        cam.SetPosition(70, -110, 90)
+        cam.SetFocalPoint(0, -20, 5)
+        cam.SetPosition(90, -130, 110)
         cam.SetViewUp(0, 0, 1)
-        r.ResetCamera(-18, 18, -68, -5, -6, 14)
+        r.ResetCamera(-18, 18, -64, 38, -6, 38)
         cam.Zoom(1.1)
         t = vtk.vtkTextActor()
         t.SetInput(titel)

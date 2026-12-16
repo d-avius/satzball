@@ -45,6 +45,7 @@ if __name__ == '__main__':
     p = P.STANDARD
     t = dummies(p, d)
     for tn, ts in t.items():
-        for kn in ('Unterteil', 'Deckel'):
+        for kn in (('Unterteil',) if tn == 'Zellweg' else ('Unterteil', 'Deckel')):
+            # Zellweg nur gegen das Unterteil: der Deckel ist beim Wechsel ab
             v = ts.intersect(k[kn]).Volume()
             print('%-8s / %-9s Überschneidung %.3f mm³' % (tn, kn, v))

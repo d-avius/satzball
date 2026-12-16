@@ -18,10 +18,10 @@ Platinenecke, Bestückungsseite oben, x nach rechts, y nach unten.
 Umrechnung: x = ex - pcb_b/2,  y = pcb_l/2 - ey.
 Taste OBEN liegt damit oben am Clip-Bügel, die Knopfzelle am unteren Ende.
 
-Batteriewechsel: Die Knopfzelle steckt in einer flachen Klammer und wird
-parallel zur Platine durch einen Schlitz in der unteren Stirnseite
-herausgeschoben. Über der Zelle hat der Deckel eine Daumenmulde (Öffnung),
-mit der man die Zelle herausschiebt. Das Gehäuse bleibt zu.
+Batteriewechsel: Deckel abnehmen (aufhebeln an den Kerben oben oder unten).
+Die Knopfzelle steckt in einer flachen Klammer und wird parallel zur Platine
+durch einen Durchlass in der unteren Stirnwand des Unterteils herausgeschoben.
+Ein Steg am Deckel verschließt den Durchlass, solange der Deckel drauf ist.
 """
 
 import math
@@ -59,11 +59,7 @@ STANDARD = {
     'zelle_ex': 13.97, 'zelle_ey': 57.74,
     'zelle_z0': 0.2,         # Zelle liegt z 0,2 .. 3,4 über Platine
     'zelle_t': 3.2,
-    'schlitz_ex0': 3.5, 'schlitz_ex1': 24.5,   # Schlitz in der unteren Stirnseite
-    'schlitz_z1': 4.0,       # Schlitz-Oberkante über Platine
-    'mulde_b': 14.0,         # Daumenmulde im Deckel über der Zelle
-    'mulde_l': 12.0,         # reicht so weit von der Innenwand ins Gehäuse
-    'mulde_r': 3.0,
+    'schlitz_ex0': 3.5, 'schlitz_ex1': 24.5,   # Durchlass in der unteren Stirnwand
 
     # Wände
     'wand': 1.6,
@@ -291,18 +287,24 @@ def operationen(p=None):
         usb = _rrect_pts(uy, uz, p['usb_b'], p['usb_h'], p['usb_r'])
         ops.append(('poly_x', (U, D), 'abziehen', d['cav_b'] / 2 - 0.5, B / 2 + 1, usb))
 
-    # Schlitz für die Knopfzelle in der unteren Stirnseite (Unterteil und Deckel)
+    # Durchlass für die Knopfzelle in der unteren Stirnwand des Unterteils.
+    # Bei aufgesetztem Deckel füllt ein Steg am Deckel ihn aus; nur mit
+    # abgenommenem Deckel lässt sich die Zelle herausschieben.
     sx0, _ = pxy(p['schlitz_ex0'], 0)
     sx1, _ = pxy(p['schlitz_ex1'], 0)
+    pa = p['passung']
     z0 = d['z_pcb_o'] + p['zelle_z0'] - 0.3
-    z1 = d['z_pcb_o'] + p['schlitz_z1']
-    schlitz = [(sx0, z0), (sx1, z0), (sx1, z1), (sx0, z1)]
-    ops.append(('poly_y', (U, D), 'abziehen', -L / 2 - 1, -d['cav_l'] / 2 + 0.5, schlitz))
-    # Daumenmulde im Deckel über dem unteren Rand der Zelle, zur Stirnseite offen
-    zx, _ = pxy(p['zelle_ex'], 0)
-    ml = p['mulde_l'] + p['wand'] + 1
-    ops.append(('rrect', D, 'abziehen', z1 - 0.01, H + 1, zx,
-                -L / 2 - 1 + ml / 2, p['mulde_b'], ml, p['mulde_r']))
+    z_oben = zt + p['falz_h']
+    ops.append(('rrect', U, 'abziehen', z0, z_oben + 1, (sx0 + sx1) / 2,
+                -(L + d['cav_l']) / 4 - 0.5, sx1 - sx0 + 2 * pa,
+                (L - d['cav_l']) / 2 + 1, 0))
+    ops.append(('rrect', D, 'vereinigen', z0 + pa, z_oben + pa + 0.01, (sx0 + sx1) / 2,
+                -(L + d['cav_l']) / 4, sx1 - sx0, (L - d['cav_l']) / 2, 0))
+    # zweite Aufhebelkerbe an der unteren Stirnseite, neben dem Steg
+    for sx in (-1, 1):
+        ops.append(('rrect', U, 'abziehen', zt - 0.8, zt + 0.01,
+                    (sx0 + sx1) / 2 + sx * ((sx1 - sx0) / 2 + pa + 1.5),
+                    -L / 2 + p['wand'] * 0.3, 2.0, p['wand'] * 0.6 + 0.02, 0))
 
     # ---------------- Clip ----------------
     cp = p['clip_passung']

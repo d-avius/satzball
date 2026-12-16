@@ -4,11 +4,14 @@
 
 // ---------- Pinbelegung (Seeed XIAO nRF52840, abgestimmt mit hardware/elektronik) ----------
 // Taster schalten gegen GND, interne Pull-ups, keine externen Bauteile.
-#define PIN_BTN_LEFT    D0   // P0.02  Taste LINKS
-#define PIN_BTN_RIGHT   D1   // P0.03  Taste RECHTS
+// Die Taster sitzen über und unter dem um 90° gedrehten XIAO (Draufsicht,
+// USB-C rechts). Obere Taste = Punkt links, untere = Punkt rechts; zum
+// Tauschen einfach die beiden Zeilen tauschen.
+#define PIN_BTN_LEFT    D2   // P0.28  Taste OBEN
+#define PIN_BTN_RIGHT   D9   // P1.14  Taste UNTEN
 
-// Onboard-RGB-LED (aktiv LOW). Versorgung über Knopfzelle (CR2032, 3 V):
-// Die Spannung wird intern über VDD gemessen. Der Onboard-Akkuteiler
+// Onboard-RGB-LED (aktiv LOW). Versorgung: CR2032 über Schottky BAT85 an 3V3,
+// VDD = Zelle minus 0,2–0,4 V. Die Spannung wird intern über VDD gemessen. Der Onboard-Akkuteiler
 // (P0.31/P0.14) und der LiPo-Lader werden nicht benutzt; P0.14 bleibt Eingang,
 // damit über den Teiler kein Strom fließt.
 #define PIN_LED_R       LED_RED
@@ -37,11 +40,11 @@
 #define WAKE_SEND_TIMEOUT_MS  5000   // Weckdruck wird gesendet, wenn die Verbindung bis dahin steht
 #define BATTERY_INTERVAL_MS   (60UL * 1000)
 
-// ---------- Knopfzelle (CR2032, Lithium 3 V) ----------
-// Gemessen wird in Ruhe (ohne Funklast). Unter Last bricht die Zelle kurz ein,
-// das ist normal und wird nicht ausgewertet.
-#define VBAT_LOW_MV           2500   // rote LED statt grün bei jedem Tastendruck
-#define VBAT_OFF_MV           2000   // darunter sofort Tiefschlaf (Zelle leer)
+// ---------- Knopfzelle (CR2032 über Schottky-Diode, Werte = VDD) ----------
+// Gemessen wird VDD in Ruhe (ohne Funklast), also Zellspannung minus
+// Diodenspannung: frisch ca. 2,7–2,8 V, leer ca. 2,0 V.
+#define VBAT_LOW_MV           2300   // rote LED statt grün bei jedem Tastendruck
+#define VBAT_OFF_MV           1900   // darunter sofort Tiefschlaf (Zelle leer)
 #define LED_FLASH_MS          5      // Rückmeldung pro Taste; kurz, weil die LED mA zieht
 
 // ---------- Bluetooth ----------

@@ -47,7 +47,7 @@ static uint32_t lastActivity = 0;   // letzte Tastenbewegung oder Verbindungsauf
 static uint32_t advSince = 0;       // seit wann ohne Verbindung
 static uint32_t advTimeout = ADV_SLEEP_MS;
 static uint32_t lastBattery = 0;
-static uint16_t vbatMv = 3000;
+static uint16_t vbatMv = 2800;
 static bool lowBattery = false;
 
 // Kleine Warteschlange für Tasten, die vor dem (Wieder-)Verbinden gedrückt wurden.
@@ -111,7 +111,7 @@ static void flashDeepPowerDown() {
   nrf_gpio_cfg_input(MOSI, NRF_GPIO_PIN_PULLDOWN);
 }
 
-// Spannung der Knopfzelle = VDD des nRF52840 (Zelle direkt an 3V3).
+// VDD des nRF52840 = Knopfzelle minus Schottky-Diode.
 // Interne Referenz 0,6 V, Verstärkung 1/6 -> Messbereich 0..3,6 V.
 static uint16_t readBatteryMv() {
   analogReference(AR_INTERNAL);
@@ -122,10 +122,10 @@ static uint16_t readBatteryMv() {
 }
 
 static uint8_t batteryPercent(uint16_t mv) {
-  // CR2032 in Ruhe: lange flach um 2,9-3,0 V, gegen Ende steiler Abfall.
+  // VDD hinter der Schottky-Diode: CR2032 lange flach, gegen Ende steiler Abfall.
   static const uint16_t tab[][2] = {
-    {3000, 100}, {2900, 80}, {2800, 60}, {2700, 40}, {2600, 25},
-    {2500, 12}, {2300, 4}, {2000, 0}};
+    {2800, 100}, {2700, 85}, {2600, 65}, {2500, 45}, {2400, 25},
+    {2300, 12}, {2100, 3}, {1900, 0}};
   if (mv >= tab[0][0]) return 100;
   for (unsigned i = 1; i < sizeof(tab) / sizeof(tab[0]); i++) {
     if (mv >= tab[i][0]) {
@@ -273,8 +273,8 @@ static void dropStaleQueue() {
 }
 
 static void showStatus() {
-  if (vbatMv >= 2800) blink(false, true, false, 3, 150, 200);       // grün
-  else if (vbatMv >= 2600) blink(true, true, false, 3, 150, 200);   // gelb
+  if (vbatMv >= 2600) blink(false, true, false, 3, 150, 200);       // grün
+  else if (vbatMv >= 2400) blink(true, true, false, 3, 150, 200);   // gelb
   else blink(true, false, false, 3, 150, 200);                      // rot
   delay(400);
   if (connHandle != BLE_CONN_HANDLE_INVALID) blink(false, false, true, 1, 600, 0);

@@ -49,10 +49,11 @@ STANDARD = {
     'taster2_ex': 11.43, 'taster2_ey': 40.64,   # UNTEN
     'xiao_ey': 24.13,        # Mitte des XIAO (für den Taststeg)
 
-    # USB-C (Öffnung in der rechten Seitenwand, nur zum Flashen)
+    # USB-C rechts: nur zum Flashen bei geöffnetem Gehäuse, daher standardmäßig
+    # keine Öffnung. usb_b > 0 schneidet eine Öffnung in die rechte Seitenwand.
     'usb_ey': 24.13,
     'usb_z': 5.1,            # Buchsenmitte über Platinenoberseite
-    'usb_b': 12.0,           # Öffnung für die Steckerumspritzung (in y)
+    'usb_b': 0.0,            # 0 = keine Öffnung; 12 passt für die Steckerumspritzung
     'usb_h': 7.0,
     'usb_r': 2.0,
 
@@ -287,11 +288,12 @@ def operationen(p=None):
             ops.append(('cyl_z', D, 'vereinigen', d['z_pcb_o'], d['z_deckel_i'] + 0.01,
                         hx, hy, p['halter_d']))
 
-    # USB-C-Öffnung in der rechten Seitenwand (durch Unterteil und Deckel)
+    # Optionale USB-C-Öffnung in der rechten Seitenwand (durch Unterteil und Deckel)
     _, uy = pxy(0, p['usb_ey'])
     uz = d['z_pcb_o'] + p['usb_z']
-    usb = _rrect_pts(uy, uz, p['usb_b'], p['usb_h'], p['usb_r'])
-    ops.append(('poly_x', (U, D), 'abziehen', d['cav_b'] / 2 - 0.5, B / 2 + 1, usb))
+    if p['usb_b'] > 0:
+        usb = _rrect_pts(uy, uz, p['usb_b'], p['usb_h'], p['usb_r'])
+        ops.append(('poly_x', (U, D), 'abziehen', d['cav_b'] / 2 - 0.5, B / 2 + 1, usb))
 
     # ---------------- Clip ----------------
     cp = p['clip_passung']

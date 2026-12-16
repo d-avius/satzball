@@ -8,7 +8,7 @@ Kleines Gehäuse für die Zwei-Tasten-Fernbedienung, das man an T-Shirt-Saum ode
 
 | Teil | Beschreibung | Druck |
 |---|---|---|
-| **Unterteil** | Wanne für die Platine. Sie sitzt oben auf zwei Stützen mit Zentrierzapfen in den M2-Löchern und unten auf zwei Randleisten. Im Boden ist ein Langloch (20,8 mm breit) unter der Knopfzelle, hinten eine breite Schwalbenschwanz-Nut. USB-C-Öffnung rechts. | Rückseite aufs Bett, ohne Stützen |
+| **Unterteil** | Wanne für die Platine. Sie sitzt oben auf zwei Stützen mit Zentrierzapfen in den M2-Löchern und unten auf zwei Randleisten. Im Boden ist ein Langloch (20,8 mm breit) unter der Knopfzelle, hinten eine breite Schwalbenschwanz-Nut. | Rückseite aufs Bett, ohne Stützen |
 | **Deckel** | Zwei große Federzungen als Tasten (17 × 20 mm, Gelenk zur Mitte) mit Nase auf dem Tasterstößel, quer dazwischen ein fühlbarer Steg. Vier Niederhalter drücken die Platinenecken nach unten. Rastet mit Wulst und Falz aufs Unterteil. | Oberseite aufs Bett |
 | **Clip** | Die Grundplatte ist zugleich der **Batteriedeckel**: Sie läuft bündig in der Nut, deckt das Langloch ab und rastet auf den letzten Millimetern ein. Oben sitzt der Federbügel. Beim Tragen drückt das Gewicht die Platte gegen den Anschlag. | Auf der Seite liegend, damit die Schichten in Biegerichtung des Bügels laufen |
 
@@ -16,7 +16,7 @@ Außenmaße ohne Clip 26,9 × 52,3 × 21,3 mm, mit Clip 27,8 mm tief. Taste OBEN
 
 **Batterie wechseln:** Clip nach unten herausziehen. Die Zelle mit dem Fingernagel im Langloch nach unten aus dem Halter schieben und herausnehmen, neue Zelle von unten einschieben, Clip wieder einschieben, bis er einrastet. Das Gehäuse bleibt dabei zu.
 
-**USB-C** wird nur noch zum Flashen der Firmware gebraucht; die Öffnung rechts bleibt dafür offen. Zum Öffnen des Gehäuses mit dem Fingernagel an der Kerbe an der Oberkante ansetzen.
+**USB-C** wird nur noch zum Flashen der Firmware gebraucht, dafür öffnet man das Gehäuse; eine Öffnung gibt es nicht (mit `usb_b` = 12 lässt sie sich wieder einschalten). Zum Öffnen des Gehäuses mit dem Fingernagel an der Kerbe an der Oberkante ansetzen.
 
 **Material:** PETG (oder ASA). PLA wird bei Clip und Federzungen schnell spröde bzw. kriecht. 0,2 mm Schichthöhe, 3 Wände.
 
@@ -58,7 +58,8 @@ Stand: Alle Teile sind gültige Volumenkörper, berühren sich nicht und kollidi
 | Parameter | Standard | Wofür |
 |---|---|---|
 | `h_unten` | 7,2 | Knopfzellenhalter (6,0 eingeplant) + Lötseite (1,2). Nach Messen am echten Halter anpassen |
-| `h_oben` | 8,6 | Platinenoberseite bis Deckel innen; USB-Öffnung (7 mm hoch, Mitte 5,1) passt genau darunter |
+| `h_oben` | 8,6 | Platinenoberseite bis Deckel innen (Stößel 7,3, XIAO 6,7) |
+| `usb_b` | 0 | Breite der USB-C-Öffnung rechts; 0 = keine |
 | `taster_vorspann` | 0,2 | Luft zwischen Nase und Stößel. Taste zu schwammig → 0 oder negativ; Taste löst von selbst aus → größer |
 | `zunge_t` | 1,0 | Dicke der Federzungen: dünner = leichter zu drücken |
 | `fach_b`, `fach_ab_ey` | 20,8 / 18,6 | Größe des Langlochs über der Zelle |

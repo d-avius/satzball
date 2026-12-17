@@ -139,8 +139,8 @@ sch = f'''(kicad_sch (version 20230121) (generator eeschema)
   (title_block
     (title "Satzball-Fernbedienung")
     (date "2026-12-16")
-    (rev "3")
-    (comment 1 "Seeed XIAO nRF52840, 2 Taster, CR2032, Lochraster 11 x 28")
+    (rev "4")
+    (comment 1 "Seeed XIAO nRF52840, 2 Taster, CR2032, Lochraster 13 x 19")
   )
   (lib_symbols
 {chr(10).join(libsyms)}

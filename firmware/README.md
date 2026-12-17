@@ -1,6 +1,6 @@
 # Firmware der Satzball-Fernbedienung
 
-Zwei Tasten, kein Schalter, Betrieb mit einer Knopfzelle (CR1632). Die Fernbedienung meldet sich am Tablet als Bluetooth-Tastatur **„Satzball“** und sendet die Tasten, die die Satzball-App schon versteht. An der App ändert sich nichts.
+Zwei Tasten, kein Schalter, Betrieb mit einer Knopfzelle (CR2032, unter der Platine). Die Fernbedienung meldet sich am Tablet als Bluetooth-Tastatur **„Satzball“** und sendet die Tasten, die die Satzball-App schon versteht. An der App ändert sich nichts.
 
 ## Bedienung
 
@@ -20,11 +20,11 @@ Grüner LED-Blitz = Taste gesendet. Roter Blitz statt grün = Knopfzelle bald le
 ## Ohne Schalter: Tiefschlaf
 
 - Im Betrieb bleibt die Verbindung stehen, die CPU schläft zwischen den Tastenabfragen. Die Verbindungsparameter (15–30 ms, Slave-Latenz 20) halten den Funk in Ruhe sparsam, ein Tastendruck geht trotzdem sofort raus.
-- **15 min ohne Tastendruck** (oder **60 s ohne Verbindung**) geht der nRF52840 in **System OFF**: Funk, Takt und RAM aus, nur die zwei Tasten-Pins überwachen den Pegel. Erwartet sind wenige µA (laut Elektronik-Thread ca. 2,4 µA gemessen). Der Onboard-Akkuteiler ist abgeschaltet und zieht nichts. Grob geschätzt hält eine CR1632 (ca. 140 mAh) damit 1 bis 3 Jahre, wenn ein paar Stunden pro Woche gespielt wird; das muss am fertigen Aufbau gemessen werden.
+- **15 min ohne Tastendruck** (oder **60 s ohne Verbindung**) geht der nRF52840 in **System OFF**: Funk, Takt und RAM aus, nur die zwei Tasten-Pins überwachen den Pegel. Erwartet sind wenige µA (laut Elektronik-Thread ca. 2,4 µA gemessen). Der Onboard-Akkuteiler ist abgeschaltet und zieht nichts. Grob geschätzt hält eine CR2032 (ca. 220 mAh) damit 2 bis 4 Jahre, wenn ein paar Stunden pro Woche gespielt wird; das muss am fertigen Aufbau gemessen werden.
 - **Aufwecken mit jeder Taste.** Die Fernbedienung startet neu und verbindet sich mit dem gekoppelten Tablet (etwa 1–2 s). Der Weckdruck geht nicht verloren: Er wird gesendet, sobald die Verbindung verschlüsselt steht, aber nur innerhalb von 5 s. Sonst wird er verworfen, damit kein veralteter Punkt ankommt.
 - **Klemmende Taste** (im Gehäuse, Hosentasche): Eine Taste, die 30 s ohne Änderung gedrückt bleibt, schickt die Fernbedienung schlafen. Diese Taste weckt dann nur beim Loslassen, und die Firmware schläft sofort weiter, ohne Bluetooth zu starten. So leert eine eingeklemmte Taste die Knopfzelle nicht.
 - **Zelle leer:** VDD unter 1,9 V (in Ruhe gemessen) sofort Tiefschlaf (3× rot). Der Ladestand geht als Bluetooth-Batteriedienst ans Tablet.
-- **Knopfzellenfreundlich:** Sendeleistung −4 dBm (reicht übers Spielfeld), kurze LED-Blitze, Spannung wird intern über VDD gemessen, ohne Teiler.
+- **Knopfzellenfreundlich:** Sendeleistung 0 dBm (reicht übers Spielfeld), kurze LED-Blitze, Spannung wird intern über VDD gemessen, ohne Teiler.
 - Der unbenutzte QSPI-Flash auf dem XIAO wird in Deep Power-Down geschaltet.
 
 ## Hardware und Pinbelegung
@@ -38,7 +38,7 @@ Abgestimmt mit dem Elektronik-Thread (Doku dort: `hardware/elektronik/README.md`
 | Zellspannung | – | intern (VDD) | VDD = Zelle − Schottky (0,2–0,4 V) |
 | Teiler-Enable | – | P0.14 | Eingang, Onboard-Teiler bleibt aus |
 | LED rot/grün/blau | – | P0.26 / P0.30 / P0.06 | Onboard-RGB, aktiv LOW |
-| Knopfzelle | 3V3 / GND | – | CR1632 über Schottky BAT85 an 3V3, 100 µF Keramik als Puffer |
+| Knopfzelle | 3V3 / GND | – | CR2032 über Schottky BAT85 an 3V3, 100 µF Keramik als Puffer |
 
 Board: **Seeed XIAO nRF52840** (ohne „Sense“). Andere Pins stellt man in `satzball-remote/config.h` ein.
 

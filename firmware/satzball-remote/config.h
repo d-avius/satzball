@@ -10,7 +10,7 @@
 #define PIN_BTN_LEFT    D2   // P0.28  Taste OBEN
 #define PIN_BTN_RIGHT   D9   // P1.14  Taste UNTEN
 
-// Onboard-RGB-LED (aktiv LOW). Versorgung: CR2032 über Schottky BAT85 an 3V3,
+// Onboard-RGB-LED (aktiv LOW). Versorgung: CR1632 über Schottky BAT85 an 3V3,
 // VDD = Zelle minus 0,2–0,4 V. Die Spannung wird intern über VDD gemessen. Der Onboard-Akkuteiler
 // (P0.31/P0.14) und der LiPo-Lader werden nicht benutzt; P0.14 bleibt Eingang,
 // damit über den Teiler kein Strom fließt.
@@ -40,7 +40,7 @@
 #define WAKE_SEND_TIMEOUT_MS  5000   // Weckdruck wird gesendet, wenn die Verbindung bis dahin steht
 #define BATTERY_INTERVAL_MS   (60UL * 1000)
 
-// ---------- Knopfzelle (CR2032 über Schottky-Diode, Werte = VDD) ----------
+// ---------- Knopfzelle (CR1632 über Schottky-Diode, Werte = VDD) ----------
 // Gemessen wird VDD in Ruhe (ohne Funklast), also Zellspannung minus
 // Diodenspannung: frisch ca. 2,7–2,8 V, leer ca. 2,0 V.
 #define VBAT_LOW_MV           2300   // rote LED statt grün bei jedem Tastendruck
@@ -49,7 +49,7 @@
 
 // ---------- Bluetooth ----------
 #define BLE_NAME              "Satzball"
-#define BLE_TX_POWER          0      // dBm; reicht übers Spielfeld, Spitzenstrom bleibt knopfzellenfreundlich
+#define BLE_TX_POWER          -4     // dBm; reicht übers Spielfeld (ca. 15 m), schont die CR1632 (hoher Innenwiderstand)
 // Verbindungsparameter: 15–30 ms Intervall, Slave-Latenz 20 (Ruhe ~0,6 s),
 // erlaubt von iOS und Android. Ein Tastendruck wird trotzdem im nächsten
 // Intervall gesendet, weil Latenz nur das Zuhören in Ruhe überspringt.

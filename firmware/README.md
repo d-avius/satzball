@@ -58,6 +58,10 @@ USB darf beim Aufspielen stecken, während die Zelle drin ist: Die Schottky-Diod
 
 **Debuggen:** In `config.h` `DEBUG_SERIAL 1` setzen; Meldungen kommen über USB-Seriell (115200).
 
+## Variante E73 (frei verdrahtet, ohne XIAO)
+
+Für die kleinere, günstigere Bauform mit dem Funkmodul Ebyte E73-2G4M08S1C ([`hardware/e73`](../hardware/e73/README.md)) gibt es eine eigene Board-Definition in [`e73-board/`](e73-board/README.md). Der Code ist derselbe; mit dem Board „Satzball E73“ gelten andere Pins, eine einfarbige LED (Blinkmuster statt Farben) und Spannungsschwellen ohne Diode. Aufgespielt wird per SWD mit einem Raspberry Pi Pico.
+
 ## Koppeln
 
 1. Erste Inbetriebnahme: Knopfzelle einlegen oder eine Taste drücken. Die LED blitzt alle 3 s kurz blau.

@@ -1,0 +1,23 @@
+G04 #@! TF.GenerationSoftware,KiCad,Pcbnew,7.0.11+dfsg-1build4*
+G04 #@! TF.CreationDate,2026-12-17T21:55:48+00:00*
+G04 #@! TF.ProjectId,satzball-e73-quer,7361747a-6261-46c6-9c2d-6537332d7175,rev?*
+G04 #@! TF.SameCoordinates,Original*
+G04 #@! TF.FileFunction,Soldermask,Bot*
+G04 #@! TF.FilePolarity,Negative*
+%FSLAX46Y46*%
+G04 Gerber Fmt 4.6, Leading zero omitted, Abs format (unit mm)*
+G04 Created by KiCad (PCBNEW 7.0.11+dfsg-1build4) date 2026-12-17 21:55:48*
+%MOMM*%
+%LPD*%
+G01*
+G04 APERTURE LIST*
+%ADD10C,1.100000*%
+G04 APERTURE END LIST*
+D10*
+G04 #@! TO.C,H2*
+X114800000Y-89000000D03*
+G04 #@! TD*
+G04 #@! TO.C,H1*
+X117500000Y-89200000D03*
+G04 #@! TD*
+M02*

@@ -1,0 +1,33 @@
+# Satzball-Fernbedienung mit Ebyte E73-2G4M08S1C (nRF52840).
+# Wird in den Ordner des Cores "Seeed nRF52 Boards" kopiert (siehe README),
+# zusammen mit variants/satzball_e73. Aufgespielt wird per SWD, nicht per USB.
+
+satzball_e73.name=Satzball E73 (nRF52840, SWD, ohne Bootloader)
+
+satzball_e73.upload.tool=nrfutil
+satzball_e73.upload.protocol=nrfutil
+satzball_e73.upload.maximum_size=811008
+satzball_e73.upload.maximum_data_size=237568
+
+satzball_e73.build.mcu=cortex-m4
+satzball_e73.build.f_cpu=64000000
+satzball_e73.build.board=SATZBALL_E73
+satzball_e73.build.core=nRF5
+satzball_e73.build.variant=satzball_e73
+satzball_e73.build.usb_manufacturer="Satzball"
+satzball_e73.build.usb_product="Satzball E73"
+satzball_e73.build.extra_flags=-DNRF52840_XXAA -DSATZBALL_E73 {build.flags.usb}
+satzball_e73.build.ldscript=nrf52840_s140_v7.ld
+satzball_e73.build.vid=0x2886
+satzball_e73.build.pid=0x8044
+
+satzball_e73.menu.softdevice.s140v7=S140 7.3.0
+satzball_e73.menu.softdevice.s140v7.build.sd_name=s140
+satzball_e73.menu.softdevice.s140v7.build.sd_version=7.3.0
+satzball_e73.menu.softdevice.s140v7.build.sd_fwid=0x0123
+
+satzball_e73.menu.debug.l0=Level 0 (Release)
+satzball_e73.menu.debug.l0.build.debug_flags=-DCFG_DEBUG=0
+satzball_e73.menu.debug.l1=Level 1 (Error Message)
+satzball_e73.menu.debug.l1.build.debug_flags=-DCFG_DEBUG=1
+

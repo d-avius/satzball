@@ -1,0 +1,10 @@
+{
+	"autodeskProduct": "Fusion",
+	"type": "script",
+	"author": "Satzball",
+	"description": {
+		"": "Baut das parametrische Clip-Gehäuse der Satzball-Fernbedienung (Unterteil, Deckel, Clip)."
+	},
+	"supportedOS": "windows|mac",
+	"editEnabled": true
+}

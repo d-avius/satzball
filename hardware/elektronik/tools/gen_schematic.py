@@ -86,7 +86,7 @@ for ly in (12.7, 2.54, -2.54):   # 5V, BAT+, BAT- bleiben frei
 # ---- Taster ----
 SX = 101.6
 yO, yU = dy(2), dy(9)
-sym('Switch:SW_Push', 'SW1', 'Taste OBEN', SX, yO, ['1', '2'], fp='satzball:SW_Tactile_6x6mm_Lochraster',
+sym('Switch:SW_Push', 'SW1', 'Taste OBEN', SX, yO, ['1', '2'], rot=180, fp='satzball:SW_Tactile_6x6mm_Lochraster',
     refpos=(SX, yO - 3.81), valpos=(SX, yO + 3.81), extra={'Bezug': 'Kurzhubtaster 6x6x4,3 mm THT (z. B. C&K PTS636 SP43)'})
 sym('Switch:SW_Push', 'SW2', 'Taste UNTEN', SX, yU, ['1', '2'], fp='satzball:SW_Tactile_6x6mm_Lochraster',
     refpos=(SX, yU - 3.81), valpos=(SX, yU + 3.81), extra={'Bezug': 'Kurzhubtaster 6x6x4,3 mm THT (z. B. C&K PTS636 SP43)'})
@@ -115,13 +115,13 @@ sym('Device:D_Schottky', 'D1', 'BAT85', DX, v3, ['1', '2'], fp='Diode_THT:D_DO-3
 wire((DX + 3.81, v3), (BX, v3))
 pwr('FLAG', BX, v3)
 label('VZELLE', DX + 5.08, v3)
-sym('Device:Battery_Cell', 'BT1', 'CR2032', BX, v3 + 5.08, ['1', '2'], fp='satzball:BatteryHolder_MPD_BHX1-2032-PC',
+sym('Device:Battery_Cell', 'BT1', 'CR1632', BX, v3 + 5.08, ['1', '2'], fp='satzball:BatteryHolder_Keystone_2897_CR1632',
     refpos=(BX + 3.81, v3 + 2.54), valpos=(BX + 3.81, v3 + 6.35),
-    extra={'Bezug': 'Knopfzelle CR2032 in Halteklammer MPD BHX1-2032-PC (4,16 mm hoch, neben dem XIAO)'})
+    extra={'Bezug': 'Knopfzelle CR1632 in Halteklammer Keystone 2897 (3,4 mm hoch)'})
 wire((BX, v3 + 7.62), (BX, v3 + 12.7)); pwr('GND', BX, v3 + 12.7)
 
 notes = [
- 'Satzball-Fernbedienung: 2 Taster, Knopfzelle CR2032, kein Ein/Aus-Schalter.',
+ 'Satzball-Fernbedienung: 2 Taster, Knopfzelle CR1632, kein Ein/Aus-Schalter.',
  'Taster schalten gegen GND, interne Pull-ups des nRF52840, keine externen Widerstände.',
  'Ruhezustand: System OFF, Aufwecken über GPIO-SENSE (low) an D2/D9.',
  'Die Zelle speist über D1 direkt den 3V3-Pin (Spannungsregler des XIAO umgangen).',
@@ -139,8 +139,8 @@ sch = f'''(kicad_sch (version 20230121) (generator eeschema)
   (title_block
     (title "Satzball-Fernbedienung")
     (date "2026-12-16")
-    (rev "4")
-    (comment 1 "Seeed XIAO nRF52840, 2 Taster, CR2032, Lochraster 13 x 19")
+    (rev "5")
+    (comment 1 "Seeed XIAO nRF52840, 2 Taster, CR1632, Lochraster 12 x 15")
   )
   (lib_symbols
 {chr(10).join(libsyms)}

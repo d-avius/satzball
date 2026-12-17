@@ -1,33 +1,34 @@
 #!/usr/bin/env python3
 """Zeichnet den Lochraster-Aufbauplan (Oberseite und gespiegelte Unterseite) als SVG.
-Spalten A-M (links nach rechts in Draufsicht), Reihen 1-19 (oben nach unten). USB-C rechts."""
+Spalten A-L (links nach rechts in Draufsicht), Reihen 1-15 (oben nach unten). USB-C rechts."""
 import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, '..', 'aufbau')
-COLS, ROWS, P, S = 13, 19, 2.54, 12  # S = Pixel pro mm
-CELL = (18.65, 34.86)
-XIAO = (8, 4)                      # Mittelloch des XIAO
-XTOP = ['D6', 'D5', 'D4', 'D3', 'D2', 'D1', 'D0']        # Reihe 2, Spalten F-L
-XBOT = ['D7', 'D8', 'D9', 'D10', '3V3', 'GND', '5V']     # Reihe 8, Spalten F-L
-SWITCHES = [((2, 4.5), 'OBEN', [(1, 3), (3, 3), (1, 6), (3, 6)]),
-            ((1, 13.5), 'UNTEN', [(0, 12), (2, 12), (0, 15), (2, 15)])]
-MOUNT = [(0, 0), (0, 18)]
-D1 = ((1, 7), (1, 10))             # Kathode, Anode
-C1 = ((2, 8), (2, 7))              # 3V3, GND
+COLS, ROWS, P, S = 12, 15, 2.54, 12  # S = Pixel pro mm
+CELL = (20.32, 26.67)              # Mitte der CR1632 (Ø 16)
+XIAO = (7, 3)                      # Mittelloch des XIAO
+XTOP = ['D6', 'D5', 'D4', 'D3', 'D2', 'D1', 'D0']        # Reihe 1, Spalten E-K
+XBOT = ['D7', 'D8', 'D9', 'D10', '3V3', 'GND', '5V']     # Reihe 7, Spalten E-K
+SWITCHES = [((1, 2.5), 'OBEN', [(0, 1), (2, 1), (0, 4), (2, 4)]),
+            ((1, 11.5), 'UNTEN', [(0, 10), (2, 10), (0, 13), (2, 13)])]
+MOUNT = [(3, 14)]
+D1 = ((3, 7), (3, 10))             # Kathode, Anode
+C1 = ((1, 7), (1, 8))              # 3V3, GND
+NEG = (8, 10)                      # Draht zur Minusfläche
 BRIDGES = [
-    ('TASTE_OBEN', '#1f6fd1', [(1, 3), (1, 2), (9, 2), (9, 1)]),
-    ('TASTE_UNTEN', '#d1421f', [(0, 12), (0, 9), (7, 9), (7, 7)]),
-    ('GND', '#222', [(3, 3), (2, 3), (2, 7)]),
-    ('GND', '#222', [(2, 5), (10, 5), (10, 7)]),
-    ('GND', '#222', [(10, 7), (10, 13), (7, 13)]),
-    ('GND', '#222', [(2, 12), (2, 13), (7, 13)]),
-    ('3V3', '#2a9d4b', [(9, 7), (9, 6), (4, 6), (4, 8), (1, 8), (1, 7)]),
-    ('VZELLE', '#c47f00', [(1, 10), (1, 11), (2, 11)]),
+    ('TASTE_OBEN', '#1f6fd1', [(0, 4), (0, 2), (8, 2), (8, 0)]),
+    ('TASTE_UNTEN', '#d1421f', [(0, 10), (0, 5), (6, 5), (6, 6)]),
+    ('GND', '#222', [(2, 4), (9, 4), (9, 6)]),
+    ('GND', '#222', [(9, 6), (9, 10), (8, 10)]),
+    ('GND', '#222', [(2, 10), (2, 11), (8, 11), (8, 10)]),
+    ('GND', '#222', [(1, 8), (2, 8), (2, 10)]),
+    ('3V3', '#2a9d4b', [(8, 6), (8, 7), (1, 7)]),
+    ('VZELLE', '#c47f00', [(3, 10), (4, 10)]),
 ]
 xc, yc = XIAO
-USED = {(c, r) for c in range(xc - 3, xc + 4) for r in (yc - 3, yc + 3)} | set(D1) | set(C1) | {(2, 11), (7, 13)}
+PINS = [(4, 10), (11, 10)]          # Halter-Pins (links Plus, rechts nur mechanisch)
+USED = {(c, r) for c in range(xc - 3, xc + 4) for r in (yc - 3, yc + 3)} | set(D1) | set(C1) | {NEG}
 for _, _, legs in SWITCHES: USED |= set(legs)
-PIN_R = (CELL[0] + 12.3, CELL[1] - 5.67)   # rechter Klammer-Pin (mechanisch, eigene Bohrung)
 
 def panel(ox, oy, mirror, title):
     W, H = COLS*P, ROWS*P
@@ -48,14 +49,14 @@ def panel(ox, oy, mirror, title):
     for c, r in MOUNT:
         o.append(f'<circle cx="{hx(c)}" cy="{hy(r)}" r="{S*1.1}" fill="#fff" stroke="#c00" stroke-width="2.5"/><text x="{hx(c)}" y="{hy(r)+3.5}" text-anchor="middle" font-size="8" fill="#c00">M2</text>')
     ccx, ccy = CELL
-    pins = [(ccx - 12.3, ccy - 5.67), PIN_R]
+    pins = [(P/2 + P*c, P/2 + P*r) for c, r in PINS]
     if not mirror:
-        o.append(f'<rect x="{X(ccx-11.55)}" y="{Y(ccy-13.15)}" width="{S*23.1}" height="{S*26.3}" fill="#ddd" fill-opacity="0.5" stroke="#777" stroke-dasharray="5 3" rx="8"/>')
-        o.append(f'<circle cx="{X(ccx)}" cy="{Y(ccy)}" r="{S*10}" fill="#c8c8c8" fill-opacity="0.8" stroke="#555" stroke-width="2"/>')
-        o.append(f'<rect x="{X(ccx-2.5)}" y="{Y(ccy-2.5)}" width="{S*5}" height="{S*5}" fill="#b87333" stroke="#000"/>')
-        o.append(f'<text x="{X(ccx)}" y="{Y(ccy+5.5)}" text-anchor="middle" font-size="11">CR2032 im Halter BT1</text>')
-        o.append(f'<text x="{X(ccx)}" y="{Y(ccy+7.5)}" text-anchor="middle" font-size="9">Minusfläche: Blech 5×5 mm</text>')
-        o.append(f'<text x="{X(ccx)}" y="{Y(47.6)}" text-anchor="middle" font-size="10" fill="#c00">↓ Zelle hier herausschieben</text>')
+        o.append(f'<rect x="{X(ccx-8.5)}" y="{Y(ccy-8.4)}" width="{S*17}" height="{S*16.8}" fill="#ddd" fill-opacity="0.5" stroke="#777" stroke-dasharray="5 3" rx="8"/>')
+        o.append(f'<circle cx="{X(ccx)}" cy="{Y(ccy)}" r="{S*8}" fill="#c8c8c8" fill-opacity="0.8" stroke="#555" stroke-width="2"/>')
+        o.append(f'<rect x="{X(ccx-2)}" y="{Y(ccy-2)}" width="{S*4}" height="{S*4}" fill="#b87333" stroke="#000"/>')
+        o.append(f'<text x="{X(ccx)}" y="{Y(ccy+4.2)}" text-anchor="middle" font-size="11">CR1632 im Halter BT1</text>')
+        o.append(f'<text x="{X(ccx)}" y="{Y(ccy+6.0)}" text-anchor="middle" font-size="9">Minusfläche: Blech 4×4 mm</text>')
+        o.append(f'<text x="{X(ccx)}" y="{Y(37.5)}" text-anchor="middle" font-size="10" fill="#c00">↓ Zelle hier herausschieben</text>')
         for (cc, rc), lab, legs in SWITCHES:
             cx, cy = P/2 + P*cc, P/2 + P*rc
             o.append(f'<rect x="{X(cx-3)}" y="{Y(cy-3)}" width="{S*6}" height="{S*6}" fill="#333" fill-opacity="0.85" rx="2"/>')
@@ -77,11 +78,11 @@ def panel(ox, oy, mirror, title):
         (pc, pr), (gc, gr) = C1
         o.append(f'<rect x="{hx(pc)-4}" y="{hy(gr)-2}" width="8" height="{hy(pr)-hy(gr)+4}" fill="#b48a5a" stroke="#000"/>')
         o.append(f'<text x="{hx(pc)+9}" y="{hy(gr+0.6)}" font-size="8">C1</text>')
-        o += [mark(*D1[0], '#f39'), mark(*D1[1], '#f39'), mark(*C1[0], '#f39'), mark(*C1[1], '#f39'), mark(7, 13, '#b87333')]
+        o += [mark(*D1[0], '#f39'), mark(*D1[1], '#f39'), mark(*C1[0], '#f39'), mark(*C1[1], '#f39'), mark(*NEG, '#b87333')]
         for x, y in pins:
             o.append(f'<circle cx="{X(x)}" cy="{Y(y)}" r="{S*1.0}" fill="#f90" stroke="#000"/>')
     else:
-        o.append(f'<circle cx="{X(ccx)}" cy="{Y(ccy)}" r="{S*10}" fill="none" stroke="#999" stroke-dasharray="5 3"/>')
+        o.append(f'<circle cx="{X(ccx)}" cy="{Y(ccy)}" r="{S*8}" fill="none" stroke="#999" stroke-dasharray="5 3"/>')
         for c, r in USED:
             o.append(f'<circle cx="{hx(c)}" cy="{hy(r)}" r="{S*0.8}" fill="#aaa" stroke="#444"/>')
         for x, y in pins:
@@ -89,23 +90,23 @@ def panel(ox, oy, mirror, title):
         for net, col, hs in BRIDGES:
             pts = ' '.join(f'{hx(c)},{hy(r)}' for c, r in hs)
             o.append(f'<polyline points="{pts}" fill="none" stroke="{col}" stroke-width="{S*0.5}" stroke-linecap="round" stroke-linejoin="round" opacity="0.92"/>')
-        o.append(f'<text x="{hx(7)}" y="{hy(13)+20}" text-anchor="middle" font-size="9">H14: Draht zur Minusfläche</text>')
+        o.append(f'<text x="{hx(8)}" y="{hy(10)-12}" text-anchor="middle" font-size="9">I11: Draht zur Minusfläche</text>')
     return '\n'.join(o)
 
 W, H = COLS*P*S, ROWS*P*S
-legend = [('#1f6fd1', 'TASTE_OBEN: B4 – B3 – J3 – J2 (D2)'),
-          ('#d1421f', 'TASTE_UNTEN: A13 – A10 – H10 – H8 (D9)'),
-          ('#222', 'GND: D4 – C4 – C8 (C1) · C6 – K6 – K8 (GND) – K14 – H14 · C13 (SW2) – C14 – H14 (Minusfläche)'),
-          ('#2a9d4b', '3V3: J8 – J7 – E7 – E9 – B9 – B8 (D1 Kathode); C9 (C1) liegt auf E9 – B9'),
-          ('#c47f00', 'Zelle +: B11 (D1 Anode) – B12 – C12 (linker Halter-Pin)')]
+legend = [('#1f6fd1', 'TASTE_OBEN: A5 (SW1) – A3 – I3 – I1 (D2)'),
+          ('#d1421f', 'TASTE_UNTEN: A11 (SW2) – A6 – G6 – G7 (D9)'),
+          ('#222', 'GND: C5 (SW1) – J5 – J7 (GND) – J11 – I11 · C11 (SW2) – C12 – I12 – I11 (Minusfläche) · B9 (C1) – C9 – C11'),
+          ('#2a9d4b', '3V3: I7 (3V3) – I8 – D8 (D1 Kathode) – B8 (C1)'),
+          ('#c47f00', 'Zelle +: D11 (D1 Anode) – E11 (linker Halter-Pin)')]
 leg = []
 y0 = 60 + H + 36
 for i, (c, t) in enumerate(legend):
     y = y0 + i*20
     leg.append(f'<line x1="30" y1="{y-4}" x2="60" y2="{y-4}" stroke="{c}" stroke-width="7"/><text x="70" y="{y}" font-size="12">{t}</text>')
-leg.append(f'<text x="30" y="{y0 + 5*20}" font-size="11" fill="#555">Orange: Halter-Pins (C12 auf 2 mm aufbohren, rechter Pin: eigene Bohrung 2 mm bei x 30,95 / y 29,19). Rot: M2. Rosa: D1 (Ring = Kathode oben), C1.</text>')
-leg.append(f'<text x="30" y="{y0 + 6*20}" font-size="11" fill="#555">Taster-Beine B7/D7 und A16/C16 nur mechanisch. XIAO auf Kaptonband, mit kurzen Drahtstiften durch Randkontakte und Lochraster verbunden.</text>')
-svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{2*W + 260}" height="{H + 250}" font-family="Helvetica, Arial, sans-serif">
+leg.append(f'<text x="30" y="{y0 + 5*20}" font-size="11" fill="#555">Orange: Halter-Pins in E11 und L11 (ggf. aufbohren; Lage am Muster prüfen). Rot: M2. Rosa: D1 (Ring = Kathode oben), C1.</text>')
+leg.append(f'<text x="30" y="{y0 + 6*20}" font-size="11" fill="#555">Taster-Beine A2/C2 und A14/C14 nur mechanisch. XIAO auf Kaptonband, mit kurzen Drahtstiften durch Randkontakte und Lochraster verbunden.</text>')
+svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{max(2*W + 260, 1000)}" height="{H + 250}" font-family="Helvetica, Arial, sans-serif">
 <rect width="100%" height="100%" fill="#fff"/>
 {panel(50, 60, False, 'Oberseite (Bestückung)')}
 {panel(W + 190, 60, True, 'Unterseite (Lötseite), gespiegelt')}

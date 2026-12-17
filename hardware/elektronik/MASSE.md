@@ -1,53 +1,54 @@
-# Maße für das Gehäuse (flache, kurze Version)
+# Maße für das Gehäuse (Version CR1632)
 
-Alle Maße in mm. Ursprung = **obere linke Ecke der Platine**, Blick auf die Bestückungsseite, x nach rechts, y nach unten, z nach oben ab Platinenoberseite. USB-C rechts, Knopfzelle unten, Taster am linken Rand.
+Alle Maße in mm. Ursprung = **obere linke Ecke der Platine**, Blick auf die Bestückungsseite, x nach rechts, y nach unten, z nach oben ab Platinenoberseite. USB-C rechts, Knopfzelle unten rechts, Taster am linken Rand.
 
 ## Platine
 
 | Größe | Wert |
 |---|---|
-| Lochraster | 13 × 19 Löcher, 2,54 mm, beidseitig durchkontaktiert |
-| Außenmaß | 33,02 × 48,26 mm |
+| Lochraster | 12 × 15 Löcher, 2,54 mm, beidseitig durchkontaktiert |
+| Außenmaß | **30,48 × 38,10** mm |
 | Dicke | 1,6 mm |
 | Lochmitte Loch A1 | (1,27 \| 1,27) |
-| Befestigung | 2 Löcher Ø 2,2 mm für M2 bei (1,27 \| 1,27) und (1,27 \| 46,99); im Umkreis von 2 mm frei |
+| Befestigung | 1 Loch Ø 2,2 mm für M2 bei (8,89 \| 36,83) (Loch D15), im Umkreis von 2 mm frei. Die Platine sollte zusätzlich an den Kanten gehalten werden. |
 | Unterseite | nur Drahtbrücken und Lötstellen, bis 1,2 mm unter der Platine |
 
 ## Tasten (2 × THT 6 × 6 mm, 4,3 mm hoch)
 
 | | Taste OBEN (SW1) | Taste UNTEN (SW2) |
 |---|---|---|
-| Mittelpunkt (x \| y) | (6,35 \| 12,70) | (3,81 \| 35,56) |
-| Körper | x 3,35–9,35, y 9,70–15,70 | x 0,81–6,81, y 32,56–38,56 |
+| Mittelpunkt (x \| y) | (3,81 \| 7,62) | (3,81 \| 30,48) |
+| Körper | x 0,81–6,81, y 4,62–10,62 | x 0,81–6,81, y 27,48–33,48 |
 | Stößel | Ø 3,5, Oberkante 4,3 über Platine | ebenso |
 | Hub | ca. 0,25 | ca. 0,25 |
 
-Die Taster sitzen am linken Rand: die obere Taste neben dem XIAO, die untere neben der Knopfzelle. Die Gehäusetasten (Federzungen) können trotzdem die ganze obere bzw. untere Hälfte des Deckels einnehmen. Der Druckpunkt (Noppe unter der Zunge) liegt dann links über dem Stößel; die Zunge also am besten von rechts nach links verlaufen lassen (Gelenk rechts, freies Ende links über dem Taster), damit sie überall gleich gut auslöst.
+Beide Taster sitzen jetzt genau übereinander am linken Rand (gleiches x), die obere neben dem XIAO, die untere neben der Knopfzelle. Abstand der Stößel 22,86. Die Gehäusetasten können die obere bzw. untere Hälfte des Deckels einnehmen (Trennfuge etwa bei y = 19), Druckpunkt links über dem Stößel, Gelenk der Zunge rechts.
 
 ## XIAO nRF52840 (quer, flach aufgelötet)
 
 | Größe | Wert |
 |---|---|
-| Modul | 21,0 × 17,8 mm, Mitte (21,59 \| 11,43) |
-| Lage | x 11,09–32,09, y 2,53–20,33 |
+| Modul | 21,0 × 17,8 mm, Mitte (19,05 \| 8,89) |
+| Lage | x 8,55–29,55, y 0–17,8 (bündig mit der Oberkante der Platine) |
 | Unterkante Modul | ca. 0,1 über Platine (Kaptonband) |
 | Höchster Punkt (USB-C) | ca. 4,3 über Platine (nicht gemessen, bitte 4,5 einplanen) |
-| USB-C-Buchse | rechts, Steckseite bei x ≈ 32,4 (Platinenkante 33,02), Mitte y = 11,43, z ≈ 2,6; 8,9 breit × 3,2 hoch |
+| USB-C-Buchse | rechts, Steckseite bei x ≈ 29,9 (Platinenkante 30,48), Mitte y = 8,89, z ≈ 2,6; 8,9 breit × 3,2 hoch |
 | RGB-LED, Reset-Taste | auf der Oberseite des XIAO nahe der USB-Buchse |
 
-USB wird nur zum Flashen gebraucht. Vorschlag: Öffnung ca. 12 × 7 mm in der rechten Wand (Mitte y = 11,43, z ≈ 2,6), gern mit dünner Abdeckung.
-
-## Knopfzelle (CR2032 in Halteklammer MPD BHX1-2032-PC)
+## Knopfzelle (CR1632 in Halteklammer Keystone 2897)
 
 | Größe | Wert |
 |---|---|
-| Zelle | Ø 20,0 × 3,2 |
-| Zellmitte (x \| y) | (18,65 \| 34,86) |
-| Klammer (Umriss) | Isolator 23,1 × 26,3: x 7,1–30,2, y 21,7–48,0; an den Pin-Laschen (y 27,5–30,8) 24,8 breit: x 6,25–31,05. Lage in y aus dem Datenblatt abgeschätzt, am Muster prüfen. |
-| Pins | (6,35 \| 29,19) und (30,95 \| 29,19) |
-| Höhe | 4,16 über Platine laut Datenblatt; mit Minusblech (0,2) ca. 4,4 |
-| Zelle liegt | z ≈ 0,2 bis 3,4 |
-| Zellwechsel | Die Zelle wird **parallel zur Platine zur Unterkante (y = 48,26) herausgeschoben**. Schlitz in der unteren Stirnseite ca. 21 × 4 mm (x 8,2–29,1, z 0–4), z. B. mit Schiebedeckel oder Klappe. Die Zellkante steht bei y ≈ 44,9, also ca. 3,4 vor der Platinenkante zurück: Griffmulde oder Zuglasche vorsehen. |
+| Zelle | Ø 16,0 × 3,2 |
+| Zellmitte (x \| y) | (20,32 \| 26,67) |
+| Zelle liegt | x 12,32–28,32, y 18,67–34,67, z ≈ 0,2 bis 3,4 |
+| Klammer (Umriss) | ca. 17,0 × 15,8 (Katalog), ca. x 11,8–28,8, y 18,3–35,0. Genaue Lage am Muster prüfen. |
+| Pins | in den Löchern E11 (11,43 \| 26,67) und L11 (29,21 \| 26,67) |
+| Höhe | 3,4 über Platine laut Katalog; mit Minusblech (0,2) ca. 3,6 |
+| Minuskontakt | Blech 4 × 4 mittig unter der Zelle |
+| Zellwechsel | Die Zelle wird unter die Haltezunge geschoben und **zur Unterkante (y = 38,10) herausgeschoben**. Durchlass ca. 17 × 4 mm (x 11,8–28,8, z 0–4). Die Zellkante steht bei y ≈ 34,7, also ca. 3,4 vor der Platinenkante zurück. |
+
+Zwischen Klammer und XIAO bleiben nur ca. 0,4 mm.
 
 ## Höhenstapel (z)
 
@@ -56,15 +57,16 @@ USB wird nur zum Flashen gebraucht. Vorschlag: Öffnung ca. 12 × 7 mm in der re
 | Lötseite: Brücken, Drahtenden | −2,8 | −1,6 |
 | Platine | −1,6 | 0 |
 | D1, C1 | 0 | 2,0 |
-| Knopfzelle mit Klammer | 0 | 4,4 |
+| Knopfzelle mit Klammer | 0 | 3,6 |
 | Taster-Stößel | 0 | 4,3 |
 | XIAO (USB-C) | 0 | ca. 4,5 (Reserve) |
 
-Innenhöhe: ca. 7,3 mm (unverändert gegenüber der langen Version).
+Innenhöhe: ca. 7,3 mm wie bisher (XIAO und Taster bestimmen die Höhe, nicht die Zelle).
 
 ## Freiflächen zum Halten der Platine
 
-- Oberkante: Streifen y 0–2,5 über die ganze Breite frei (oben und unten), dort liegt auch das obere M2-Loch.
-- Linke untere Ecke x 0–7, y 40–48,26 oben frei (unteres M2-Loch).
-- Rechte Kante x 31–33 neben der Zelle ist oben nur an den Pin-Laschen (y 27,5–30,8) belegt.
+- Linke obere Ecke x 0–8,5, y 0–3,5 frei.
+- Linke Kante zwischen den Tastern (x 0–2, y 11–27): oben frei, nur C1 bei B8/B9 (x 0,3–3,5, y 18,5–22,3, 2 mm hoch) steht nahe der Kante.
+- Untere Kante y 35,5–38,1: oben frei bis auf das M2-Loch bei (8,89 \| 36,83); der Durchlass für die Zelle liegt bei x 11,8–28,8.
+- Rechte Kante x 29–30,5 neben der Zelle: nur der rechte Klammer-Pin bei y 26,67.
 - Unterseite: nur flache Brücken (bis 1,2 mm), Auflage-Rippen am besten entlang der Längskanten.

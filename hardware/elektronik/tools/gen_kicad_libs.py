@@ -91,29 +91,29 @@ fp2 = f'''(footprint "SW_Tactile_6x6mm_Lochraster" (version 20221018) (generator
 '''
 open(os.path.join(K, 'satzball.pretty', 'SW_Tactile_6x6mm_Lochraster.kicad_mod'), 'w').write(fp2)
 
-# ---------- Knopfzellen-Halter MPD BHX1-2032-PC (Ursprung = Zellmitte) ----------
-# Laut Datenblatt: Pins 24,60 mm auseinander (Bohrung 2,03), Minuskontakt = 5 x 5 mm Fläche unter der Zellmitte,
-# Pinlinie 3,17 mm über der Oberkante der Fläche (also 5,67 mm von der Zellmitte), Höhe 4,16 mm.
-# Isolator 23,11 mm breit, Metallklammer nur an den Pin-Laschen 24,8 mm.
-# Auf Lochraster: Minusfläche = Stück verzinntes Kupfer- oder Messingblech (5 x 5 x 0,2 mm), auf die Lötaugen gelötet.
-bpads = [f'  (pad "1" thru_hole circle (at -12.3 -5.67) (size 2.4 2.4) (drill 2.03) (layers "*.Cu" "*.Mask") (tstamp {U()}))',
-         f'  (pad "" thru_hole circle (at 12.3 -5.67) (size 2.4 2.4) (drill 2.03) (layers "*.Cu" "*.Mask") (tstamp {U()}))',
-         f'  (pad "2" smd rect (at 0 0) (size 5.0 5.0) (layers "F.Cu" "F.Mask") (tstamp {U()}))']
-fp4 = f'''(footprint "BatteryHolder_MPD_BHX1-2032-PC" (version 20221018) (generator satzball_gen)
+# ---------- Knopfzellen-Halter Keystone 2897 für CR1632 (Ursprung = Zellmitte) ----------
+# Laut Keystone-Katalog (K75p9): THM-Halteklammer für 16-mm-Zellen, A = 17,0 mm (Breite, Pins an den Enden),
+# L = 15,8 mm, H = 3,4 mm, Minuskontakt = 4,0 x 4,0 mm Fläche auf der Platine unter der Zellmitte.
+# Genaue Pinlage nicht bemaßt: hier auf der Querachse durch die Zellmitte angenommen (am Muster prüfen).
+# Auf Lochraster: Minusfläche = Stück verzinntes Kupfer- oder Messingblech (4 x 4 x 0,2 mm), auf die Lötaugen gelötet.
+bpads = [f'  (pad "1" thru_hole circle (at -8.5 0) (size 2.2 2.2) (drill 1.5) (layers "*.Cu" "*.Mask") (tstamp {U()}))',
+         f'  (pad "" thru_hole circle (at 8.5 0) (size 2.2 2.2) (drill 1.5) (layers "*.Cu" "*.Mask") (tstamp {U()}))',
+         f'  (pad "2" smd rect (at 0 0) (size 4.0 4.0) (layers "F.Cu" "F.Mask") (tstamp {U()}))']
+fp4 = f'''(footprint "BatteryHolder_Keystone_2897_CR1632" (version 20221018) (generator satzball_gen)
   (layer "F.Cu")
-  (descr "MPD BHX1-2032-PC, Halteklammer CR2032 mit Isolator, THT, 4,16 mm hoch. Minuskontakt 5 x 5 mm auf der Platine (auf Lochraster: verzinntes Blech). https://memoryprotectiondevices.com/datasheets/BHX1-2032-PC/BHX1-2032-PC-datasheet.pdf")
-  (tags "CR2032 coin cell retainer")
+  (descr "Keystone 2897, Halteklammer CR1632/BR1632, THT, 3,4 mm hoch, 17,0 x 15,8 mm. Minuskontakt 4 x 4 mm auf der Platine (auf Lochraster: verzinntes Blech). https://www.keyelco.com/userAssets/file/K75p9.pdf")
+  (tags "CR1632 coin cell retainer")
   (attr through_hole)
-  (fp_text reference "REF**" (at 0 -8.5) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15))) (tstamp {U()}))
-  (fp_text value "BHX1-2032-PC" (at 0 7.5) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))) (tstamp {U()}))
-  (fp_circle (center 0 0) (end 10 0) (stroke (width 0.1) (type solid)) (fill none) (layer "F.Fab") (tstamp {U()}))
-  (fp_circle (center 0 0) (end 10.1 0) (stroke (width 0.12) (type solid)) (fill none) (layer "F.SilkS") (tstamp {U()}))
-  (fp_poly (pts (xy -11.6 -13.15) (xy 11.6 -13.15) (xy 11.6 -7.2) (xy 12.4 -7.2) (xy 12.4 -4.1) (xy 11.6 -4.1) (xy 11.6 13.15) (xy -11.6 13.15) (xy -11.6 -4.1) (xy -12.4 -4.1) (xy -12.4 -7.2) (xy -11.6 -7.2)) (stroke (width 0.05) (type solid)) (fill none) (layer "F.CrtYd") (tstamp {U()}))
-  (fp_text user "Zelle raus" (at 0 11.5) (layer "F.Fab") (effects (font (size 0.8 0.8) (thickness 0.12))) (tstamp {U()}))
+  (fp_text reference "REF**" (at 0 -9.5) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15))) (tstamp {U()}))
+  (fp_text value "Keystone 2897" (at 0 5.5) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))) (tstamp {U()}))
+  (fp_circle (center 0 0) (end 8 0) (stroke (width 0.1) (type solid)) (fill none) (layer "F.Fab") (tstamp {U()}))
+  (fp_circle (center 0 0) (end 8.1 0) (stroke (width 0.12) (type solid)) (fill none) (layer "F.SilkS") (tstamp {U()}))
+{rect("F.CrtYd", -9.0, -8.6, 9.0, 8.6, 0.05)}
+  (fp_text user "Zelle raus" (at 0 7.0) (layer "F.Fab") (effects (font (size 0.8 0.8) (thickness 0.12))) (tstamp {U()}))
 {chr(10).join(bpads)}
 )
 '''
-open(os.path.join(K, 'satzball.pretty', 'BatteryHolder_MPD_BHX1-2032-PC.kicad_mod'), 'w').write(fp4)
+open(os.path.join(K, 'satzball.pretty', 'BatteryHolder_Keystone_2897_CR1632.kicad_mod'), 'w').write(fp4)
 
 # ---------- 1206-Kondensator quer über zwei benachbarte Lötaugen ----------
 fp3 = f'''(footprint "C_1206_Lochraster" (version 20221018) (generator satzball_gen)

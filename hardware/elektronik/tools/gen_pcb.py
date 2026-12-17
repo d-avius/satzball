@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 """Erzeugt die Lochraster-Belegung als KiCad-Platine (benötigt KiCad-Python 'pcbnew').
 Jedes Loch (Spalte c, Reihe r) liegt im 2,54-mm-Raster. Leiterbahnen auf B.Cu = Drahtbrücken auf der Lötseite.
-Ansicht von oben: XIAO quer und flach oben rechts (USB-C rechts), Knopfzelle CR1632 darunter, Taste OBEN links neben
-dem XIAO, Taste UNTEN links neben der Zelle. Die Zelle wird zur Unterkante herausgeschoben."""
+Ansicht von oben: XIAO quer und flach oben rechts (USB-C rechts), Taste OBEN oben links, Taste UNTEN unten links.
+Die Knopfzelle CR2032 sitzt in der Halteklammer auf der UNTERSEITE (zur Platinenoberkante herausschieben).
+Leiterbahnen auf F.Cu = isolierte Drähte auf der Oberseite, B.Cu = Drahtbrücken auf der Lötseite. Unter der Zelle
+(Kreis r = 10,6 mm) und auf ihrem Schiebeweg liegt auf der Unterseite nichts außer dem Minusblech."""
 import os, pcbnew
 HERE = os.path.dirname(os.path.abspath(__file__))
 K = os.path.normpath(os.path.join(HERE, '..', 'kicad'))
 SYSFP = '/usr/share/kicad/footprints'
-COLS, ROWS, P = 12, 15, 2.54
+COLS, ROWS, P = 12, 13, 2.54
 OX, OY = 100.0, 100.0
-CELL = (20.32, 26.67)     # Zellmitte relativ zur Platinenecke
+CELL = (16.51, 13.97)     # Zellmitte relativ zur Platinenecke (Zelle unten)
 mm = pcbnew.FromMM
 def xy(x, y): return pcbnew.VECTOR2I(mm(OX + x), mm(OY + y))
 def hole(c, r): return xy(P/2 + P*c, P/2 + P*r)
@@ -43,47 +45,53 @@ def place_rot(lib, fpname, libnick, ref, val, pos, padnets, want):
         b.Remove(fp)
     raise SystemExit(f'{ref}: keine passende Drehung')
 
-# SW1 links neben dem XIAO, SW2 links neben der Knopfzelle
-sw1 = place(LIB, 'SW_Tactile_6x6mm_Lochraster', 'satzball', 'SW1', 'Taste OBEN', hole(0, 1), 0, {'2': 'GND', '1': '/TASTE_OBEN'})
-sw2 = place(LIB, 'SW_Tactile_6x6mm_Lochraster', 'satzball', 'SW2', 'Taste UNTEN', hole(2, 13), 180, {'1': 'GND', '2': '/TASTE_UNTEN'})
-u1 = place(LIB, 'Seeed_XIAO_Lochraster_flach', 'satzball', 'U1', 'Seeed XIAO nRF52840', hole(7, 3), 270,
-           {'3': '/TASTE_OBEN', '10': '/TASTE_UNTEN', '12': '/3V3', '13': 'GND'})
-d1 = place(f'{SYSFP}/Diode_THT.pretty', 'D_DO-35_SOD27_P7.62mm_Horizontal', 'Diode_THT', 'D1', 'BAT85', hole(3, 7), 270,
-           {'1': '/3V3', '2': '/VZELLE'})
-c1 = place_rot(LIB, 'C_1206_Lochraster', 'satzball', 'C1', '100µ', hole(1, 7), {'1': '/3V3', '2': 'GND'}, [('1', (1, 7)), ('2', (1, 8))])
-bt = place(LIB, 'BatteryHolder_Keystone_2897_CR1632', 'satzball', 'BT1', 'CR1632', xy(*CELL), 0, {'1': '/VZELLE', '2': 'GND'})
-for i, (c, r) in enumerate([(3, 14)]):
-    place(f'{SYSFP}/MountingHole.pretty', 'MountingHole_2.2mm_M2', 'MountingHole', f'H{i+1}', 'M2', hole(c, r), 0, {})
+SWFP = 'SW_Tactile_6x6mm_Lochraster_2Beine'
+sw1 = place(LIB, SWFP, 'satzball', 'SW1', 'Taste OBEN', hole(0, 0), 0, {'1': '/TASTE_OBEN', '2': 'GND'})
+sw2 = place(LIB, SWFP, 'satzball', 'SW2', 'Taste UNTEN', hole(0, 10), 0, {'1': 'GND', '2': '/TASTE_UNTEN'})
+u1 = place(LIB, 'Seeed_XIAO_Randkontakte', 'satzball', 'U1', 'Seeed XIAO nRF52840', hole(7, 3), 270,
+           {'8': '/TASTE_OBEN', '9': '/TASTE_UNTEN', '12': '/3V3', '13': 'GND'})
+d1 = place_rot(f'{SYSFP}/Diode_THT.pretty', 'D_DO-35_SOD27_P7.62mm_Horizontal', 'Diode_THT', 'D1', 'BAT85', hole(8, 12),
+               {'1': '/3V3', '2': '/VZELLE'}, [('1', (8, 12)), ('2', (11, 12))])
+c1 = place_rot(LIB, 'C_1206_Lochraster', 'satzball', 'C1', '100µ', hole(10, 11), {'1': '/3V3', '2': 'GND'}, [('1', (10, 11)), ('2', (9, 11))])
+bt = place(LIB, 'BatteryHolder_MPD_BHX1-2032-PC_Unterseite', 'satzball', 'BT1', 'CR2032', xy(*CELL), 0, {'1': '/VZELLE', '2': 'GND'})
+PIN_L, PIN_R = (CELL[0] - 12.3, CELL[1] + 5.67), (CELL[0] + 12.3, CELL[1] + 5.67)
 
 def chk(fp, exp):
     pads = [p for p in fp.Pads()]
     for num, (c, r) in exp:
         assert any(p.GetNumber() == num and at_hole(p, c, r) for p in pads), (fp.GetReference(), num, c, r)
-chk(u1, [('1', (10, 0)), ('3', (8, 0)), ('10', (6, 6)), ('12', (8, 6)), ('13', (9, 6)), ('14', (10, 6))])
-chk(sw1, [('1', (0, 4)), ('2', (2, 4)), ('', (0, 1)), ('', (2, 1))])
-chk(sw2, [('1', (2, 10)), ('2', (0, 10)), ('', (0, 13)), ('', (2, 13))])
-chk(d1, [('1', (3, 7)), ('2', (3, 10))])
-chk(bt, [('1', (4, 10)), ('', (11, 10))])
+chk(u1, [('1', (10, 0)), ('8', (4, 6)), ('9', (5, 6)), ('12', (8, 6)), ('13', (9, 6)), ('14', (10, 6))])
+chk(sw1, [('1', (0, 0)), ('2', (0, 2))])
+chk(sw2, [('1', (0, 10)), ('2', (0, 12))])
 
 W = mm(0.5)
-def bridge(net, *holes):
-    for (c1_, r1), (c2, r2) in zip(holes, holes[1:]):
-        t = pcbnew.PCB_TRACK(b); t.SetStart(hole(c1_, r1)); t.SetEnd(hole(c2, r2))
-        t.SetWidth(W); t.SetLayer(pcbnew.B_Cu); t.SetNet(nets[net]); b.Add(t)
+def pt(h): return xy(*h) if isinstance(h[0], float) else hole(*h)
+def track(layer, net, *pts):
+    for p1, p2 in zip(pts, pts[1:]):
+        t = pcbnew.PCB_TRACK(b); t.SetStart(pt(p1)); t.SetEnd(pt(p2))
+        t.SetWidth(W if layer == pcbnew.B_Cu else mm(0.4)); t.SetLayer(layer); t.SetNet(nets[net]); b.Add(t)
+def via(net, c, r):
+    v = pcbnew.PCB_VIA(b); v.SetPosition(hole(c, r)); v.SetWidth(mm(1.6)); v.SetDrill(mm(1.0)); v.SetNet(nets[net]); b.Add(v)
 
-BRIDGES = [
-    ('/TASTE_OBEN', [(0, 4), (0, 2), (8, 2), (8, 0)]),
-    ('/TASTE_UNTEN', [(0, 10), (0, 5), (6, 5), (6, 6)]),
-    ('GND', [(2, 4), (9, 4), (9, 6)]),
-    ('GND', [(9, 6), (9, 10), (8, 10)]),
-    ('GND', [(2, 10), (2, 11), (8, 11), (8, 10)]),
-    ('GND', [(1, 8), (2, 8), (2, 10)]),
-    ('/3V3', [(8, 6), (8, 7), (1, 7)]),
-    ('/VZELLE', [(3, 10), (4, 10)]),
+TOP = [   # isolierte Drähte auf der Oberseite (von den XIAO-Randkontakten)
+    ('/TASTE_OBEN', [(4, 6), (4, 7), (2, 7), (1, 6)]),
+    ('/TASTE_UNTEN', [(5, 6), (5, 12)]),
+    ('GND', [(9, 6), (9, 11)]),
+    ('GND', [(6, 7), (6, 11)]),
+    ('/3V3', [(8, 6), (8, 12)]),
+    ('/VZELLE', [(11, 12), (11, 9), PIN_R]),
 ]
-for net, hs in BRIDGES: bridge(net, *hs)
-# Minusfläche des Halters: Blech auf der Oberseite, Draht durch Loch I11 nach unten (als Via dargestellt)
-v = pcbnew.PCB_VIA(b); v.SetPosition(hole(8, 10)); v.SetWidth(mm(1.6)); v.SetDrill(mm(1.0)); v.SetNet(nets['GND']); b.Add(v)
+BRIDGES = [   # Lötseite, nur außerhalb von Zelle und Schiebeweg
+    ('/TASTE_OBEN', [(1, 6), (1, 0), (0, 0)]),
+    ('GND', [(0, 2), (0, 11), (9, 11)]),
+    ('/TASTE_UNTEN', [(5, 12), (0, 12)]),
+    ('/3V3', [(8, 12), (10, 12), (10, 11)]),
+]
+for net, hs in TOP: track(pcbnew.F_Cu, net, *hs)
+for net, hs in BRIDGES: track(pcbnew.B_Cu, net, *hs)
+for net, (c, r) in [('/TASTE_OBEN', (1, 6)), ('GND', (6, 11)), ('/TASTE_UNTEN', (5, 12))]: via(net, c, r)
+# Minusblech auf der Unterseite, Draht durch Loch G8 nach oben (als Via dargestellt)
+via('GND', 6, 7)
 
 def line(x1, y1, x2, y2, layer, w=0.1):
     s = pcbnew.PCB_SHAPE(b); s.SetShape(pcbnew.SHAPE_T_SEGMENT)

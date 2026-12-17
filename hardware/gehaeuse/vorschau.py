@@ -148,7 +148,7 @@ def main():
         ('Explosion mit Elektronik-Platzhaltern', (110, -120, 90), (0, 0, 1)),
     ], versatz={'Deckel': (0, 0, 14), 'Clip': (0, 0, -12)}, groesse=(1100, 900))
     tx, ty = P.platine_xy(P.STANDARD, d, P.STANDARD['taster1_ex'], P.STANDARD['taster1_ey'])
-    _, zy = P.platine_xy(P.STANDARD, d, 0, P.STANDARD['zelle_ey'])
+    _, zy = P.platine_xy(P.STANDARD, d, 0, P.STANDARD['zelle_ey'] - 12)
     schnitte(teile, os.path.join(aus, 'schnitt.png'), [
         ('Längsschnitt Mitte (x = %.1f)' % tx, 'x', tx),
         ('Querschnitt durch Taste OBEN (y = %.1f)' % ty, 'y', ty),

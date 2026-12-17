@@ -31,21 +31,21 @@ import math
 # (Präfix "sb_") ändern; danach das Skript erneut ausführen.
 # ---------------------------------------------------------------------------
 STANDARD = {
-    # Platine (Lochraster 12 x 15 Löcher, CR1632-Version)
+    # Platine (Lochraster 12 x 13 Löcher, CR2032 unter der Platine)
     'pcb_b': 30.48,          # Breite (x)
-    'pcb_l': 38.10,          # Länge (y)
+    'pcb_l': 33.02,          # Länge (y)
     'pcb_t': 1.6,            # Dicke
     'pcb_spiel': 0.4,        # Luft rund um die Platine
 
     # Höhen im Stapel
-    'h_unten': 1.5,          # Lötseite (Brücken bis 1,2)
+    'h_unten': 4.8,          # Batterieklammer 4,4 unter der Platine + Luft
     'h_oben': 5.2,           # Platinenoberseite bis Deckel-Innenseite (XIAO 4,5, Klammer 4,4)
     'taster_h': 4.3,         # Stößel-Oberkante über Platine (6x6-Taster)
     'taster_vorspann': 0.2,  # Luft zwischen Nase und Stößel (0 = liegt auf)
 
     # Taster-Mittelpunkte in Platinen-Koordinaten (ex, ey)
-    'taster1_ex': 3.81, 'taster1_ey': 7.62,     # OBEN
-    'taster2_ex': 3.81, 'taster2_ey': 30.48,    # UNTEN
+    'taster1_ex': 5.08, 'taster1_ey': 3.81,     # OBEN
+    'taster2_ex': 5.08, 'taster2_ey': 29.21,    # UNTEN
 
     # USB-C rechts: nur zum Flashen bei geöffnetem Gehäuse, daher standardmäßig
     # keine Öffnung. usb_b > 0 schneidet eine Öffnung in die rechte Seitenwand.
@@ -55,12 +55,16 @@ STANDARD = {
     'usb_h': 7.0,
     'usb_r': 2.0,
 
-    # Knopfzelle (CR1632 in Klammer Keystone 2897)
-    'zelle_ex': 20.32, 'zelle_ey': 26.67,
-    'zelle_d': 16.0,
-    'zelle_z0': 0.2,         # Unterkante der Zelle über Platine
-    'zelle_t': 1.6,
-    'schlitz_ex0': 11.8, 'schlitz_ex1': 28.8,   # Durchlass in der unteren Stirnwand
+    # Knopfzelle (CR2032 in Klammer MPD BHX1-2032-PC auf der Platinenunterseite)
+    'zelle_ex': 16.51, 'zelle_ey': 13.97,
+    'zelle_d': 20.0,
+    'zelle_z0': -5.0,        # Unterkante der Zelle relativ zur Platinenoberseite
+    'zelle_t': 3.2,
+    'klammer': (4.96, 28.06, 0.82, 27.12, -6.0, -1.6),  # ex0, ex1, ey0, ey1, z0, z1
+    # Durchlass in der Stirnwand, durch den die Zelle bei abgenommenem Deckel
+    # herausgeschoben wird (dient auch als Griff zum Anheben der Platine).
+    'schlitz_seite': 1,      # +1 = obere Stirnseite (y = 0 der Platine), -1 = untere
+    'schlitz_ex0': 6.0, 'schlitz_ex1': 27.0,   # Durchlass in der unteren Stirnwand
 
     # Wände
     'wand': 1.6,
@@ -80,14 +84,14 @@ STANDARD = {
     'rast_l': 20.0,          # Länge des Wulstes
 
     # Platinenhalter: Leisten an den Längskanten, Stützen mit Zapfen in den M2-Löchern
-    'leiste_ex': 1.0,        # Leisten reichen bis ex = 1,0 bzw. pcb_b - 1,0
-    'loecher': ((8.89, 36.83),),
+    'leiste_ex': 0.5,        # Leisten reichen bis ex = 0,5 bzw. pcb_b - 0,5 (neben den Brücken)
+    'loecher': (),           # keine Schraublöcher
     'stuetze_d': 4.0,
     'zapfen_d': 1.8,         # in den M2-Löchern (Ø 2,2)
     'zapfen_h': 1.2,
     # Niederhalter im Deckel auf freien Randflächen (ex, ey)
-    'halter': ((0.6, 2.0), (0.6, 13.0), (0.6, 26.0), (0.6, 37.3), (30.0, 20.0), (29.8, 33.0)),
-    'halter_d': 1.4,
+    'halter': ((0.7, 1.0), (0.7, 12.0), (0.7, 21.0), (0.7, 32.3), (29.8, 22.0), (29.8, 28.0)),
+    'halter_d': 1.2,
 
     # Federzungen (Tasten) im Deckel. zunge_achse 'x': Zunge läuft quer,
     # Gelenk rechts, freies Ende links über den Tastern (Taster am linken Rand).
@@ -224,7 +228,8 @@ def operationen(p=None):
                     s * xr, zr, 2 * p['rast_r']))
     # Aufhebelkerbe an der oberen Stirnseite
     ops.append(('rrect', U, 'abziehen', zt - 0.8, zt + 0.01, 0,
-                L / 2 - p['wand'] * 0.3, 6.0, p['wand'] * 0.6 + 0.02, 0))
+                -p['schlitz_seite'] * (L / 2 - p['wand'] * 0.3), 6.0,
+                p['wand'] * 0.6 + 0.02, 0))
 
     # Schwalbenschwanz-Nut für die Clip-Grundplatte (von unten offen)
     def nutb(z):
@@ -325,19 +330,20 @@ def operationen(p=None):
     # abgenommenem Deckel lässt sich die Zelle herausschieben.
     sx0, _ = pxy(p['schlitz_ex0'], 0)
     sx1, _ = pxy(p['schlitz_ex1'], 0)
+    sy = p['schlitz_seite']
     pa = p['passung']
     z0 = d['z_pcb_o'] + p['zelle_z0'] - 0.3
     z_oben = zt + p['falz_h']
     ops.append(('rrect', U, 'abziehen', z0, z_oben + 1, (sx0 + sx1) / 2,
-                -(L + d['cav_l']) / 4 - 0.5, sx1 - sx0 + 2 * pa,
+                sy * ((L + d['cav_l']) / 4 + 0.5), sx1 - sx0 + 2 * pa,
                 (L - d['cav_l']) / 2 + 1, 0))
     ops.append(('rrect', D, 'vereinigen', z0 + pa, z_oben + pa + 0.01, (sx0 + sx1) / 2,
-                -(L + d['cav_l']) / 4, sx1 - sx0, (L - d['cav_l']) / 2, 0))
-    # zweite Aufhebelkerbe an der unteren Stirnseite, neben dem Steg
+                sy * (L + d['cav_l']) / 4, sx1 - sx0, (L - d['cav_l']) / 2, 0))
+    # Aufhebelkerben neben dem Steg
     for sx in (-1, 1):
         ops.append(('rrect', U, 'abziehen', zt - 0.8, zt + 0.01,
                     (sx0 + sx1) / 2 + sx * ((sx1 - sx0) / 2 + pa + 1.5),
-                    -L / 2 + p['wand'] * 0.3, 2.0, p['wand'] * 0.6 + 0.02, 0))
+                    sy * (L / 2 - p['wand'] * 0.3), 2.0, p['wand'] * 0.6 + 0.02, 0))
 
     # ---------------- Clip ----------------
     cp = p['clip_passung']

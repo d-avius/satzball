@@ -27,7 +27,7 @@ def main():
     schritte = [
         ('1  Deckel an der Kerbe aufhebeln', (0, 0, 3), (0, 0, 0)),
         ('2  Deckel abnehmen', (0, 0, 25), (0, 0, 0)),
-        ('3  Zelle nach unten aus der Klammer schieben', None, (0, -20, 0)),
+        ('3  Zelle nach oben aus der Klammer schieben', None, (0, 22, 0)),
         ('4  Neue Zelle einschieben, Deckel aufrasten', (0, 0, 12), (0, 0, 0)),
     ]
     w = vtk.vtkRenderWindow()
@@ -45,9 +45,9 @@ def main():
         r.AddActor(V._actor(zelle, V.FARBEN['Zelle'], zv))
         cam = r.GetActiveCamera()
         cam.SetFocalPoint(0, -20, 5)
-        cam.SetPosition(90, -130, 110)
+        cam.SetPosition(90, 130, 110)
         cam.SetViewUp(0, 0, 1)
-        r.ResetCamera(-18, 18, -64, 38, -6, 38)
+        r.ResetCamera(-18, 18, -22, 46, -6, 40)
         cam.Zoom(1.1)
         t = vtk.vtkTextActor()
         t.SetInput(titel)

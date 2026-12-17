@@ -30,15 +30,18 @@ def dummies(p, d):
         teile['Taster%d' % i] = k
     (x0, y0), (x1, y1) = xy(8.55, 17.8), xy(29.55, 0.0)
     teile['XIAO'] = box(x0, x1, y0, y1, zo + 0.1, zo + 4.5)
-    (x0, y0), (x1, y1) = xy(11.8, 35.0), xy(28.8, 18.3)
+    ex0, ex1, ey0, ey1, kz0, kz1 = p['klammer']
+    (x0, y0), (x1, y1) = xy(ex0, ey1), xy(ex1, ey0)
     zt0, zt1 = zo + p['zelle_z0'], zo + p['zelle_z0'] + p['zelle_t']
-    teile['Halter'] = box(x0, x1, y0, y1, zo, zo + 3.6).cut(
+    teile['Halter'] = box(x0, x1, y0, y1, zo + kz0, zo + kz1).cut(
         box(x0 - 1, x1 + 1, y0 - 1, y1 + 1, zt0, zt1))
     zx, zy = xy(p['zelle_ex'], p['zelle_ey'])
     rz = p['zelle_d'] / 2
     teile['Zelle'] = cq.Solid.makeCylinder(rz, p['zelle_t'], cq.Vector(zx, zy, zt0))
-    # Weg der Zelle beim Herausschieben durch den Schlitz nach außen
-    teile['Zellweg'] = box(zx - rz, zx + rz, -d['L'] / 2 - 3, zy, zt0 + 0.05, zt1 - 0.05)
+    # Weg der Zelle beim Herausschieben durch den Durchlass nach außen
+    sy = p['schlitz_seite']
+    ya, yb = sorted((zy, sy * (d['L'] / 2 + 3)))
+    teile['Zellweg'] = box(zx - rz, zx + rz, ya, yb, zt0 + 0.05, zt1 - 0.05)
     return teile
 
 

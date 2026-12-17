@@ -1,6 +1,6 @@
 # Gehäuse der Satzball-Fernbedienung
 
-Flaches Gehäuse für die Zwei-Tasten-Fernbedienung, das man an T-Shirt-Saum oder Hosenbund klippt. Es passt zur Lochrasterplatine aus [`../elektronik/MASSE.md`](../elektronik/MASSE.md) (CR1632-Version): 12 × 15 Löcher, XIAO nRF52840 flach oben rechts, zwei 6×6-Taster am linken Rand, CR1632 in einer Keystone-2897-Klammer unten rechts.
+Gehäuse für die Zwei-Tasten-Fernbedienung, das man an T-Shirt-Saum oder Hosenbund klippt. Es passt zur Lochrasterplatine aus [`../elektronik/MASSE.md`](../elektronik/MASSE.md): 12 × 13 Löcher, XIAO nRF52840 flach oben rechts, zwei 6×6-Taster am linken Rand, CR2032 in einer BHX1-Klammer **unter** der Platine.
 
 ![Vorschau](export/vorschau.png)
 
@@ -8,15 +8,15 @@ Flaches Gehäuse für die Zwei-Tasten-Fernbedienung, das man an T-Shirt-Saum ode
 
 | Teil | Beschreibung | Druck |
 |---|---|---|
-| **Unterteil** | Wanne für die Platine. Sie liegt auf Leisten an den Längskanten und auf einer Stütze mit Zapfen im M2-Loch. In der unteren Stirnwand ein Durchlass für die Knopfzelle, hinten eine breite Schwalbenschwanz-Nut für den Clip. | Rückseite aufs Bett, ohne Stützen |
-| **Deckel** | Zwei große Federzungen als Tasten (je ca. 26 × 17 mm, ganze obere und untere Deckelhälfte), Gelenk rechts, freies Ende links mit Nase auf dem Tasterstößel; dazwischen ein fühlbarer Steg. Niederhalter auf den freien Randflächen. Ein Steg verschließt unten den Durchlass für die Knopfzelle. Rastet mit Wulst und Falz aufs Unterteil. | Oberseite aufs Bett |
+| **Unterteil** | Wanne; die Platine liegt lose auf zwei schmalen Leisten an den Längskanten, darunter hängt die Batterieklammer frei. In der oberen Stirnwand ein Durchlass für die Zelle, hinten eine breite Schwalbenschwanz-Nut für den Clip. | Rückseite aufs Bett, ohne Stützen |
+| **Deckel** | Zwei große Federzungen als Tasten (ganze obere und untere Deckelhälfte), Gelenk rechts, freies Ende links mit Nase auf dem Tasterstößel; dazwischen ein fühlbarer Steg. Sechs Niederhalter drücken die Platine auf die Leisten. Ein Steg verschließt den Durchlass. Rastet mit Wulst und Falz aufs Unterteil. | Oberseite aufs Bett |
 | **Clip** | Federbügel auf einer Grundplatte, die von unten in die Nut geschoben wird und auf den letzten Millimetern einrastet. Überall gleich breit (23,5 mm), 1,5 mm Griffkante unten. | Auf der Seite liegend, damit die Schichten in Biegerichtung laufen |
 
-Außenmaße ohne Clip 34,5 × 42,1 × 12,0 mm, mit Clip 17,4 mm tief. Kein Ein/Aus-Schalter, keine Schrauben, keine USB-Öffnung (Flashen bei geöffnetem Gehäuse, per `usb_b` = 12 zuschaltbar).
+Außenmaße ohne Clip 34,5 × 37,0 × 15,3 mm, mit Clip 20,7 mm tief. Kein Ein/Aus-Schalter, keine Schrauben, keine USB-Öffnung (Flashen bei geöffnetem Gehäuse, per `usb_b` = 12 zuschaltbar).
 
 ![Batteriewechsel](export/batteriewechsel.png)
 
-**Batterie wechseln:** Deckel mit dem Fingernagel an einer der Kerben (oben oder unten an der Trennfuge) aufhebeln und abnehmen. Die Zelle nach unten aus der Klammer durch den Durchlass im Unterteil schieben, neue einschieben, Deckel aufrasten. Bei geschlossenem Deckel ist die Zelle von außen nicht zugänglich; der Clip bleibt dran.
+**Batterie wechseln:** Deckel mit dem Fingernagel an einer Kerbe (oben neben dem Steg oder unten mittig) aufhebeln und abnehmen. Die Zelle mit dem Fingernagel durch den Durchlass in der oberen Stirnwand aus der Klammer ziehen, neue einschieben, Deckel aufrasten. Die Platine bleibt dabei liegen; sie lässt sich bei Bedarf am Durchlass auch anheben. Bei geschlossenem Deckel ist die Zelle von außen nicht zugänglich.
 
 **Material:** PETG (oder ASA). PLA wird bei Clip und Federzungen schnell spröde bzw. kriecht. 0,2 mm Schichthöhe, 3 Wände.
 
@@ -49,7 +49,7 @@ PYTHONPATH=SatzballGehaeuse python elektronik_dummy.py   # Kollision mit der Ele
 xvfb-run -a python vorschau.py           # Bilder (xvfb nur ohne Bildschirm nötig)
 ```
 
-Stand: Alle Teile sind gültige Volumenkörper, berühren sich nicht und kollidieren nicht mit den Platzhaltern für Platine, Taster, XIAO und Batterieklammer; der Weg der Zelle durch den Durchlass im Unterteil ist frei. Die Clip-Rastung überdeckt nur in den letzten 1–2 mm Schiebeweg (geprüft durch Verschieben des Clips).
+Stand: Alle Teile sind gültige Volumenkörper, berühren sich nicht und kollidieren nicht mit den Platzhaltern für Platine, Taster, XIAO und Batterieklammer; der Weg der Zelle durch den Durchlass ist frei. Die Clip-Rastung überdeckt nur in den letzten 1–2 mm Schiebeweg (geprüft durch Verschieben des Clips).
 
 ![Schnitte](export/schnitt.png)
 
@@ -57,7 +57,7 @@ Stand: Alle Teile sind gültige Volumenkörper, berühren sich nicht und kollidi
 
 | Parameter | Standard | Wofür |
 |---|---|---|
-| `h_unten` | 1,5 | Platz unter der Platine (Brücken bis 1,2) |
+| `h_unten` | 4,8 | Platz unter der Platine (Batterieklammer 4,4) |
 | `h_oben` | 5,2 | Platinenoberseite bis Deckel innen (XIAO 4,5, Klammer 4,4) |
 | `taster_vorspann` | 0,2 | Luft zwischen Nase und Stößel. Taste zu schwammig → 0 oder negativ; löst von selbst aus → größer |
 | `zunge_achse` | x | Zungen quer (Gelenk rechts) oder `y` (Gelenk zur Mitte) |

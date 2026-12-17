@@ -33,8 +33,8 @@ Abgestimmt mit dem Elektronik-Thread (Doku dort: `hardware/elektronik/README.md`
 
 | Funktion | XIAO-Pin | nRF52840 | Hinweis |
 |---|---|---|---|
-| Taste OBEN = Punkt links (Draufsicht, USB-C rechts) | D2 | P0.28 | gegen GND, interner Pull-up |
-| Taste UNTEN = Punkt rechts | D9 | P1.14 | gegen GND, interner Pull-up |
+| Taste OBEN = Punkt links (Draufsicht, USB-C rechts) | D7 | P1.12 | gegen GND, interner Pull-up |
+| Taste UNTEN = Punkt rechts | D8 | P1.13 | gegen GND, interner Pull-up |
 | Zellspannung | – | intern (VDD) | VDD = Zelle − Schottky (0,2–0,4 V) |
 | Teiler-Enable | – | P0.14 | Eingang, Onboard-Teiler bleibt aus |
 | LED rot/grün/blau | – | P0.26 / P0.30 / P0.06 | Onboard-RGB, aktiv LOW |

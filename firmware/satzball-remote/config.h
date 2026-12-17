@@ -6,9 +6,10 @@
 // Taster schalten gegen GND, interne Pull-ups, keine externen Bauteile.
 // Die Taster sitzen über und unter dem um 90° gedrehten XIAO (Draufsicht,
 // USB-C rechts). Obere Taste = Punkt links, untere = Punkt rechts; zum
-// Tauschen einfach die beiden Zeilen tauschen.
-#define PIN_BTN_LEFT    D2   // P0.28  Taste OBEN
-#define PIN_BTN_RIGHT   D9   // P1.14  Taste UNTEN
+// Tauschen einfach die beiden Zeilen tauschen. D7/D8 sind sonst UART-RX bzw.
+// SPI-SCK; beides wird nicht benutzt (Debug läuft über USB).
+#define PIN_BTN_LEFT    D7   // P1.12  Taste OBEN
+#define PIN_BTN_RIGHT   D8   // P1.13  Taste UNTEN
 
 // Onboard-RGB-LED (aktiv LOW). Versorgung: CR2032 über Schottky BAT85 an 3V3,
 // VDD = Zelle minus 0,2–0,4 V. Die Spannung wird intern über VDD gemessen. Der Onboard-Akkuteiler

@@ -28,15 +28,17 @@ def dummies(p, d):
         k = box(tx - 3, tx + 3, ty - 3, ty + 3, zo, zo + 3.5)
         k = k.fuse(cq.Solid.makeCylinder(1.75, p['taster_h'] - 3.5, cq.Vector(tx, ty, zo + 3.5)))
         teile['Taster%d' % i] = k
-    (x0, y0), (x1, y1) = xy(11.09, 20.33), xy(32.09, 2.53)
+    (x0, y0), (x1, y1) = xy(8.55, 17.8), xy(29.55, 0.0)
     teile['XIAO'] = box(x0, x1, y0, y1, zo + 0.1, zo + 4.5)
-    (x0, y0), (x1, y1) = xy(7.1, 48.0), xy(30.2, 21.7)
-    teile['Halter'] = box(x0, x1, y0, y1, zo, zo + 4.4).cut(
-        box(x0 - 1, x1 + 1, y0 - 1, y1 + 1, zo + 0.2, zo + 3.4))
+    (x0, y0), (x1, y1) = xy(11.8, 35.0), xy(28.8, 18.3)
+    zt0, zt1 = zo + p['zelle_z0'], zo + p['zelle_z0'] + p['zelle_t']
+    teile['Halter'] = box(x0, x1, y0, y1, zo, zo + 3.6).cut(
+        box(x0 - 1, x1 + 1, y0 - 1, y1 + 1, zt0, zt1))
     zx, zy = xy(p['zelle_ex'], p['zelle_ey'])
-    teile['Zelle'] = cq.Solid.makeCylinder(10, 3.2, cq.Vector(zx, zy, zo + 0.2))
+    rz = p['zelle_d'] / 2
+    teile['Zelle'] = cq.Solid.makeCylinder(rz, p['zelle_t'], cq.Vector(zx, zy, zt0))
     # Weg der Zelle beim Herausschieben durch den Schlitz nach außen
-    teile['Zellweg'] = box(zx - 10, zx + 10, -d['L'] / 2 - 3, zy, zo + 0.25, zo + 3.35)
+    teile['Zellweg'] = box(zx - rz, zx + rz, -d['L'] / 2 - 3, zy, zt0 + 0.05, zt1 - 0.05)
     return teile
 
 

@@ -27,7 +27,7 @@ def main():
     schritte = [
         ('1  Deckel an der Kerbe aufhebeln', (0, 0, 3), (0, 0, 0)),
         ('2  Deckel abnehmen', (0, 0, 25), (0, 0, 0)),
-        ('3  Zelle nach unten aus der Klammer schieben', None, (0, -24, 0)),
+        ('3  Zelle nach unten aus der Klammer schieben', None, (0, -20, 0)),
         ('4  Neue Zelle einschieben, Deckel aufrasten', (0, 0, 12), (0, 0, 0)),
     ]
     w = vtk.vtkRenderWindow()

@@ -1,6 +1,6 @@
 # Gehäuse der Satzball-Fernbedienung
 
-Flaches Gehäuse für die Zwei-Tasten-Fernbedienung, das man an T-Shirt-Saum oder Hosenbund klippt. Es passt zur Lochrasterplatine aus [`../elektronik/MASSE.md`](../elektronik/MASSE.md) (kurze flache Version): 13 × 19 Löcher, XIAO nRF52840 flach oben rechts, zwei 6×6-Taster am linken Rand, CR2032 in einer flachen Klammer unten.
+Flaches Gehäuse für die Zwei-Tasten-Fernbedienung, das man an T-Shirt-Saum oder Hosenbund klippt. Es passt zur Lochrasterplatine aus [`../elektronik/MASSE.md`](../elektronik/MASSE.md) (CR1632-Version): 12 × 15 Löcher, XIAO nRF52840 flach oben rechts, zwei 6×6-Taster am linken Rand, CR1632 in einer Keystone-2897-Klammer unten rechts.
 
 ![Vorschau](export/vorschau.png)
 
@@ -8,11 +8,11 @@ Flaches Gehäuse für die Zwei-Tasten-Fernbedienung, das man an T-Shirt-Saum ode
 
 | Teil | Beschreibung | Druck |
 |---|---|---|
-| **Unterteil** | Wanne für die Platine. Sie liegt auf Leisten an den Längskanten und auf zwei Stützen mit Zapfen in den M2-Löchern. In der unteren Stirnwand ein Durchlass für die Knopfzelle, hinten eine breite Schwalbenschwanz-Nut für den Clip. | Rückseite aufs Bett, ohne Stützen |
-| **Deckel** | Zwei große Federzungen als Tasten (je ca. 26 × 18 mm, obere und untere Deckelhälfte), Gelenk rechts, freies Ende links mit Nase auf dem Tasterstößel; dazwischen ein fühlbarer Steg. Niederhalter auf den freien Randflächen. Ein Steg verschließt unten den Durchlass für die Knopfzelle. Rastet mit Wulst und Falz aufs Unterteil. | Oberseite aufs Bett |
+| **Unterteil** | Wanne für die Platine. Sie liegt auf Leisten an den Längskanten und auf einer Stütze mit Zapfen im M2-Loch. In der unteren Stirnwand ein Durchlass für die Knopfzelle, hinten eine breite Schwalbenschwanz-Nut für den Clip. | Rückseite aufs Bett, ohne Stützen |
+| **Deckel** | Zwei große Federzungen als Tasten (je ca. 26 × 17 mm, ganze obere und untere Deckelhälfte), Gelenk rechts, freies Ende links mit Nase auf dem Tasterstößel; dazwischen ein fühlbarer Steg. Niederhalter auf den freien Randflächen. Ein Steg verschließt unten den Durchlass für die Knopfzelle. Rastet mit Wulst und Falz aufs Unterteil. | Oberseite aufs Bett |
 | **Clip** | Federbügel auf einer Grundplatte, die von unten in die Nut geschoben wird und auf den letzten Millimetern einrastet. Überall gleich breit (23,5 mm), 1,5 mm Griffkante unten. | Auf der Seite liegend, damit die Schichten in Biegerichtung laufen |
 
-Außenmaße ohne Clip 37,0 × 52,3 × 12,0 mm, mit Clip 17,4 mm tief. Kein Ein/Aus-Schalter, keine Schrauben, keine USB-Öffnung (Flashen bei geöffnetem Gehäuse, per `usb_b` = 12 zuschaltbar).
+Außenmaße ohne Clip 34,5 × 42,1 × 12,0 mm, mit Clip 17,4 mm tief. Kein Ein/Aus-Schalter, keine Schrauben, keine USB-Öffnung (Flashen bei geöffnetem Gehäuse, per `usb_b` = 12 zuschaltbar).
 
 ![Batteriewechsel](export/batteriewechsel.png)
 

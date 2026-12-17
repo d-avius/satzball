@@ -31,9 +31,9 @@ import math
 # (Präfix "sb_") ändern; danach das Skript erneut ausführen.
 # ---------------------------------------------------------------------------
 STANDARD = {
-    # Platine (Lochraster 13 x 19 Löcher, kurze flache Version)
-    'pcb_b': 33.02,          # Breite (x)
-    'pcb_l': 48.26,          # Länge (y)
+    # Platine (Lochraster 12 x 15 Löcher, CR1632-Version)
+    'pcb_b': 30.48,          # Breite (x)
+    'pcb_l': 38.10,          # Länge (y)
     'pcb_t': 1.6,            # Dicke
     'pcb_spiel': 0.4,        # Luft rund um die Platine
 
@@ -44,22 +44,23 @@ STANDARD = {
     'taster_vorspann': 0.2,  # Luft zwischen Nase und Stößel (0 = liegt auf)
 
     # Taster-Mittelpunkte in Platinen-Koordinaten (ex, ey)
-    'taster1_ex': 6.35, 'taster1_ey': 12.70,    # OBEN
-    'taster2_ex': 3.81, 'taster2_ey': 35.56,    # UNTEN
+    'taster1_ex': 3.81, 'taster1_ey': 7.62,     # OBEN
+    'taster2_ex': 3.81, 'taster2_ey': 30.48,    # UNTEN
 
     # USB-C rechts: nur zum Flashen bei geöffnetem Gehäuse, daher standardmäßig
     # keine Öffnung. usb_b > 0 schneidet eine Öffnung in die rechte Seitenwand.
-    'usb_ey': 11.43,
+    'usb_ey': 8.89,
     'usb_z': 2.6,            # Buchsenmitte über Platinenoberseite
     'usb_b': 0.0,            # 0 = keine Öffnung; 12 passt für die Steckerumspritzung
     'usb_h': 7.0,
     'usb_r': 2.0,
 
-    # Knopfzelle (CR2032 in Klammer MPD BHX1-2032-PC am unteren Ende)
-    'zelle_ex': 18.65, 'zelle_ey': 34.86,
-    'zelle_z0': 0.2,         # Zelle liegt z 0,2 .. 3,4 über Platine
-    'zelle_t': 3.2,
-    'schlitz_ex0': 8.2, 'schlitz_ex1': 29.1,   # Durchlass in der unteren Stirnwand
+    # Knopfzelle (CR1632 in Klammer Keystone 2897)
+    'zelle_ex': 20.32, 'zelle_ey': 26.67,
+    'zelle_d': 16.0,
+    'zelle_z0': 0.2,         # Unterkante der Zelle über Platine
+    'zelle_t': 1.6,
+    'schlitz_ex0': 11.8, 'schlitz_ex1': 28.8,   # Durchlass in der unteren Stirnwand
 
     # Wände
     'wand': 1.6,
@@ -80,21 +81,22 @@ STANDARD = {
 
     # Platinenhalter: Leisten an den Längskanten, Stützen mit Zapfen in den M2-Löchern
     'leiste_ex': 1.0,        # Leisten reichen bis ex = 1,0 bzw. pcb_b - 1,0
-    'loecher': ((1.27, 1.27), (1.27, 46.99)),
+    'loecher': ((8.89, 36.83),),
     'stuetze_d': 4.0,
     'zapfen_d': 1.8,         # in den M2-Löchern (Ø 2,2)
     'zapfen_h': 1.2,
     # Niederhalter im Deckel auf freien Randflächen (ex, ey)
-    'halter': ((5.0, 1.2), (28.0, 1.2), (4.5, 44.5), (32.1, 40.0)),
-    'halter_d': 1.8,
+    'halter': ((0.6, 2.0), (0.6, 13.0), (0.6, 26.0), (0.6, 37.3), (30.0, 20.0), (29.8, 33.0)),
+    'halter_d': 1.4,
 
     # Federzungen (Tasten) im Deckel. zunge_achse 'x': Zunge läuft quer,
     # Gelenk rechts, freies Ende links über den Tastern (Taster am linken Rand).
     # zunge_achse 'y': Gelenk zur Mitte, freies Ende nach oben/unten.
     'zunge_achse': 'x',
-    'zunge_b': 18.0,         # Breite quer zur Zungenrichtung
+    'zunge_b': 0.0,          # Breite quer zur Zungenrichtung; 0 = ganze Deckelhälfte
+    'zunge_spalt_mitte': 1.0,  # nur Achse 'x' mit zunge_b = 0: halber Abstand der Zungen
     'zunge_l': 26.0,         # Länge vom freien Ende bis zum Gelenk
-    'zunge_rand': 0.9,       # Abstand freies Ende (bzw. Schlitz) zur Innenwand
+    'zunge_rand': 1.9,       # Abstand freies Ende (bzw. Schlitz) zur Innenwand
     'zunge_frei': 5.0,       # nur Achse 'y': Tastermitte bis freies Zungenende
     'zunge_schlitz': 0.8,
     'zunge_t': 0.9,          # Dicke der Zunge (Deckel wird darunter ausgedünnt)
@@ -265,7 +267,14 @@ def operationen(p=None):
             u_frei = -d['cav_b'] / 2 + p['zunge_rand'] + s
             richt = 1                          # Gelenk liegt bei größerem u
             u_gelenk = u_frei + zl
-            vm = ty
+            if p['zunge_b'] > 0:
+                vm = ty
+            else:
+                sg = 1 if ty >= ty_mitte else -1
+                va = p['zunge_spalt_mitte'] + s
+                vb = d['cav_l'] / 2 - p['zunge_rand'] - s
+                zb = vb - va
+                vm = ty_mitte + sg * (va + vb) / 2
         else:
             richt = 1 if ty >= ty_mitte else -1
             u_frei = ty + richt * p['zunge_frei']

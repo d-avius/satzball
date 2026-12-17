@@ -122,7 +122,7 @@ static uint16_t readBatteryMv() {
 }
 
 static uint8_t batteryPercent(uint16_t mv) {
-  // VDD hinter der Schottky-Diode: CR2032 lange flach, gegen Ende steiler Abfall.
+  // VDD hinter der Schottky-Diode: CR1632 lange flach, gegen Ende steiler Abfall.
   static const uint16_t tab[][2] = {
     {2800, 100}, {2700, 85}, {2600, 65}, {2500, 45}, {2400, 25},
     {2300, 12}, {2100, 3}, {1900, 0}};

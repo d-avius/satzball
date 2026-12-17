@@ -31,9 +31,9 @@ import math
 # (Präfix "sb_") ändern; danach das Skript erneut ausführen.
 # ---------------------------------------------------------------------------
 STANDARD = {
-    # Platine (Lochraster 11 x 28 Löcher, flache Version)
-    'pcb_b': 27.94,          # Breite (x)
-    'pcb_l': 71.12,          # Länge (y)
+    # Platine (Lochraster 13 x 19 Löcher, kurze flache Version)
+    'pcb_b': 33.02,          # Breite (x)
+    'pcb_l': 48.26,          # Länge (y)
     'pcb_t': 1.6,            # Dicke
     'pcb_spiel': 0.4,        # Luft rund um die Platine
 
@@ -44,22 +44,22 @@ STANDARD = {
     'taster_vorspann': 0.2,  # Luft zwischen Nase und Stößel (0 = liegt auf)
 
     # Taster-Mittelpunkte in Platinen-Koordinaten (ex, ey)
-    'taster1_ex': 13.97, 'taster1_ey': 5.08,    # OBEN
-    'taster2_ex': 13.97, 'taster2_ey': 38.10,   # UNTEN
+    'taster1_ex': 6.35, 'taster1_ey': 12.70,    # OBEN
+    'taster2_ex': 3.81, 'taster2_ey': 35.56,    # UNTEN
 
     # USB-C rechts: nur zum Flashen bei geöffnetem Gehäuse, daher standardmäßig
     # keine Öffnung. usb_b > 0 schneidet eine Öffnung in die rechte Seitenwand.
-    'usb_ey': 21.59,
+    'usb_ey': 11.43,
     'usb_z': 2.6,            # Buchsenmitte über Platinenoberseite
     'usb_b': 0.0,            # 0 = keine Öffnung; 12 passt für die Steckerumspritzung
     'usb_h': 7.0,
     'usb_r': 2.0,
 
     # Knopfzelle (CR2032 in Klammer MPD BHX1-2032-PC am unteren Ende)
-    'zelle_ex': 13.97, 'zelle_ey': 57.74,
+    'zelle_ex': 18.65, 'zelle_ey': 34.86,
     'zelle_z0': 0.2,         # Zelle liegt z 0,2 .. 3,4 über Platine
     'zelle_t': 3.2,
-    'schlitz_ex0': 3.5, 'schlitz_ex1': 24.5,   # Durchlass in der unteren Stirnwand
+    'schlitz_ex0': 8.2, 'schlitz_ex1': 29.1,   # Durchlass in der unteren Stirnwand
 
     # Wände
     'wand': 1.6,
@@ -80,19 +80,22 @@ STANDARD = {
 
     # Platinenhalter: Leisten an den Längskanten, Stützen mit Zapfen in den M2-Löchern
     'leiste_ex': 1.0,        # Leisten reichen bis ex = 1,0 bzw. pcb_b - 1,0
-    'loecher': ((1.27, 3.81), (26.67, 3.81), (1.27, 34.29)),
+    'loecher': ((1.27, 1.27), (1.27, 46.99)),
     'stuetze_d': 4.0,
     'zapfen_d': 1.8,         # in den M2-Löchern (Ø 2,2)
     'zapfen_h': 1.2,
     # Niederhalter im Deckel auf freien Randflächen (ex, ey)
-    'halter': ((0.95, 7.0), (26.99, 7.0), (0.95, 40.0), (26.99, 42.0)),
+    'halter': ((5.0, 1.2), (28.0, 1.2), (4.5, 44.5), (32.1, 40.0)),
     'halter_d': 1.8,
 
-    # Federzungen (Tasten) im Deckel; Gelenk zur Mitte des Tastenfeldes,
-    # freies Ende nach außen
-    'zunge_b': 20.0,
-    'zunge_l': 15.0,
-    'zunge_frei': 5.0,       # Tastermitte bis freies Zungenende
+    # Federzungen (Tasten) im Deckel. zunge_achse 'x': Zunge läuft quer,
+    # Gelenk rechts, freies Ende links über den Tastern (Taster am linken Rand).
+    # zunge_achse 'y': Gelenk zur Mitte, freies Ende nach oben/unten.
+    'zunge_achse': 'x',
+    'zunge_b': 18.0,         # Breite quer zur Zungenrichtung
+    'zunge_l': 26.0,         # Länge vom freien Ende bis zum Gelenk
+    'zunge_rand': 0.9,       # Abstand freies Ende (bzw. Schlitz) zur Innenwand
+    'zunge_frei': 5.0,       # nur Achse 'y': Tastermitte bis freies Zungenende
     'zunge_schlitz': 0.8,
     'zunge_t': 0.9,          # Dicke der Zunge (Deckel wird darunter ausgedünnt)
     'nase_d': 3.0,
@@ -252,27 +255,48 @@ def operationen(p=None):
     z_zunge_u = H - p['zunge_t']
     taster = [pxy(p['taster1_ex'], p['taster1_ey']), pxy(p['taster2_ex'], p['taster2_ey'])]
     ty_mitte = (taster[0][1] + taster[1][1]) / 2
+    quer = p['zunge_achse'] == 'x'
+    zb, zl, s = p['zunge_b'], p['zunge_l'], p['zunge_schlitz']
+    z_nase = d['z_pcb_o'] + p['taster_h'] + p['taster_vorspann']
     gelenke = []
     for tx, ty in taster:
-        zb, zl, s = p['zunge_b'], p['zunge_l'], p['zunge_schlitz']
-        richt = 1 if ty >= ty_mitte else -1    # freies Ende zeigt nach außen
-        y_frei = ty + richt * p['zunge_frei']
-        y_gelenk = y_frei - richt * zl
-        gelenke.append(y_gelenk)
-        x0, x1 = tx - zb / 2, tx + zb / 2
-        yf2 = y_frei + richt * s
-        u = [(x0 - s, y_gelenk), (x0, y_gelenk), (x0, y_frei), (x1, y_frei),
-             (x1, y_gelenk), (x1 + s, y_gelenk), (x1 + s, yf2), (x0 - s, yf2)]
+        if quer:
+            # lokale Koordinaten: u entlang der Zunge (= x), v quer (= y)
+            u_frei = -d['cav_b'] / 2 + p['zunge_rand'] + s
+            richt = 1                          # Gelenk liegt bei größerem u
+            u_gelenk = u_frei + zl
+            vm = ty
+        else:
+            richt = 1 if ty >= ty_mitte else -1
+            u_frei = ty + richt * p['zunge_frei']
+            u_gelenk = u_frei - richt * zl
+            richt = -richt
+            vm = tx
+        gelenke.append(u_gelenk)
+        v0, v1 = vm - zb / 2, vm + zb / 2
+        uf2 = u_frei - richt * s
+        loc = [(u_gelenk, v0 - s), (u_gelenk, v0), (u_frei, v0), (u_frei, v1),
+               (u_gelenk, v1), (u_gelenk, v1 + s), (uf2, v1 + s), (uf2, v0 - s)]
+        u = [(a, b) if quer else (b, a) for a, b in loc]
         ops.append(('poly_z', D, 'abziehen', d['z_deckel_i'] - 1, H + 1, u))
-        ops.append(('rrect', D, 'abziehen', d['z_deckel_i'] - 0.5, z_zunge_u,
-                    tx, (y_frei + y_gelenk) / 2, zb + 2 * s, zl, 0))
-        z_nase = d['z_pcb_o'] + p['taster_h'] + p['taster_vorspann']
+        um, ul = (u_frei + u_gelenk) / 2, abs(u_gelenk - u_frei)
+        if quer:
+            ops.append(('rrect', D, 'abziehen', d['z_deckel_i'] - 0.5, z_zunge_u,
+                        um, vm, ul, zb + 2 * s, 0))
+        else:
+            ops.append(('rrect', D, 'abziehen', d['z_deckel_i'] - 0.5, z_zunge_u,
+                        vm, um, zb + 2 * s, ul, 0))
         if z_nase < z_zunge_u - 0.05:
             ops.append(('cyl_z', D, 'vereinigen', z_nase, z_zunge_u + 0.01, tx, ty, p['nase_d']))
-    # Taststeg quer zwischen den Tasten
-    sx, sy = 0, (gelenke[0] + gelenke[1]) / 2
-    ops.append(('rrect', D, 'vereinigen', H - 0.01, H + p['steg_h'], sx, sy,
-                p['steg_l'], p['steg_b'], p['steg_b'] / 2 - 0.01))
+    # Taststeg zwischen den Tasten
+    if quer:
+        u_frei = -d['cav_b'] / 2 + p['zunge_rand'] + s
+        ops.append(('rrect', D, 'vereinigen', H - 0.01, H + p['steg_h'],
+                    u_frei + zl / 2, ty_mitte, p['steg_l'], p['steg_b'], p['steg_b'] / 2 - 0.01))
+    else:
+        ops.append(('rrect', D, 'vereinigen', H - 0.01, H + p['steg_h'],
+                    0, (gelenke[0] + gelenke[1]) / 2, p['steg_l'], p['steg_b'],
+                    p['steg_b'] / 2 - 0.01))
     # Niederhalter auf den freien Ecken
     for ex, ey in p['halter']:
         if True:

@@ -28,9 +28,9 @@ def dummies(p, d):
         k = box(tx - 3, tx + 3, ty - 3, ty + 3, zo, zo + 3.5)
         k = k.fuse(cq.Solid.makeCylinder(1.75, p['taster_h'] - 3.5, cq.Vector(tx, ty, zo + 3.5)))
         teile['Taster%d' % i] = k
-    (x0, y0), (x1, y1) = xy(6.01, 30.49), xy(27.01, 12.69)
+    (x0, y0), (x1, y1) = xy(11.09, 20.33), xy(32.09, 2.53)
     teile['XIAO'] = box(x0, x1, y0, y1, zo + 0.1, zo + 4.5)
-    (x0, y0), (x1, y1) = xy(1.57, 70.9), xy(26.37, 44.6)
+    (x0, y0), (x1, y1) = xy(7.1, 48.0), xy(30.2, 21.7)
     teile['Halter'] = box(x0, x1, y0, y1, zo, zo + 4.4).cut(
         box(x0 - 1, x1 + 1, y0 - 1, y1 + 1, zo + 0.2, zo + 3.4))
     zx, zy = xy(p['zelle_ex'], p['zelle_ey'])

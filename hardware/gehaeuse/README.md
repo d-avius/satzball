@@ -1,6 +1,6 @@
 # Gehäuse der Satzball-Fernbedienung
 
-Flaches Gehäuse für die Zwei-Tasten-Fernbedienung, das man an T-Shirt-Saum oder Hosenbund klippt. Es passt zur Lochrasterplatine aus [`../elektronik/MASSE.md`](../elektronik/MASSE.md) (flache Version): 11 × 28 Löcher, XIAO nRF52840 flach aufgelötet, zwei 6×6-Taster, CR2032 in einer flachen Klammer am unteren Ende.
+Flaches Gehäuse für die Zwei-Tasten-Fernbedienung, das man an T-Shirt-Saum oder Hosenbund klippt. Es passt zur Lochrasterplatine aus [`../elektronik/MASSE.md`](../elektronik/MASSE.md) (kurze flache Version): 13 × 19 Löcher, XIAO nRF52840 flach oben rechts, zwei 6×6-Taster am linken Rand, CR2032 in einer flachen Klammer unten.
 
 ![Vorschau](export/vorschau.png)
 
@@ -8,11 +8,11 @@ Flaches Gehäuse für die Zwei-Tasten-Fernbedienung, das man an T-Shirt-Saum ode
 
 | Teil | Beschreibung | Druck |
 |---|---|---|
-| **Unterteil** | Wanne für die Platine. Sie liegt auf Leisten an den Längskanten und auf drei Stützen mit Zapfen in den M2-Löchern. In der unteren Stirnwand ein Durchlass für die Knopfzelle, hinten eine breite Schwalbenschwanz-Nut für den Clip. | Rückseite aufs Bett, ohne Stützen |
-| **Deckel** | Zwei große Federzungen als Tasten (20 × 15 mm) mit Nase auf dem Tasterstößel, quer dazwischen ein fühlbarer Steg. Niederhalter auf den freien Randflächen. Ein Steg verschließt unten den Durchlass für die Knopfzelle. Rastet mit Wulst und Falz aufs Unterteil. | Oberseite aufs Bett |
+| **Unterteil** | Wanne für die Platine. Sie liegt auf Leisten an den Längskanten und auf zwei Stützen mit Zapfen in den M2-Löchern. In der unteren Stirnwand ein Durchlass für die Knopfzelle, hinten eine breite Schwalbenschwanz-Nut für den Clip. | Rückseite aufs Bett, ohne Stützen |
+| **Deckel** | Zwei große Federzungen als Tasten (je ca. 26 × 18 mm, obere und untere Deckelhälfte), Gelenk rechts, freies Ende links mit Nase auf dem Tasterstößel; dazwischen ein fühlbarer Steg. Niederhalter auf den freien Randflächen. Ein Steg verschließt unten den Durchlass für die Knopfzelle. Rastet mit Wulst und Falz aufs Unterteil. | Oberseite aufs Bett |
 | **Clip** | Federbügel auf einer Grundplatte, die von unten in die Nut geschoben wird und auf den letzten Millimetern einrastet. Überall gleich breit (23,5 mm), 1,5 mm Griffkante unten. | Auf der Seite liegend, damit die Schichten in Biegerichtung laufen |
 
-Außenmaße ohne Clip 31,9 × 75,1 × 12,0 mm, mit Clip 17,4 mm tief (vorher 21,3 bzw. 27,8 mm). Kein Ein/Aus-Schalter, keine Schrauben, keine USB-Öffnung (Flashen bei geöffnetem Gehäuse, per `usb_b` = 12 zuschaltbar).
+Außenmaße ohne Clip 37,0 × 52,3 × 12,0 mm, mit Clip 17,4 mm tief. Kein Ein/Aus-Schalter, keine Schrauben, keine USB-Öffnung (Flashen bei geöffnetem Gehäuse, per `usb_b` = 12 zuschaltbar).
 
 ![Batteriewechsel](export/batteriewechsel.png)
 
@@ -60,6 +60,7 @@ Stand: Alle Teile sind gültige Volumenkörper, berühren sich nicht und kollidi
 | `h_unten` | 1,5 | Platz unter der Platine (Brücken bis 1,2) |
 | `h_oben` | 5,2 | Platinenoberseite bis Deckel innen (XIAO 4,5, Klammer 4,4) |
 | `taster_vorspann` | 0,2 | Luft zwischen Nase und Stößel. Taste zu schwammig → 0 oder negativ; löst von selbst aus → größer |
+| `zunge_achse` | x | Zungen quer (Gelenk rechts) oder `y` (Gelenk zur Mitte) |
 | `zunge_t` | 0,9 | Dicke der Federzungen: dünner = leichter zu drücken |
 | `usb_b` | 0 | Breite der USB-C-Öffnung rechts; 0 = keine |
 | `passung` | 0,15 | Spiel Deckel/Unterteil |

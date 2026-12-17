@@ -67,6 +67,8 @@ Das Datenformat ist so angelegt, dass später ein automatischer Abgleich über e
 3. Nach Änderungen an den App-Dateien `VERSION` in `sw.js` erhöhen, damit die Tablets die neue Version laden.
 4. Gegen versehentliches Verlassen: unter Android **App anheften**, auf dem iPad **Geführter Zugriff**.
 
+**Eigene Fernbedienung:** Unter [`firmware/`](firmware/README.md) liegt die Firmware für eine selbstgebaute Zwei-Tasten-Fernbedienung (Seeed XIAO nRF52840, Bluetooth-Tastatur, ohne Schalter). Links/rechts zählt einen Punkt, beide gleichzeitig nimmt ihn zurück.
+
 > Hinweis: Viele günstige „Mini-Bluetooth-Fernbedienungen“ senden Lauter/Leiser-Tasten statt Mausklicks. Die kann ein Browser nicht abfangen. Für solche Geräte bräuchte man eine kleine native Hülle (z. B. Capacitor) um dieselbe Web-App.
 
 ## Geeignete Geräte

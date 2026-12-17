@@ -12,6 +12,10 @@ Satzball ist eine statische Web-App (PWA) ohne Server, Konto oder Build-System. 
 | `sw.js` | Service Worker: App läuft nach dem ersten Aufruf offline |
 | `manifest.webmanifest`, `icons/` | Installation auf dem Startbildschirm |
 
+## Eigene Fernbedienung
+
+Unter `hardware/` entsteht eine Zwei-Tasten-Fernbedienung zum Anklippen (Bluetooth-Tastatur, ohne Ein/Aus-Schalter). Elektronik, Bauteile, Pinbelegung und Aufbau: [hardware/elektronik/README.md](hardware/elektronik/README.md).
+
 ## Bedienung
 
 | Eingabe | Aktion |

@@ -1,0 +1,3 @@
+(sym_lib_table
+  (lib (name "satzball")(type "KiCad")(uri "${KIPRJMOD}/satzball.kicad_sym")(options "")(descr "Satzball-Fernbedienung"))
+)

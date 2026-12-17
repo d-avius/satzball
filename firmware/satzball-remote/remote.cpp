@@ -1,6 +1,9 @@
 // Satzball-Fernbedienung (Hauptlogik): zwei Tasten, Bluetooth-Tastatur, ohne Ein/Aus-Schalter.
 //
-// Board: Seeed XIAO nRF52840 (Arduino-Core "Seeed nRF52 Boards", nicht mbed).
+// Board: Seeed XIAO nRF52840 (Arduino-Core "Seeed nRF52 Boards", nicht mbed)
+// oder, mit -DSATZBALL_E73, das frei verdrahtete Ebyte E73-2G4M08S1C
+// (Board "Satzball E73" aus firmware/e73-board). Die E73-Variante hat nur eine
+// einfarbige LED; Farben werden dort zu Blinkmustern (siehe README).
 // Die Fernbedienung meldet sich am Tablet als Bluetooth-Tastatur "Satzball"
 // und sendet die Tasten, die die Satzball-App schon versteht (siehe config.h).
 //
@@ -26,8 +29,14 @@
 #include "config.h"
 #include "gesture.h"
 
+#if defined(SATZBALL_E73)
+  #define DEBUG_PORT Serial1   // TX an Pad 1, USB-UART-Adapter mit 3,3 V
+#else
+  #define DEBUG_PORT Serial    // USB
+#endif
+
 #if DEBUG_SERIAL
-  #define DBG(...) do { Serial.printf(__VA_ARGS__); Serial.println(); } while (0)
+  #define DBG(...) do { DEBUG_PORT.printf(__VA_ARGS__); DEBUG_PORT.println(); } while (0)
 #else
   #define DBG(...) do {} while (0)
 #endif
@@ -75,11 +84,25 @@ static void clearLatches() {
 static inline bool downLeft()  { return digitalRead(PIN_BTN_LEFT) == LOW; }
 static inline bool downRight() { return digitalRead(PIN_BTN_RIGHT) == LOW; }
 
+#if defined(SATZBALL_E73)
+// Einfarbige LED, aktiv HIGH: jede Farbe heißt einfach "an".
+static void led(bool r, bool g, bool b) {
+  digitalWrite(PIN_LED_MONO, (r || g || b) ? HIGH : LOW);
+}
+static void ledInit() { pinMode(PIN_LED_MONO, OUTPUT); led(false, false, false); }
+#else
 static void led(bool r, bool g, bool b) {
   digitalWrite(PIN_LED_R, r ? LOW : HIGH);
   digitalWrite(PIN_LED_G, g ? LOW : HIGH);
   digitalWrite(PIN_LED_B, b ? LOW : HIGH);
 }
+static void ledInit() {
+  pinMode(PIN_LED_R, OUTPUT);
+  pinMode(PIN_LED_G, OUTPUT);
+  pinMode(PIN_LED_B, OUTPUT);
+  led(false, false, false);
+}
+#endif
 
 static void blink(bool r, bool g, bool b, uint8_t n, uint16_t onMs, uint16_t offMs) {
   for (uint8_t i = 0; i < n; i++) {
@@ -88,6 +111,9 @@ static void blink(bool r, bool g, bool b, uint8_t n, uint16_t onMs, uint16_t off
   }
 }
 
+#if defined(SATZBALL_E73)
+static void flashDeepPowerDown() {}   // E73: kein externer Flash
+#else
 // Onboard-QSPI-Flash (P25Q16H) wird nicht benutzt. Im Standby zieht er einige
 // µA, im Deep Power-Down unter 1 µA. Befehl 0xB9 per Bit-Banging, SPI-Modus 0.
 static void flashDeepPowerDown() {
@@ -110,8 +136,9 @@ static void flashDeepPowerDown() {
   nrf_gpio_cfg_input(SCK, NRF_GPIO_PIN_PULLDOWN);
   nrf_gpio_cfg_input(MOSI, NRF_GPIO_PIN_PULLDOWN);
 }
+#endif
 
-// VDD des nRF52840 = Knopfzelle minus Schottky-Diode.
+// VDD des nRF52840 = Knopfzelle (XIAO: minus Schottky-Diode).
 // Interne Referenz 0,6 V, Verstärkung 1/6 -> Messbereich 0..3,6 V.
 static uint16_t readBatteryMv() {
   analogReference(AR_INTERNAL);
@@ -123,9 +150,16 @@ static uint16_t readBatteryMv() {
 
 static uint8_t batteryPercent(uint16_t mv) {
   // VDD hinter der Schottky-Diode: CR2032 lange flach, gegen Ende steiler Abfall.
+#if defined(SATZBALL_E73)
+  // Zelle direkt an VDD, ohne Diode.
+  static const uint16_t tab[][2] = {
+    {3000, 100}, {2900, 85}, {2800, 65}, {2700, 45}, {2600, 25},
+    {2500, 12}, {2300, 3}, {2150, 0}};
+#else
   static const uint16_t tab[][2] = {
     {2800, 100}, {2700, 85}, {2600, 65}, {2500, 45}, {2400, 25},
     {2300, 12}, {2100, 3}, {1900, 0}};
+#endif
   if (mv >= tab[0][0]) return 100;
   for (unsigned i = 1; i < sizeof(tab) / sizeof(tab[0]); i++) {
     if (mv >= tab[i][0]) {
@@ -236,8 +270,12 @@ static void sendNow(uint8_t key) {
 static void sendKey(uint8_t key) {
   if (connHandle != BLE_CONN_HANDLE_INVALID) {
     sendNow(key);
+#if defined(SATZBALL_E73)
+    blink(true, false, false, lowBattery ? 2 : 1, LED_FLASH_MS, 80);  // 2 Blitze = Zelle bald leer
+#else
     if (lowBattery) blink(true, false, false, 1, LED_FLASH_MS, 0);
     else blink(false, true, false, 1, LED_FLASH_MS, 0);
+#endif
     return;
   }
   // Noch nicht verbunden: merken und nach dem Verbinden senden.
@@ -273,10 +311,17 @@ static void dropStaleQueue() {
 }
 
 static void showStatus() {
-  if (vbatMv >= 2600) blink(false, true, false, 3, 150, 200);       // grün
-  else if (vbatMv >= 2400) blink(true, true, false, 3, 150, 200);   // gelb
-  else blink(true, false, false, 3, 150, 200);                      // rot
+#if defined(SATZBALL_E73)
+  // Einfarbig: 3 / 2 / 1 Blinker = Zelle voll / halb / bald leer.
+  const uint8_t n = vbatMv >= VBAT_STATUS_GOOD_MV ? 3 : vbatMv >= VBAT_STATUS_MID_MV ? 2 : 1;
+  blink(true, false, false, n, 150, 250);
+  delay(800);
+#else
+  if (vbatMv >= VBAT_STATUS_GOOD_MV) blink(false, true, false, 3, 150, 200);      // grün
+  else if (vbatMv >= VBAT_STATUS_MID_MV) blink(true, true, false, 3, 150, 200);   // gelb
+  else blink(true, false, false, 3, 150, 200);                                    // rot
   delay(400);
+#endif
   if (connHandle != BLE_CONN_HANDLE_INVALID) blink(false, false, true, 1, 600, 0);
   else blink(false, false, true, 5, 60, 120);  // schnell blau: sucht Verbindung
 }
@@ -312,16 +357,17 @@ void remoteSetup() {
 
   // Onboard-Akkuteiler aus (P0.14 als Eingang ohne Pull, kein Querstrom), LEDs aus.
   // Der Core setzt P0.14 beim Start auf HIGH; mit Knopfzelle unnötig.
+#ifdef VBAT_ENABLE
   pinMode(VBAT_ENABLE, INPUT);
-  pinMode(PIN_LED_R, OUTPUT);
-  pinMode(PIN_LED_G, OUTPUT);
-  pinMode(PIN_LED_B, OUTPUT);
-  led(false, false, false);
+#endif
+  ledInit();
   flashDeepPowerDown();
 
 #if DEBUG_SERIAL
-  Serial.begin(115200);
+  DEBUG_PORT.begin(115200);
+#if !defined(SATZBALL_E73)
   for (int i = 0; i < 200 && !Serial; i++) delay(10);
+#endif
 #endif
 
   // Welche freie Taste hat geweckt? Klemmende Tasten (stuck) wecken nur beim

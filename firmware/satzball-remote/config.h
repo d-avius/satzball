@@ -2,12 +2,21 @@
 // Zeitabhängige steht hier, damit die Firmware selbst nicht angefasst werden muss.
 #pragma once
 
-// ---------- Pinbelegung (Seeed XIAO nRF52840, abgestimmt mit hardware/elektronik) ----------
+// ---------- Pinbelegung ----------
 // Taster schalten gegen GND, interne Pull-ups, keine externen Bauteile.
+// Obere Taste = Punkt links, untere = Punkt rechts; zum Tauschen einfach die
+// beiden Zeilen tauschen.
+#if defined(SATZBALL_E73)
+// Variante E73: Ebyte E73-2G4M08S1C frei verdrahtet (hardware/e73/), Board
+// "Satzball E73" aus firmware/e73-board. CR2032 direkt an VDD/VDDH, ohne Diode.
+#define PIN_BTN_LEFT    D0   // P0.28  Pad 4  Taste OBEN
+#define PIN_BTN_RIGHT   D1   // P1.13  Pad 6  Taste UNTEN
+#define PIN_LED_MONO    D2   // P0.02  Pad 7  eine LED über 1 kΩ, Kathode an GND
+#else
+// Variante XIAO: Seeed XIAO nRF52840, abgestimmt mit hardware/elektronik.
 // Die Taster sitzen über und unter dem um 90° gedrehten XIAO (Draufsicht,
-// USB-C rechts). Obere Taste = Punkt links, untere = Punkt rechts; zum
-// Tauschen einfach die beiden Zeilen tauschen. D7/D8 sind sonst UART-RX bzw.
-// SPI-SCK; beides wird nicht benutzt (Debug läuft über USB).
+// USB-C rechts). D7/D8 sind sonst UART-RX bzw. SPI-SCK; beides wird nicht
+// benutzt (Debug läuft über USB).
 #define PIN_BTN_LEFT    D7   // P1.12  Taste OBEN
 #define PIN_BTN_RIGHT   D8   // P1.13  Taste UNTEN
 
@@ -18,6 +27,7 @@
 #define PIN_LED_R       LED_RED
 #define PIN_LED_G       LED_GREEN
 #define PIN_LED_B       LED_BLUE
+#endif
 
 // ---------- Tastenbelegung in der Satzball-App (app.js, keydown) ----------
 // Keine Buchstaben: 'z'/'y' sind auf deutschem Tablet-Layout vertauscht.
@@ -41,11 +51,20 @@
 #define WAKE_SEND_TIMEOUT_MS  5000   // Weckdruck wird gesendet, wenn die Verbindung bis dahin steht
 #define BATTERY_INTERVAL_MS   (60UL * 1000)
 
-// ---------- Knopfzelle (CR2032 über Schottky-Diode, Werte = VDD) ----------
-// Gemessen wird VDD in Ruhe (ohne Funklast), also Zellspannung minus
-// Diodenspannung: frisch ca. 2,7–2,8 V, leer ca. 2,0 V.
+// ---------- Knopfzelle (CR2032, Werte = VDD in Ruhe, ohne Funklast) ----------
+#if defined(SATZBALL_E73)
+// Zelle direkt an VDD: frisch ca. 3,0–3,2 V, leer ca. 2,2 V.
+#define VBAT_LOW_MV           2550   // Doppelblitz statt Einzelblitz bei jedem Tastendruck
+#define VBAT_OFF_MV           2150   // darunter sofort Tiefschlaf (Zelle leer)
+#define VBAT_STATUS_GOOD_MV   2850   // Status: 3 Blinker
+#define VBAT_STATUS_MID_MV    2650   // Status: 2 Blinker, darunter 1
+#else
+// Zellspannung minus Schottky-Diode: frisch ca. 2,7–2,8 V, leer ca. 2,0 V.
 #define VBAT_LOW_MV           2300   // rote LED statt grün bei jedem Tastendruck
 #define VBAT_OFF_MV           1900   // darunter sofort Tiefschlaf (Zelle leer)
+#define VBAT_STATUS_GOOD_MV   2600   // Status grün
+#define VBAT_STATUS_MID_MV    2400   // Status gelb, darunter rot
+#endif
 #define LED_FLASH_MS          5      // Rückmeldung pro Taste; kurz, weil die LED mA zieht
 
 // ---------- Bluetooth ----------
@@ -59,6 +78,7 @@
 #define BLE_SLAVE_LATENCY     20
 #define BLE_SUP_TIMEOUT_MS    4000
 
-// 1 = Debug-Ausgaben über USB-Seriell (erhöht den Stromverbrauch nicht im
+// 1 = Debug-Ausgaben über USB-Seriell (E73: über Serial1, TX an Pad 1, 3,3-V-
+// USB-UART-Adapter; erhöht den Stromverbrauch nicht im
 // Tiefschlaf, aber im Betrieb). Für den Einsatz 0 lassen.
 #define DEBUG_SERIAL          0

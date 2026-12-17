@@ -13,6 +13,9 @@ sbe_-Werte anpassen, dann das Skript bei geöffnetem Dokument erneut
 ausführen. Es übernimmt die Werte des aktiven Dokuments und baut ein neues
 Dokument damit. Alternativ die Standardwerte in parameter.py ändern.
 
+Welche Variante gebaut wird, steht in VARIANTE weiter unten ('platine' oder
+'draht').
+
 Die Geometrie selbst steht in parameter.py und wird identisch auch von
 cadquery_export.py gebaut (zum Prüfen und für STL/STEP ohne Fusion).
 """
@@ -31,6 +34,8 @@ if HIER not in sys.path:
 import parameter  # noqa: E402
 
 PRAEFIX = 'sbe_'
+# 'platine' = Variante mit Platine (../../pcb), 'draht' = frei verdrahtet
+VARIANTE = 'platine'
 CM = 0.1  # Fusion rechnet intern in cm
 
 
@@ -218,8 +223,8 @@ def _werte_aus_dokument(app):
     design = adsk.fusion.Design.cast(app.activeProduct)
     if not design:
         return werte
-    for k, v in parameter.STANDARD.items():
-        if not isinstance(v, (int, float)):
+    for k, v in parameter.VARIANTEN[VARIANTE].items():
+        if not isinstance(v, (int, float)) or k == 'platine':
             continue
         up = design.userParameters.itemByName(PRAEFIX + k)
         if up:
@@ -229,8 +234,8 @@ def _werte_aus_dokument(app):
 
 def _parameter_schreiben(design, werte):
     for k, v in werte.items():
-        if not isinstance(v, (int, float)):
-            continue  # Positionslisten bleiben in parameter.py
+        if not isinstance(v, (int, float)) or k == 'platine':
+            continue  # Positionslisten und die Variante bleiben in parameter.py
         design.userParameters.add(PRAEFIX + k, adsk.core.ValueInput.createByString('%.4f mm' % v),
                                   'mm', 'Satzball-Gehäuse E73; nach Änderung Skript erneut ausführen')
 
@@ -240,7 +245,7 @@ def run(context):
     ui = app.userInterface
     try:
         importlib.reload(parameter)
-        werte = dict(parameter.STANDARD)
+        werte = dict(parameter.VARIANTEN[VARIANTE])
         aus_dok = _werte_aus_dokument(app)
         werte.update(aus_dok)
         _, ops = parameter.operationen(werte)

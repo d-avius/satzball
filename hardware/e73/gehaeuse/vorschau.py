@@ -21,7 +21,8 @@ import parameter as P  # noqa: E402
 
 FARBEN = {'Unterteil': '#3a3d44', 'Deckel': '#dcdcdc', 'Clip': '#e8742a',
           'Modul': '#9aa3ab', 'LED': '#e53935', 'C1': '#b0855a',
-          'Taster1': '#212121', 'Taster2': '#212121', 'Zellweg': '#c8c8ff', 'Zelle': '#c0c4c8'}
+          'Taster1': '#212121', 'Taster2': '#212121', 'Platine': '#1f6f43',
+          'R1': '#303030', 'Lasche': '#c9a646', 'Zellweg': '#c8c8ff', 'Zelle': '#c0c4c8'}
 
 
 def _rgb(h):
@@ -133,10 +134,10 @@ def schnitte(teile, datei, liste):
 
 
 def main():
-    d, k = ce.bauen()
-    p = P.STANDARD
+    variante, p, ordner = P.aus_argv()
+    d, k = ce.bauen(p)
     dm = ed.dummies(p, d)
-    aus = os.path.join(HIER, 'export')
+    aus = os.path.join(HIER, ordner)
     os.makedirs(aus, exist_ok=True)
     render(k, os.path.join(aus, 'vorschau.png'), [
         ('Vorne (Tasten oben)', (60, -110, 120), (0, 1, 0.3)),
@@ -150,7 +151,8 @@ def main():
     ], versatz={'Deckel': (0, 0, 14), 'Clip': (0, 0, -12)}, groesse=(1100, 900))
     innen = {n: v for n, v in teile.items() if n not in ('Deckel', 'Clip')}
     render(innen, os.path.join(aus, 'innen.png'), [
-        ('Ohne Deckel: Modul rechts, Taster links, LED dazwischen', (0, -30, 160), (0, 1, 0)),
+        ('Ohne Deckel: Platine mit Modul rechts, Taster links' if p.get('platine') else
+         'Ohne Deckel: Modul rechts, Taster links, LED dazwischen', (0, -30, 160), (0, 1, 0)),
     ], groesse=(1000, 900))
     schnitte(teile, os.path.join(aus, 'schnitt.png'), [
         ('Längsschnitt durch die Taster (x = %.1f)' % p['taster_x'], 'x', p['taster_x']),

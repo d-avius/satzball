@@ -18,12 +18,12 @@ V.FARBEN['Zelle'] = '#c0c4c8'
 
 
 def main():
-    p = P.STANDARD
-    d, k = ce.bauen()
+    _, p, ordner = P.aus_argv()
+    d, k = ce.bauen(p)
     dm = ed.dummies(p, d)
     zelle = dm['Zelle']
-    fest = {'Unterteil': k['Unterteil'], 'Clip': k['Clip'], 'LED': dm['LED'], 'C1': dm['C1'],
-            'Modul': dm['Modul'], 'Taster1': dm['Taster1'], 'Taster2': dm['Taster2']}
+    fest = {'Unterteil': k['Unterteil'], 'Clip': k['Clip']}
+    fest.update({n: v for n, v in dm.items() if n not in ('Zelle', 'Zellweg')})
     schritte = [
         ('1  Deckel an der Kerbe aufhebeln', (0, 0, 3), (0, 0, 0)),
         ('2  Deckel abnehmen', (0, 0, 25), (0, 0, 0)),
@@ -60,7 +60,7 @@ def main():
     f = vtk.vtkWindowToImageFilter()
     f.SetInput(w)
     png = vtk.vtkPNGWriter()
-    png.SetFileName(os.path.join(HIER, 'export', 'batteriewechsel.png'))
+    png.SetFileName(os.path.join(HIER, ordner, 'batteriewechsel.png'))
     png.SetInputConnection(f.GetOutputPort())
     png.Write()
 

@@ -3,6 +3,7 @@
     pip install cadquery
     python cadquery_export.py            # schreibt nach ./export/
     python cadquery_export.py --pruefen  # zusätzlich Kollisionsprüfung
+    python cadquery_export.py --platine  # Variante mit Platine, nach ./export-platine/
 
 Die STL-Dateien unter export/druck/ sind schon druckfertig ausgerichtet.
 """
@@ -82,8 +83,9 @@ def bauen(werte=None):
 
 
 def main():
-    d, k = bauen()
-    aus = os.path.join(HIER, 'export')
+    _, werte, ordner = parameter.aus_argv()
+    d, k = bauen(werte)
+    aus = os.path.join(HIER, ordner)
     os.makedirs(os.path.join(aus, 'druck'), exist_ok=True)
     baugruppe = cq.Assembly()
     farben = {'Unterteil': (0.2, 0.2, 0.22), 'Deckel': (0.85, 0.85, 0.85), 'Clip': (0.9, 0.45, 0.1)}

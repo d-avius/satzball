@@ -12,6 +12,8 @@ Alternative zur [XIAO-Variante](../elektronik/README.md) (die bleibt bestehen). 
 | Aufspielen | USB-C, Datei aufs Laufwerk ziehen | per SWD mit dem Pico (Anleitung: [`firmware/e73-board`](../../firmware/e73-board/README.md)) |
 | Ruhestrom (System OFF) | Board: einige µA | Chip allein ca. 0,4 µA, Modul < 2 µA |
 
+> **Alternative mit Platine:** Dieselbe Schaltung auf einer eigenen kleinen Platine (21,7 × 24,7 mm, Fertigung z. B. bei JLCPCB). Das Modul wird direkt aufgelötet, es gibt keine Drähte, und die Plusfeder entfällt. Gehäuse 25,2 × 28,2 × 13,0 mm. Alles dazu in [`pcb/`](pcb/README.md).
+
 ![Vorschau](gehaeuse/export/vorschau.png)
 
 ## Aufbau

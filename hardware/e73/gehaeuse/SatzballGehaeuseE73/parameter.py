@@ -22,6 +22,12 @@ Aufbau (von hinten nach vorne):
   * Deckel mit zwei Federzungen (obere/untere Hälfte) als Tasten, wie bei
     der XIAO-Variante.
 
+Zweite Variante "platine" (PLATINE unten): Statt des Zwischenbodens liegt eine
+0,8 mm starke Platine (../../pcb) direkt auf der Zelle. Das Modul ist
+aufgelötet, Taster/LED/R/C sitzen auf der Platine, Plus kommt über ein Pad auf
+der Platinenunterseite (die Zelle wird von der Minusfeder dagegen gedrückt).
+Dafür entfallen Plusfeder, Tasterrahmen, LED-Ring und Modulanschlag.
+
 Alle Maße in mm. Koordinaten (getragenes Gerät von vorne gesehen): x nach
 rechts, y nach oben, z vom Körper weg (z = 0 Rückseite). Ursprung in der Mitte.
 """
@@ -29,6 +35,7 @@ rechts, y nach oben, z vom Körper weg (z = 0 Rückseite). Ursprung in der Mitte
 import math
 
 STANDARD = {
+    'platine': 0,            # 0 = frei verdrahtet, 1 = mit Platine (siehe PLATINE)
     # Innenraum über dem Träger
     'innen_b': 22.0,         # Breite (x)
     'innen_l': 25.0,         # Länge (y)
@@ -132,6 +139,39 @@ STANDARD = {
     'clip_rinne_t': 0.5,
 }
 
+# Variante mit Platine: Positionen passen zu ../../pcb/tools/gen_pcb.py
+# (dort KiCad-Koordinaten, y gespiegelt).
+PLATINE = dict(
+    STANDARD,
+    platine=1,
+    zelle_x=-1.2,            # weiter links: SWD-Leiterbahnen rechts bleiben außerhalb der Zelle
+    tasche_h=3.65,           # Zelle 3,2 + Minusfeder 0,2 + 0,25 Federweg bis zum Pluspad
+    traeger_t=0.8,           # hier: Platinendicke
+    minus_kanal_x=10.65,     # Schlitz der Minuslasche bleibt am rechten Rand (Kerbe in der Platine)
+    taster_x=-7.6,
+    taster1_y=6.8,
+    taster2_y=-6.8,
+    modul_rand_r=1.5,        # Modulmitte x = 3,0
+    modul_h=2.1,             # Modul 2,0 + Lot
+    halter=((8.4, 9.6), (8.4, -3.4)),
+    halter_lasche=(9.0, -7.25),   # drückt die umgebogene Minuslasche auf ihr Pad
+    lasche_h=0.5,            # Messing 0,2 + Lot
+    pcb_b=21.7,
+    pcb_l=24.7,
+)
+
+VARIANTEN = {'draht': STANDARD, 'platine': PLATINE}
+
+
+def aus_argv(argv=None):
+    """('draht' | 'platine', Werte, Exportordner) aus der Kommandozeile (--platine)."""
+    import sys
+    argv = sys.argv if argv is None else argv
+    if '--platine' in argv:
+        return 'platine', PLATINE, 'export-platine'
+    return 'draht', STANDARD, 'export'
+
+
 BOEGEN = 16
 
 
@@ -155,7 +195,8 @@ def abgeleitet(p):
     d['modul_y'] = d['cav_l'] / 2 - p['modul_rand_o'] - p['modul_l'] / 2
     # Kontakte
     d['minus_y'] = d['zelle_y'] - p['minus_y_abstand']
-    d['minus_kanal_x'] = p['zelle_x'] + d['r_tasche'] + 0.4 + p['minus_kanal_b'] / 2
+    d['minus_kanal_x'] = p.get('minus_kanal_x') or (
+        p['zelle_x'] + d['r_tasche'] + 0.4 + p['minus_kanal_b'] / 2)
     d['plus_x'] = p['zelle_x'] - d['r_tasche'] - p['plus_tasche_b'] / 2 + 0.1
     d['plus_y'] = d['zelle_y']
     return d
@@ -187,8 +228,11 @@ def operationen(p=None):
     falz_l = d['cav_l'] + 2 * p['falz_t']
     ops.append(('rrect', U, 'vereinigen', zt - 0.01, zt + p['falz_h'], 0, 0,
                 falz_b, falz_l, d['cav_r'] + p['falz_t']))
-    # Innenraum über dem Träger
-    ops.append(('rrect', U, 'abziehen', zr0, zt + p['falz_h'] + 1, 0, 0,
+    # Innenraum über dem Träger (mit Platine: ab Platinenunterseite, die Platine
+    # liegt auf dem Rand um das Zellfach)
+    pl = bool(p.get('platine'))
+    z_innen = d['z_tasche1'] if pl else zr0
+    ops.append(('rrect', U, 'abziehen', z_innen, zt + p['falz_h'] + 1, 0, 0,
                 d['cav_b'], d['cav_l'], d['cav_r']))
 
     # Zellfach: runde Tasche + gerader Weg zur unteren Stirnwand
@@ -215,18 +259,19 @@ def operationen(p=None):
                 p['minus_kanal_b'], p['minus_b'] + 0.2, 0))
     # Pluskontakt: Aussparung in der linken Fachwand für die V-Feder, Schlitz nach oben
     px, py = d['plus_x'], d['plus_y']
-    ops.append(('rrect', U, 'abziehen', z0, z1, px, py, p['plus_tasche_b'],
-                p['plus_tasche_l'], 0))
-    # Der Schlitz liegt am Fachrand: Die Lasche darf den Zellbecher (Plus) berühren.
-    ops.append(('rrect', U, 'abziehen', z0, zr0 + 0.01, zx - rt + 0.1,
-                py + p['plus_tasche_l'] / 2 - p['plus_kanal_l'] / 2,
-                0.8, p['plus_kanal_l'], 0))
+    if not pl:
+        ops.append(('rrect', U, 'abziehen', z0, z1, px, py, p['plus_tasche_b'],
+                    p['plus_tasche_l'], 0))
+        # Der Schlitz liegt am Fachrand: Die Lasche darf den Zellbecher (Plus) berühren.
+        ops.append(('rrect', U, 'abziehen', z0, zr0 + 0.01, zx - rt + 0.1,
+                    py + p['plus_tasche_l'] / 2 - p['plus_kanal_l'] / 2,
+                    0.8, p['plus_kanal_l'], 0))
 
     # Rahmen für die Taster
     tb = 6.0 + 2 * p['rahmen_spiel']
     rt_ = p['rahmen_t']
     zh = zr0 + p['rahmen_h']
-    for ty in (p['taster1_y'], p['taster2_y']):
+    for ty in (() if pl else (p['taster1_y'], p['taster2_y'])):
         tx = p['taster_x']
         for s in (-1, 1):
             # Seitenleisten (links/rechts)
@@ -240,15 +285,16 @@ def operationen(p=None):
                             ecke, rt_, 0))
     # LED-Ring zwischen den Tastern
     ly = (p['taster1_y'] + p['taster2_y']) / 2
-    ops.append(('cyl_z', U, 'vereinigen', zr0 - 0.01, zr0 + p['led_ring_h'],
-                p['taster_x'], ly, p['led_ring_d']))
-    ops.append(('cyl_z', U, 'abziehen', zr0, zr0 + p['led_ring_h'] + 0.1,
-                p['taster_x'], ly, p['led_ring_i']))
-    # Anschlag links neben dem Antennenende des Moduls
     mx, my = d['modul_x'], d['modul_y']
-    ops.append(('rrect', U, 'vereinigen', zr0 - 0.01, zr0 + p['anschlag_h'],
-                mx - p['modul_b'] / 2 - 0.15 - 0.4, my + p['modul_l'] / 2 - p['antenne_l'] / 2,
-                0.8, p['antenne_l'], 0))
+    if not pl:
+        ops.append(('cyl_z', U, 'vereinigen', zr0 - 0.01, zr0 + p['led_ring_h'],
+                    p['taster_x'], ly, p['led_ring_d']))
+        ops.append(('cyl_z', U, 'abziehen', zr0, zr0 + p['led_ring_h'] + 0.1,
+                    p['taster_x'], ly, p['led_ring_i']))
+        # Anschlag links neben dem Antennenende des Moduls
+        ops.append(('rrect', U, 'vereinigen', zr0 - 0.01, zr0 + p['anschlag_h'],
+                    mx - p['modul_b'] / 2 - 0.15 - 0.4, my + p['modul_l'] / 2 - p['antenne_l'] / 2,
+                    0.8, p['antenne_l'], 0))
 
     # Rastwulst am Falz (lange Seiten)
     zr = zt + p['falz_h'] / 2
@@ -316,6 +362,11 @@ def operationen(p=None):
     # Niederhalter auf dem Modul
     for hx, hy in p['halter']:
         ops.append(('cyl_z', D, 'vereinigen', zr0 + p['modul_h'], d['z_deckel_i'] + 0.01,
+                    hx, hy, p['halter_d']))
+    if pl:
+        # drückt die umgebogene Minuslasche (und damit die Platine) nach unten
+        hx, hy = p['halter_lasche']
+        ops.append(('cyl_z', D, 'vereinigen', zr0 + p['lasche_h'], d['z_deckel_i'] + 0.01,
                     hx, hy, p['halter_d']))
     # Steg, der den Durchlass verschließt und die Zelle im Fach hält
     ops.append(('rrect', D, 'vereinigen', z0 + pa, z_oben + pa + 0.01, zx,

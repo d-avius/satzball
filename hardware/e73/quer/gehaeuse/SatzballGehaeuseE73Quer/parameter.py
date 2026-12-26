@@ -4,6 +4,9 @@ Reines Python ohne Abhängigkeiten, gleiches Operationsformat wie
 ../../../gehaeuse/SatzballGehaeuseE73/parameter.py (Fusion-Skript und
 CadQuery setzen die Liste in Geometrie um).
 
+Zelle: CR2016 (Ø 20 x 1,6 mm). Mit der Variante 'cr2032' (--cr2032) entsteht
+die frühere, 7,5 mm hohe Auslegung.
+
 Aufbau: alles in EINER Ebene auf dem Boden, damit das Gehäuse flach wird.
   * links die CR2032, Minus nach unten auf einer Federzunge aus Messing in
     einer Nut im Boden, Plus seitlich über eine V-Feder; ein niedriger Rand
@@ -24,16 +27,17 @@ STANDARD = {
     'innen_b': 39.8,
     'innen_l': 26.4,
     'wand': 1.5,
-    'boden': 2.3,            # inkl. Nut für den Clip
+    'boden': 2.2,            # inkl. Nut für den Clip (1,4) und 0,8 Haut darüber
     'deckel': 1.4,
     'ecke_r': 3.0,
     'kante_vorne_r': 1.2,
     'kante_hinten_r': 0.8,
-    'h_innen': 3.8,          # Bodenoberseite bis Deckel-Innenseite (Zelle 3,2 + Feder)
+    'h_innen': 2.95,         # Bodenoberseite bis Deckel-Innenseite; höchstes Teil ist jetzt
+                             # das Modul (Platine 0,8 + 2,05), 0,6 Luft bis zur Zungenunterseite
 
-    # Knopfzelle CR2032 (links an der Innenwand)
+    # Knopfzelle CR2016 (links an der Innenwand); CR2032 siehe VARIANTEN unten
     'zelle_d': 20.0,
-    'zelle_t': 3.2,
+    'zelle_t': 1.6,
     'zelle_spiel': 0.25,
     'zelle_unten': 0.35,     # Zellunterseite über dem Boden (Federzunge zusammengedrückt)
     'zellrand_h': 1.0,       # niedriger Rand um die Zelle
@@ -72,8 +76,8 @@ STANDARD = {
     'led_loch_d': 1.4,
 
     # Teilung Unterteil / Deckel
-    'teilung_ueber_boden': 1.4,
-    'falz_h': 2.2,
+    'teilung_ueber_boden': 1.0,
+    'falz_h': 1.6,
     'falz_t': 1.0,
     'passung': 0.15,
     'rast_r': 0.6,
@@ -113,10 +117,19 @@ STANDARD = {
     'clip_rinne_t': 0.5,
 }
 
-VARIANTEN = {'quer': STANDARD}
+# Frühere Auslegung mit CR2032 (3,2 mm): 42,8 x 29,4 x 7,5 mm
+CR2032 = dict(STANDARD, zelle_t=3.2, boden=2.3, h_innen=3.8, teilung_ueber_boden=1.4,
+              falz_h=2.2)
+
+VARIANTEN = {'quer': STANDARD, 'cr2032': CR2032}
 
 
 def aus_argv(argv=None):
+    """Standard: CR2016 nach ./export; mit --cr2032 die dickere Zelle nach ./export-cr2032."""
+    import sys
+    argv = sys.argv if argv is None else argv
+    if '--cr2032' in argv:
+        return 'cr2032', CR2032, 'export-cr2032'
     return 'quer', STANDARD, 'export'
 
 
@@ -259,6 +272,12 @@ def operationen(p=None):
                     (xg + xf) / 2, (v0 + v1) / 2, xf - xg, v1 - v0 + 2 * s, 0))
         ops.append(('cyl_z', D, 'vereinigen', z_nase, z_zunge_u + 0.01,
                     p['taster_x'], ty, p['nase_d']))
+    # Über dem Modul (auch unter der Mittelleiste und dem rechten Rand) ist der
+    # Deckel so dünn wie die Zungen, damit das Modul Luft hat
+    mx = d['modul_x']
+    m0 = mx - p['modul_b'] / 2 - 0.3
+    ops.append(('rrect', D, 'abziehen', d['z_deckel_i'] - 0.5, z_zunge_u,
+                (m0 + d['cav_b'] / 2) / 2, 0, d['cav_b'] / 2 - m0, p['modul_l'] + 0.6, 0))
     # Tastbare Leiste zwischen den Zungen
     ops.append(('rrect', D, 'vereinigen', H - 0.01, H + p['steg_h'],
                 p['taster_x'], 0, p['steg_l'], p['steg_b'], p['steg_b'] / 2 - 0.01))

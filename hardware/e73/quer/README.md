@@ -1,11 +1,12 @@
-# Variante E73 quer: flach, Zelle neben dem Modul
+# Variante E73 quer: flach, Zelle neben dem Modul (CR2016)
 
 Die flachste Variante: Zelle, Funkmodul und Taster liegen nebeneinander in **einer Ebene** auf dem Gehäuseboden, nichts ist gestapelt. Schaltung, Pins und Firmware sind dieselben wie bei den anderen E73-Varianten ([`../README.md`](../README.md)), nur die Taster sind flache SMD-Taster.
 
 | | E73 frei verdrahtet | E73 Platine | **E73 quer** |
 |---|---|---|---|
-| Gehäuse ohne Clip | 25,2 × 28,2 × 13,3 mm | 25,2 × 28,2 × 13,0 mm | **42,8 × 29,4 × 7,5 mm** |
-| mit Clip (Tiefe) | 18,7 mm | 18,4 mm | **12,9 mm** |
+| Gehäuse ohne Clip | 25,2 × 28,2 × 13,3 mm | 25,2 × 28,2 × 13,0 mm | **42,8 × 29,4 × 6,6 mm** (6,55) |
+| mit Clip (Tiefe) | 18,7 mm | 18,4 mm | **12,0 mm** |
+| Zelle | CR2032 | CR2032 | **CR2016** (Ø 20 × 1,6 mm, ca. 90 mAh) |
 | Tasten | Zungen 15,6 × 10 mm | dto. | **Zungen 24,5 × 10 mm** (oben/unten) |
 
 ![Vorschau](gehaeuse/export/vorschau.png)
@@ -14,10 +15,10 @@ Die flachste Variante: Zelle, Funkmodul und Taster liegen nebeneinander in **ein
 
 ## Aufbau
 
-- **Links:** CR2032. Minus nach unten auf einer Federzunge aus Messing, die in einer schrägen Nut im Boden liegt. Plus über eine V-Feder in einer Tasche oben rechts am Zellrand. Ein 1 mm hoher Rand hält die Zelle seitlich, eine Rippe im Deckel drückt sie auf die Feder. Zum Wechseln den Deckel abhebeln und die Zelle herausheben.
+- **Links:** eine CR2016. Minus nach unten auf einer Federzunge aus Messing, die in einer schrägen Nut im Boden liegt. Plus über eine V-Feder in einer Tasche oben rechts am Zellrand. Ein 1 mm hoher Rand hält die Zelle seitlich, eine Rippe im Deckel drückt sie auf die Feder. Zum Wechseln den Deckel abhebeln und die Zelle herausheben.
 - **Rechts:** Platine 18,9 × 26,1 × 0,8 mm (Bild unten), mit zwei Passstiften im Boden und dünnem doppelseitigem Klebeband fixiert. Darauf das **E73 quer**: Die Antenne zeigt zum rechten Außenrand, unter ihr ist kein Kupfer und neben ihr nichts aus Metall. Je ein **TS-1187A** (5,1 × 5,1 × 1,5 mm) sitzt über und unter dem Modul.
 - **Deckel:** Links über der Zelle ist er fest. Rechts davon liegen zwei lange Federzungen (obere und untere Hälfte, je ca. 24,5 × 10 mm) mit Gelenk links und einer Nase über dem Taster. Man kann also fast überall auf die obere oder untere Hälfte drücken. Dazwischen liegt eine tastbare Leiste, über der LED ein kleines Lichtloch.
-- **Höhen:** Boden mit Clip-Nut 2,3 + Innenraum 3,8 (Zelle 3,2 auf der Feder) + Deckel 1,4 = **7,5 mm**. Das Modul hat noch 1,45 mm Luft bis zur Zungenunterseite.
+- **Höhen:** Boden mit Clip-Nut 2,2 + Innenraum 2,95 + Deckel 1,4 = **6,55 mm**. Mit der dünnen Zelle bestimmt jetzt das Modul die Höhe (Platine 0,8 + Modul 2,05). Über dem Modul ist der Deckel deshalb so dünn wie die Zungen (0,9 mm), es bleiben 0,6 mm Luft. Die Zelle (1,6 mm) liegt mit viel Reserve darunter, eine 1 mm hohe Rippe im Deckel drückt sie auf die Minusfeder.
 
 Kollisionsprüfung (`gehaeuse/elektronik_dummy.py`): Zelle, Platine, Modul, Taster, LED, R1 und C1 berühren weder Unterteil noch Deckel (überall 0 mm³). Die drei Gehäuseteile überschneiden sich ebenfalls nicht.
 
@@ -50,14 +51,20 @@ Kollisionsprüfung (`gehaeuse/elektronik_dummy.py`): Zelle, Platine, Modul, Tast
 | D1 | 1 | LED rot 0805 | LCSC C84256 (Basic) |
 | R1 | 1 | 1 kΩ 0805 | LCSC C17513 (Basic) oder Reichelt SMD-0805 1,00K |
 | C1 | 1 | 100 µF 6,3 V X5R 1206 | LCSC C15008 (Basic) oder Reichelt GRM31CR60J107M |
-| – | 2 | Messingstreifen 0,2 mm: Minus 3,0 × ca. 22 mm, Plus 2,5 × ca. 14 mm | wie bisher |
+| – | 2 | Messingstreifen 0,2 mm: Minus 3,0 × ca. 22 mm, Plus **1,5** × ca. 14 mm (nicht höher als die 1,6-mm-Zelle) | |
+| BT1 | 1 | **CR2016** | Markenzelle |
 | – | 1 | Platine | siehe oben |
 
 Die Taster-Pads entsprechen dem KiCad-Footprint ALPS SKQG (4 Pads bei ±3,1 / ±1,85 mm), der üblichen Anschlussform dieser 5,1-mm-Taster. Vor der Bestellung mit dem Datenblatt des gelieferten Tasters vergleichen.
 
-## Kleinere Zelle?
+## Zelle
 
-Eine **CR1632** (Ø 16 mm, ebenfalls 3,2 mm dick) macht das Gehäuse **nicht flacher**, aber ca. 4,5 mm schmaler, also ca. **38,3 × 29,4 × 7,5 mm**. Sie hat nur ca. 130–140 statt ca. 225 mAh, hält also rund 40 % kürzer. Ich habe deshalb die CR2032 gelassen.
+Seit dem 26.12. mit **einer CR2016** (vorher CR2032). Dadurch wird das Gehäuse 0,9 mm flacher (7,5 → 6,55 mm). Noch flacher geht es nur mit einem flacheren Modul, denn die Zelle ist nicht mehr das höchste Teil.
+
+- **Laufzeit:** ca. 90 statt ca. 225 mAh, also rund 40 % der Laufzeit mit CR2032.
+- **Spannungseinbruch:** Eine CR2016 hat einen höheren Innenwiderstand. Beim Senden (einige mA für Millisekunden) puffert C1 (100 µF). Wenn die Batteriewarnung zu früh kommt, die Schwellen in `firmware/satzball-remote/config.h` (E73: 2,55 V / 2,15 V) etwas senken.
+- **Zurück zur CR2032:** `python cadquery_export.py --cr2032` (STL in `gehaeuse/export-cr2032/`), im Fusion-Skript `VARIANTE = 'cr2032'`. Platine und Breite bleiben gleich, Höhe 7,5 mm.
+- Eine CR1632 (Ø 16 × 3,2 mm) würde nur die Breite verringern (ca. 4,5 mm), ist aber dicker als die CR2016.
 
 ## Gehäuse-Dateien
 

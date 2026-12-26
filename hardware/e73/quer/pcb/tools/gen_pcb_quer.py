@@ -382,7 +382,7 @@ def vorschau():
                                      closed=True, fill=False, ec='w', ls='--', lw=0.8, zorder=8))
         # Zelle links daneben (Gehäusemaß)
         ax.add_patch(Circle((-9.65, 0), 10.0, fill=False, ec='#555', ls='--', lw=0.8))
-        ax.text(-9.65, 0, 'CR2032\n(im Gehäuse)', ha='center', va='center', fontsize=8,
+        ax.text(-9.65, 0, 'CR2016\n(im Gehäuse)', ha='center', va='center', fontsize=8,
                 color='#555')
         ax.set_aspect('equal')
         ax.set_xlim(-21, 21)

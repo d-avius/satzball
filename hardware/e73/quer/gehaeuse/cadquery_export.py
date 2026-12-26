@@ -3,6 +3,7 @@
     pip install cadquery
     python cadquery_export.py            # schreibt nach ./export/
     python cadquery_export.py --pruefen  # zusätzlich Kollisionsprüfung
+    python cadquery_export.py --cr2032   # frühere Auslegung mit CR2032, nach ./export-cr2032/
 
 Die STL-Dateien unter export/druck/ sind schon druckfertig ausgerichtet.
 """

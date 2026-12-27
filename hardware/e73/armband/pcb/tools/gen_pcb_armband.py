@@ -4,7 +4,7 @@
     python3 gen_pcb_armband.py                # Platine + DRC + Bild
     python3 gen_pcb_armband.py --fertigung    # + Gerber, BOM, CPL
 
-0,6 mm dick, liegt ÜBER der CR2016. Die Oberseite sitzt auf derselben Höhe
+0,8 mm dick, liegt ÜBER der CR2016. Die Oberseite sitzt auf derselben Höhe
 (z 3,35) wie beim 1,6-mm-Lochraster, das neben der Zelle liegt; deshalb passt
 dieselbe Haube, nur der Bodendeckel hat höhere Auflagen. Unten ist die Fläche
 über der Zelle blankes VBAT-Kupfer (Pluskontakt), die Minusfeder drückt die
@@ -29,7 +29,7 @@ Q.DATEI = os.path.join(Q.PCB_DIR, 'satzball-e73-armband.kicad_pcb')
 
 X0, X1, Y0, Y1 = -6.3, 14.7, -12.8, 12.8
 ECKE_R = 2.7
-DICKE = 0.6
+DICKE = 0.8
 ZELLE, ZELLE_R = (-3.7, 0.0), 10.0
 SW1, SW2 = (5.81, -10.16), (5.81, 10.16)
 LED, R1, C1 = (10.89, -10.16), (13.0, -8.6), (-0.54, -11.43)

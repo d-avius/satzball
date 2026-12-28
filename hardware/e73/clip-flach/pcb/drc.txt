@@ -1,39 +1,35 @@
 ** Drc report for /home/user/satzball/hardware/e73/clip-flach/pcb/satzball-e73-flach.kicad_pcb **
-** Created on 2026-12-28 15:28:32 **
+** Created on 2026-12-28 15:49:08 **
 
-** Found 10 DRC violations **
-[lib_footprint_issues]: The current configuration does not include the library ''.
-    Local override; Severity: warning
-    @(89.6400 mm, 111.9500 mm): Footprint J3
-[lib_footprint_issues]: The current configuration does not include the library ''.
-    Local override; Severity: warning
-    @(98.7000 mm, 87.9000 mm): Footprint SW1
-[lib_footprint_issues]: The current configuration does not include the library ''.
-    Local override; Severity: warning
-    @(100.0000 mm, 82.6500 mm): Footprint D1
-[lib_footprint_issues]: The current configuration does not include the library ''.
-    Local override; Severity: warning
-    @(89.8000 mm, 100.0000 mm): Footprint U1
-[lib_footprint_issues]: The current configuration does not include the library ''.
-    Local override; Severity: warning
-    @(107.3000 mm, 100.0000 mm): Footprint BT1
+** Found 9 DRC violations **
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(95.1500 mm, 106.4000 mm): PCB Text '26' on F.Silkscreen
+    @(92.9800 mm, 107.7000 mm): PCB Text '3V' on F.Silkscreen
 [lib_footprint_issues]: The current configuration does not include the library ''.
     Local override; Severity: warning
     @(98.7000 mm, 112.1000 mm): Footprint SW2
 [lib_footprint_issues]: The current configuration does not include the library ''.
     Local override; Severity: warning
+    @(89.8000 mm, 100.0000 mm): Footprint U1
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(100.0000 mm, 82.6500 mm): Footprint D1
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(107.3000 mm, 100.0000 mm): Footprint BT1
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(89.6400 mm, 111.9500 mm): Footprint J3
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
     @(100.0000 mm, 84.5500 mm): Footprint R1
 [lib_footprint_issues]: The current configuration does not include the library ''.
     Local override; Severity: warning
+    @(98.7000 mm, 87.9000 mm): Footprint SW1
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
     @(112.1000 mm, 112.6000 mm): Footprint C1
-[silk_edge_clearance]: Silkscreen clipped by board edge
-    Rule: board setup constraints silk; Severity: warning
-    @(97.5295 mm, 81.7000 mm): Line on Edge.Cuts
-    @(98.3150 mm, 81.6900 mm): Line on F.Silkscreen
-[silk_edge_clearance]: Silkscreen clipped by board edge
-    Rule: board setup constraints silk; Severity: warning
-    @(97.5295 mm, 81.7000 mm): Line on Edge.Cuts
-    @(101.0000 mm, 81.6900 mm): Line on F.Silkscreen
 
 ** Found 0 unconnected pads **
 

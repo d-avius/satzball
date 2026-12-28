@@ -51,6 +51,70 @@ def modulpad(n):
     return (MODUL[0] + x, MODUL[1] + 9.0 - 0.15), (0.9, 1.5)
 
 
+# Beschriftung der Modulpads: Nummer, bei angeschlossenen Pads auch die Funktion
+PADTEXT = {4: 'OBEN', 5: 'GND', 6: 'UNTEN', 7: 'LED', 19: '3V', 21: 'GND', 23: '3V', 37: 'IO', 39: 'CLK'}
+
+
+def beschriften(B):
+    """Bestückungsdruck. Unter der Zelle bleibt er weg, damit sie flach auf der Minusfläche liegt."""
+    def t(s, p, lage=pcbnew.F_SilkS, aus=0, dreh=0, h=1.0):
+        x = pcbnew.PCB_TEXT(B.b)
+        x.SetText(s)
+        x.SetLayer(lage)
+        x.SetTextSize(pcbnew.VECTOR2I(G.mm(h), G.mm(h)))
+        x.SetTextThickness(G.mm(0.15))
+        x.SetHorizJustify({-1: pcbnew.GR_TEXT_H_ALIGN_LEFT, 0: pcbnew.GR_TEXT_H_ALIGN_CENTER,
+                           1: pcbnew.GR_TEXT_H_ALIGN_RIGHT}[aus])
+        x.SetTextAngleDegrees(dreh)
+        x.SetMirrored(lage == pcbnew.B_SilkS)
+        x.SetPosition(G.pt(*p))
+        B.b.Add(x)
+
+    for n in Q.E73:
+        if n in (11, 13, 15, 17):
+            continue
+        (px, py), _ = modulpad(n)
+        s = ('%d %s' % (n, PADTEXT.get(n, ''))).strip()
+        if n <= 10:
+            t(s, (-15.4, py), aus=-1)
+        elif n >= 26:
+            t(s, (-4.85, py), aus=1)
+        elif n == 25:
+            t(s, (px - 0.45, 10.4))
+        else:
+            t(PADTEXT[n], (px, 7.7), aus=-1, dreh=90)
+    t('ANTENNE', (MODUL[0], -8.0))
+    t('U1 E73', (MODUL[0], -6.5))
+    for m, name, oben, unten in ((SW1, 'OBEN', 'GND', 'OBEN'), (SW2, 'UNTEN', 'UNTEN', 'GND')):
+        t(oben, (m[0], m[1] - 1.85))
+        t(unten, (m[0], m[1] + 1.85))
+    t('SW1', SW1)
+    t('SW2', SW2)
+    t('D1 LED  R1 1k', (9.0, -13.9))
+    t('SW1 OBEN', (7.3, -12.6))
+    t('BT1', (13.0, -10.7))
+    t('UNTEN', (6.0, 14.05))
+    t('K', (LED[0] - 2.4, LED[1]))
+    t('A', (LED[0] + 2.4, LED[1]))
+    t('C1', (13.1, 10.7))
+    t('3V', (7.9, 12.75))
+    t('GND', (15.25, 11.9), dreh=90)
+    for v in (-1, 1):
+        t('+', (3.6, v * 11.2))
+    for (name, q), k, dx in zip(PROG.items(), ('GND', '3V', 'CK', 'IO'), (-0.3, 0, -0.25, -0.6)):
+        t(k, (q[0] + dx, q[1] + 1.65))
+    h = pcbnew.B_SilkS
+    for (name, q), k, dx in zip(PROG.items(), ('GND', '3V', 'CLK', 'IO'), (-0.3, 0, 0, 0.2)):
+        t(k, (q[0] + dx, q[1] + 1.65), h)
+    t('J3 PROGRAMMIEREN', (-9.1, 10.2), h)
+    t('SATZBALL E73 v2', (6.5, -9.0), h, h=1.2)
+    t('CR2016', (6.5, -3.0), h, h=1.5)
+    t('PLUS ZUM CLIP', (6.5, -0.5), h, h=1.2)
+    t('ZUM FLASHEN', (6.5, 3.0), h)
+    t('ZELLE RAUS', (6.5, 4.6), h)
+    t('ANTENNE', (-10.2, -8.5), h)
+
+
 def baue():
     B = G.Bau()
     B.b.GetDesignSettings().SetBoardThickness(G.mm(DICKE))
@@ -64,7 +128,6 @@ def baue():
             continue
         (cx, cy), gr = modulpad(n)
         B.pad(u1, n, MODUL, (cx - MODUL[0], cy - MODUL[1]), gr, Q.NETZE.get(n))
-    B.text('1', (MODUL[0] - 5.0, MODUL[1] - 5.0), 0.8)
 
     for ref, m, n1, n2 in (('SW1', SW1, 'GND', 'TASTE_OBEN'), ('SW2', SW2, 'TASTE_UNTEN', 'GND')):
         fp = B.lib('Button_Switch_SMD', 'SW_SPST_SKQG_WithoutStem', ref, 'TS-1187A-B-A-B', m, {})
@@ -86,6 +149,12 @@ def baue():
     B.lib('Resistor_SMD', 'R_0805_2012Metric', 'R1', '1k', R1, {'1': 'LED_R', '2': 'LED_A'})
     B.lib('Capacitor_SMD', 'C_1206_3216Metric', 'C1', '100u 6V3 X5R', C1, {'1': 'VBAT', '2': 'GND'})
 
+    # eigene Beschriftung statt der Rahmen aus der Bibliothek
+    for fp in B.b.GetFootprints():
+        if fp.GetReference() in ('D1', 'C1', 'R1'):
+            for g in list(fp.GraphicalItems()):
+                if g.GetLayer() == pcbnew.F_SilkS:
+                    g.SetLayer(pcbnew.F_Fab)
     bt = B.fp_neu('BT1', 'MY-2016-02', CLIP)
     for v in (-1, 1):
         q = B.pad(bt, 1, CLIP, (0, v * CLIP_Y), CLIPPAD, 'VBAT')
@@ -174,11 +243,7 @@ def baue():
     B.zone(OBEN, 'GND', list(oben.exterior.coords)[:-1])
     # Antenne: kein Kupfer unter dem Modulende und links oben
     B.zone(None, None, [(-18, -5.3), (-3.75, -5.3), (-3.75, -9.2), (-4.9, -9.2), (-4.9, -15), (-18, -15)], regel=True)
-    B.text('E73f v1', (-10.25, 2.0), 0.9)
-    B.text('+', (13.0, -11.3), 0.9)
-    for (name, q), t in zip(PROG.items(), ('G', '3V', 'CK', 'IO')):
-        B.text(t, (q[0], q[1] + 1.55), 0.8, pcbnew.B_SilkS)
-    B.text('E73f v1', (-9.5, 2.0), 1.0, pcbnew.B_SilkS)
+    beschriften(B)
     return B.b
 
 

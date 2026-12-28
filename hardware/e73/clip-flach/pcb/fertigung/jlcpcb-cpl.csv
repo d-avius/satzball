@@ -1,6 +1,7 @@
 Designator,Mid X,Mid Y,Layer,Rotation
+SW1,98.700mm,-87.900mm,Top,0
+D1,100.000mm,-82.650mm,Top,0
+BT1,107.300mm,-100.000mm,Top,90
+SW2,98.700mm,-112.100mm,Top,0
 R1,100.000mm,-84.550mm,Top,0
 C1,112.100mm,-112.600mm,Top,0
-D1,100.000mm,-82.650mm,Top,0
-SW2,99.200mm,-112.000mm,Top,0
-SW1,99.200mm,-88.000mm,Top,0

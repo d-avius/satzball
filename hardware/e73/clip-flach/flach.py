@@ -1,4 +1,4 @@
-"""Flache Clip-Version: Haube, Deckel mit Clip, Platine (Platzhalter), Zelle. Ursprung Mitte, z=0 Rueckseite, +y oben."""
+"""Flache Clip-Version: Haube, Deckel mit Clip, Platine mit Federclip, Zelle. Ursprung Mitte, z=0 Rueckseite, +y oben."""
 import numpy as np,json
 from shapely.geometry import Polygon,Point,LineString,box
 from shapely.ops import unary_union
@@ -6,7 +6,7 @@ D='/tmp/flach/project/'
 import os,sys
 HIER=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,os.path.join(HIER,'pcb','tools'))
 import umriss as M
-X0=-0.8; SY=12.0; CX=M.ZELLE[0]
+X0=-1.3; SY=12.1; CX=M.ZELLE[0]
 U=M.UHR  # Uhr-Umriss, rundum 0,75 groesser
 FL=U.buffer(-2.9); OX,OY=16.3,18.4
 k=max((x+y) for x,y in FL.exterior.coords)-.05; cx=OX+OY-k+.7
@@ -33,6 +33,12 @@ part "Haube mit zwei Tasten" {{
   raum = cut(innen, depth: 3.3 mm)
   sketch oeffnung on xy(1.1 mm) {{ r = {poly(OEF)} }}
   offen = cut(oeffnung, depth: 1.1 mm)
+  // why: Aussparung im rechten Rand, damit die überstehende Zelle beim Hineinkippen vorbeikommt; der Deckel füllt sie
+  sketch zellweg on xy(1.1 mm) {{ r = rect(3.0 mm, 9.8 mm, center: [16.05 mm, 0]) }}
+  zellkerbe = cut(zellweg, depth: 1.1 mm)
+  // why: Die Tasten sind über dem Federclip etwas dünner, damit sie beim Drücken nicht aufsetzen
+  sketch clipluft on xy(4.55 mm) {{ r = repeat(rect(14.5 mm, 5.0 mm), at: [[7.55 mm, 8.5 mm], [7.55 mm, -8.5 mm]]) }}
+  cliptasche = cut(clipluft, depth: 0.3 mm)
   // Tasche für die Haltelasche des Deckels (oben) und Rastnut (unten)
   sketch lasche on xy(1.95 mm) {{ r = rect(23.6 mm, 2.2 mm, center: [0, 18.75 mm]) }}
   laschentasche = cut(lasche, depth: 0.95 mm)
@@ -55,10 +61,8 @@ part "Haube mit zwei Tasten" {{
   // Anschläge: Chip, Zelle, linke Platinenecken
   sketch halt_chip on xy(4.3 mm) {{ h = rect(2.4 mm, 1.4 mm, center: [-15.0 mm, 0]) }}
   chiphalter = extrude(halt_chip, 0.4 mm, down: true)
-  sketch halt_zelle on xy(4.3 mm) {{ h = rect(3.0 mm, 1.4 mm, center: [16.6 mm, 0]) + rect(8 mm, 1.4 mm, center: [2.5 mm, 0]) }}
-  zellhalter = extrude(halt_zelle, 1.2 mm, down: true)
-  // why: Die Platine steckt links hinter dem Rand und liegt an vier Pfosten an. Die rechten Pfosten reichen neben der Platine tiefer; dort wird sie mit einem Tropfen Kleber gehalten.
-  sketch pfosten_plan on xy(4.3 mm) {{ h = repeat(rect(3.0 mm, 2.6 mm), at: [[-16.4 mm, 11.0 mm], [-16.4 mm, -11.0 mm], [16.4 mm, 11.0 mm], [16.4 mm, -11.0 mm]]) }}
+  // why: Die Platine steckt links hinter dem Rand und wird mit eingesetzter Zelle schräg hineingekippt. Links gibt es deshalb keine Pfosten; dort hält der Anschlag über dem Chip.
+  sketch pfosten_plan on xy(4.3 mm) {{ h = repeat(rect(3.0 mm, 2.6 mm), at: [[16.4 mm, 11.0 mm], [16.4 mm, -11.0 mm]]) }}
   pfosten = extrude(pfosten_plan, 2.45 mm, down: true)
   sketch anschlag_plan on xy(1.9 mm) {{ h = repeat(rect(1.5 mm, 2.6 mm), at: [[17.15 mm, 11.0 mm], [17.15 mm, -11.0 mm]]) }}
   anschlag = extrude(anschlag_plan, 0.9 mm, down: true)
@@ -66,7 +70,6 @@ part "Haube mit zwei Tasten" {{
   licht = hole(licht_oben, at: [0, 0], d: 1.0 mm, depth: 1 mm)
   frame print_bed = place(origin: [0, 0, 5.2 mm], z: [0, 0, 1], x: [1, 0, 0])
 '''
-hb=hb.replace("halt_zelle on xy(4.3 mm) { h = rect(3.0 mm, 1.4 mm, center: [16.6 mm, 0]) + rect(8 mm, 1.4 mm, center: [2.5 mm, 0]) }","halt_zelle on xy(4.3 mm) { h = repeat(rect(3.4 mm, 1.4 mm), at: [[15.6 mm, 0], [0.6 mm, 0]]) }")
 open(D+'haube.part.txt','w').write(hb+fr)
 # --- Deckel mit Clip: Profil in y-z
 T=1.0; A=1.5; G=2.0
@@ -113,9 +116,9 @@ part "Deckel mit Clip" {{
   sketch lasche on xy(1.0 mm) {{ a = polygon([[-11.5 mm, 17.0 mm], [-3.6 mm, 17.0 mm], [-3.6 mm, 18.1 mm], [-5.0 mm, 19.5 mm], [-10.1 mm, 19.5 mm], [-11.5 mm, 18.1 mm]])
     b = polygon([[11.5 mm, 17.0 mm], [3.6 mm, 17.0 mm], [3.6 mm, 18.1 mm], [5.0 mm, 19.5 mm], [10.1 mm, 19.5 mm], [11.5 mm, 18.1 mm]]) }}
   haltelasche = extrude(lasche, 0.8 mm)
-  // why: Rille für die Minusfeder; sie läuft hier unter dem Rand der Zelle hindurch, ohne ihn zu berühren
-  sketch minus_plan on xy(1.0 mm) {{ r = slot(from: [{CX} mm, 0.2 mm], to: [{CX} mm, 13.0 mm], width: 4.0 mm) }}
-  minusrille = cut(minus_plan, depth: 0.45 mm)
+  // Zunge rechts, füllt die Aussparung im Rand der Haube
+  sketch zunge_plan on xy(0.25 mm) {{ r = rect(1.6 mm, 9.4 mm, center: [16.55 mm, 0]) }}
+  zunge = extrude(zunge_plan, 0.75 mm)
   // why: Schmaler Steg vor einem Schlitz federt beim Einrasten
   sketch schlitz on xy(1.0 mm) {{ s = slot(from: [-12 mm, -16.6 mm], to: [12 mm, -16.6 mm], width: 0.7 mm) }}
   federschlitz = cut(schlitz, depth: 1.0 mm)
@@ -150,22 +153,32 @@ part "Knopfzelle CR2016" {{
   material "Steel" (density: 7900 kg/m3)
   color "#c9ccd1"
   bought
-  sketch z on xy(1.3 mm) {{ o = circle(d: 20.0 mm, center: [{CX} mm, 0]) }}
+  sketch z on xy(1.8 mm) {{ o = circle(d: 20.0 mm, center: [{CX} mm, 0]) }}
   zelle = extrude(z, 1.6 mm)
 '''+fr)
-def band(P,b=.1): return LineString(P).buffer(b,cap_style=2,join_style=2)
-plus=band([(-13.9,1.9),(-11.3,1.9),(-10.9,3.0),(-1.5,3.0)])
-minus=band([(13.9,.9),(9.0,.9),(6.0,.78),(3.0,1.0),(1.2,1.2)])
+# Federclip MY-2016-02 nach Zeichnung: Blech 0,25, gesamt 2,2 hoch, Öffnung nach rechts
+def um(P): return Polygon([(CX+a,b) for a,b in P])
+u=[(-7.4,7.65),(-4.5,10.55),(5.0,10.55),(7.8,7.0),(6.3,0)]; u+=[(a,-b) for a,b in u[-2::-1]]
+platte=um(u); innenkante=platte.buffer(-.25,join_style=2)
+stopp=unary_union([um([(-7.4,7.65),(-4.5,10.55),(-4.32,10.37),(-7.22,7.47)]),um([(-7.4,-7.65),(-4.5,-10.55),(-4.32,-10.37),(-7.22,-7.47)])])
 open(D+'kontakte.part.txt','w').write(f'''partdown 3
-part "Batteriekontakte (Messing 0,2 mm)" {{
-  material "Brass" (density: 8500 kg/m3)
+part "Federclip MY-2016-02" {{
+  material "Phosphor bronze" (density: 8800 kg/m3)
   color "#d8b24a"
-  sketch p on yz({CX-1.5} mm) {{ a = {poly(plus)} }}
-  plus = extrude(p, 3 mm)
-  sketch m on yz({CX-1.5} mm) {{ a = {poly(minus)} }}
-  minus = extrude(m, 3 mm)
+  bought
+  sketch b on xy(4.0 mm) {{ a = {poly(platte)} }}
+  blech = extrude(b, 0.25 mm, down: true)
+  sketch s on xy(3.8 mm) {{ a = {poly(stopp.geoms[0])}
+    b = {poly(stopp.geoms[1])} }}
+  anschlag = extrude(s, 1.5 mm, down: true)
+  sketch l on xy(3.8 mm) {{ a = repeat(rect(2.0 mm, 0.25 mm), at: [[{CX-1.55} mm, 10.425 mm], [{CX+1.55} mm, 10.425 mm], [{CX-1.55} mm, -10.425 mm], [{CX+1.55} mm, -10.425 mm]]) }}
+  beine = extrude(l, 2.0 mm, down: true)
+  sketch f on xy(2.05 mm) {{ a = repeat(rect(2.0 mm, 1.1 mm), at: [[{CX-1.55} mm, 10.85 mm], [{CX+1.55} mm, 10.85 mm], [{CX-1.55} mm, -10.85 mm], [{CX+1.55} mm, -10.85 mm]]) }}
+  fuesse = extrude(f, 0.25 mm, down: true)
+  sketch n on xy(3.8 mm) {{ a = repeat(rect(2.0 mm, 3.3 mm), at: [[{CX-1} mm, 5.6 mm], [{CX-1} mm, -5.6 mm]]) }}
+  federn = extrude(n, 0.4 mm, down: true)
 '''+fr)
 u="\n".join(f'  use {n} = part("{n}.part")' for n in ('haube','deckel','platine','zelle','kontakte'))
 j="\n".join(f'  joint {n}_sitz = fixed(haube.ursprung, {n}.ursprung, same_way: true)' for n in ('deckel','platine','zelle','kontakte'))
 open(D+'main.asm.txt','w').write(f'partdown 3\nassembly "Satzball Fernbedienung, flach mit Clip" {{\n{u}\n{j}\n}}\n')
-json.dump({"title":"Platine und Batteriekontakte","reason":"Passende Platine mit Programmieranschluss, Halter für die Platine und Rille für die Minusfeder. Außenform unverändert."},open(D+'change.json','w'),ensure_ascii=False)
+json.dump({"title":"Fertiger Federclip","reason":"Fertig kaufbarer Federclip MY-2016-02 statt gebogener Messingkontakte. Dicke unverändert 5,2 mm."},open(D+'change.json','w'),ensure_ascii=False)

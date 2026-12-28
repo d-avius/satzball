@@ -3,10 +3,11 @@ import numpy as np,json
 from shapely.geometry import Polygon,Point,LineString,box
 from shapely.ops import unary_union
 D='/tmp/flach/project/'
-import re
-H=5.0; X0=-1.2; SY=11.5; CX=6.65
-l=[x for x in open('/tmp/pcbvar/project/haube.part.txt').read().splitlines() if 'sketch umriss' in x][0]
-U=Polygon([(float(a),float(b)) for a,b in re.findall(r'\[(-?[\d.]+) mm, (-?[\d.]+) mm\]',l)]).buffer(.75,quad_segs=32)  # Uhr-Umriss, rundum 0,75 groesser
+import os,sys
+HIER=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,os.path.join(HIER,'pcb','tools'))
+import umriss as M
+X0=-0.8; SY=12.0; CX=M.ZELLE[0]
+U=M.UHR  # Uhr-Umriss, rundum 0,75 groesser
 FL=U.buffer(-2.9); OX,OY=16.3,18.4
 k=max((x+y) for x,y in FL.exterior.coords)-.05; cx=OX+OY-k+.7
 achteck=lambda a,b,c:Polygon([(-a,-b+c),(-a+c,-b),(a-c,-b),(a,-b+c),(a,b-c),(a-c,b),(-a+c,b),(-a,b-c)])
@@ -28,12 +29,12 @@ part "Haube mit zwei Tasten" {{
   koerper = extrude(umriss, 5.2 mm)
   kante = fillet(edges(koerper.start, koerper.sides) + edges(koerper.end, koerper.sides), 2.59 mm)
   // Innenraum, von unten; unten schmalere Öffnung, damit Platine und Zelle hinter dem Rand sitzen
-  sketch innen on xy(4.3 mm) {{ r = {spl(U.buffer(-1.75))} }}
+  sketch innen on xy(4.3 mm) {{ r = {spl(U.buffer(-1.6))} }}
   raum = cut(innen, depth: 3.3 mm)
   sketch oeffnung on xy(1.1 mm) {{ r = {poly(OEF)} }}
   offen = cut(oeffnung, depth: 1.1 mm)
   // Tasche für die Haltelasche des Deckels (oben) und Rastnut (unten)
-  sketch lasche on xy(1.95 mm) {{ r = rect(20.6 mm, 2.2 mm, center: [0, 18.75 mm]) }}
+  sketch lasche on xy(1.95 mm) {{ r = rect(23.6 mm, 2.2 mm, center: [0, 18.75 mm]) }}
   laschentasche = cut(lasche, depth: 0.95 mm)
   sketch rast on yz(9 mm) {{ r = polygon([[-18.2 mm, 0.1 mm], [-18.85 mm, 0.55 mm], [-18.85 mm, 0.9 mm], [-18.2 mm, 1.2 mm]]) }}
   rastnut = cut(rast, depth: 18 mm)
@@ -52,15 +53,20 @@ part "Haube mit zwei Tasten" {{
   sketch nasen on xy(4.3 mm) {{ n = repeat(circle(d: 3.0 mm), at: [[{X0} mm, {SY} mm], [{X0} mm, -{SY} mm]]) }}
   druecker = extrude(nasen, 0.85 mm, down: true)
   // Anschläge: Chip, Zelle, linke Platinenecken
-  sketch halt_chip on xy(4.3 mm) {{ h = rect(2.4 mm, 1.4 mm, center: [-14.9 mm, 0]) }}
+  sketch halt_chip on xy(4.3 mm) {{ h = rect(2.4 mm, 1.4 mm, center: [-15.0 mm, 0]) }}
   chiphalter = extrude(halt_chip, 0.4 mm, down: true)
   sketch halt_zelle on xy(4.3 mm) {{ h = rect(3.0 mm, 1.4 mm, center: [16.6 mm, 0]) + rect(8 mm, 1.4 mm, center: [2.5 mm, 0]) }}
   zellhalter = extrude(halt_zelle, 1.2 mm, down: true)
-  frame licht_oben = place(origin: [0, 18.15 mm, 5.2 mm], z: [0, 0, 1])
+  // why: Die Platine steckt links hinter dem Rand und liegt an vier Pfosten an. Die rechten Pfosten reichen neben der Platine tiefer; dort wird sie mit einem Tropfen Kleber gehalten.
+  sketch pfosten_plan on xy(4.3 mm) {{ h = repeat(rect(3.0 mm, 2.6 mm), at: [[-16.4 mm, 11.0 mm], [-16.4 mm, -11.0 mm], [16.4 mm, 11.0 mm], [16.4 mm, -11.0 mm]]) }}
+  pfosten = extrude(pfosten_plan, 2.45 mm, down: true)
+  sketch anschlag_plan on xy(1.9 mm) {{ h = repeat(rect(1.5 mm, 2.6 mm), at: [[17.15 mm, 11.0 mm], [17.15 mm, -11.0 mm]]) }}
+  anschlag = extrude(anschlag_plan, 0.9 mm, down: true)
+  frame licht_oben = place(origin: [0, 18.0 mm, 5.2 mm], z: [0, 0, 1])
   licht = hole(licht_oben, at: [0, 0], d: 1.0 mm, depth: 1 mm)
   frame print_bed = place(origin: [0, 0, 5.2 mm], z: [0, 0, 1], x: [1, 0, 0])
 '''
-hb=hb.replace("halt_zelle on xy(4.3 mm) { h = rect(3.0 mm, 1.4 mm, center: [16.6 mm, 0]) + rect(8 mm, 1.4 mm, center: [2.5 mm, 0]) }","halt_zelle on xy(4.3 mm) { h = repeat(rect(3.4 mm, 1.4 mm), at: [[15.4 mm, 0], [2.0 mm, 0]]) }")
+hb=hb.replace("halt_zelle on xy(4.3 mm) { h = rect(3.0 mm, 1.4 mm, center: [16.6 mm, 0]) + rect(8 mm, 1.4 mm, center: [2.5 mm, 0]) }","halt_zelle on xy(4.3 mm) { h = repeat(rect(3.4 mm, 1.4 mm), at: [[15.6 mm, 0], [0.6 mm, 0]]) }")
 open(D+'haube.part.txt','w').write(hb+fr)
 # --- Deckel mit Clip: Profil in y-z
 T=1.0; A=1.5; G=2.0
@@ -104,8 +110,12 @@ part "Deckel mit Clip" {{
     d = {ecke(-1,-1)} }}
   eckschnitt = cut(ecken, depth: 12 mm)
   // Haltelasche oben, greift hinter den Rand der Haube
-  sketch lasche on xy(1.0 mm) {{ l = polygon([[-10.0 mm, 17.0 mm], [10.0 mm, 17.0 mm], [10.0 mm, 18.1 mm], [8.6 mm, 19.5 mm], [-8.6 mm, 19.5 mm], [-10.0 mm, 18.1 mm]]) }}
+  sketch lasche on xy(1.0 mm) {{ a = polygon([[-11.5 mm, 17.0 mm], [-3.6 mm, 17.0 mm], [-3.6 mm, 18.1 mm], [-5.0 mm, 19.5 mm], [-10.1 mm, 19.5 mm], [-11.5 mm, 18.1 mm]])
+    b = polygon([[11.5 mm, 17.0 mm], [3.6 mm, 17.0 mm], [3.6 mm, 18.1 mm], [5.0 mm, 19.5 mm], [10.1 mm, 19.5 mm], [11.5 mm, 18.1 mm]]) }}
   haltelasche = extrude(lasche, 0.8 mm)
+  // why: Rille für die Minusfeder; sie läuft hier unter dem Rand der Zelle hindurch, ohne ihn zu berühren
+  sketch minus_plan on xy(1.0 mm) {{ r = slot(from: [{CX} mm, 0.2 mm], to: [{CX} mm, 13.0 mm], width: 4.0 mm) }}
+  minusrille = cut(minus_plan, depth: 0.45 mm)
   // why: Schmaler Steg vor einem Schlitz federt beim Einrasten
   sketch schlitz on xy(1.0 mm) {{ s = slot(from: [-12 mm, -16.6 mm], to: [12 mm, -16.6 mm], width: 0.7 mm) }}
   federschlitz = cut(schlitz, depth: 1.0 mm)
@@ -115,24 +125,23 @@ part "Deckel mit Clip" {{
 '''
 open(D+'deckel.part.txt','w').write(dk+fr)
 # --- Platine + Teile
-b=unary_union([box(-17.3,-14.6,4.4,9.0),box(-4.0,8.5,4.4,14.6),box(-3,14,3,16.8)]).difference(Point(CX,0).buffer(10.3,quad_segs=30)).intersection(U.buffer(-1.9))
-b=max(b.geoms,key=lambda q:q.area) if hasattr(b,'geoms') else b
+b=M.platine()
 pl=f'''partdown 3
-part "Platine mit Modul und Tastern (Platzhalter)" {{
+part "Platine mit Modul und Tastern" {{
   material "FR4" (density: 1850 kg/m3)
   color "#1f6b3a"
   bought
   sketch p on xy(1.0 mm) {{ o = {poly(b)} }}
   platte = extrude(p, 0.8 mm)
-  sketch m on xy(1.8 mm) {{ o = rect(13 mm, 18 mm, center: [-10.65 mm, 0]) }}
+  sketch m on xy(1.8 mm) {{ o = rect(13 mm, 18 mm, center: [-10.2 mm, 0]) }}
   modul = extrude(m, 2.05 mm)
   sketch t on xy(1.8 mm) {{ o = repeat(rect(5.1 mm, 5.1 mm), at: [[{X0} mm, {SY} mm], [{X0} mm, -{SY} mm]]) }}
   taster = extrude(t, 1.0 mm)
   sketch k on xy(2.8 mm) {{ o = repeat(circle(d: 2 mm), at: [[{X0} mm, {SY} mm], [{X0} mm, -{SY} mm]]) }}
   knopf = extrude(k, 0.5 mm)
-  sketch c on xy(1.8 mm) {{ o = rect(3.2 mm, 1.6 mm, center: [-10 mm, -11 mm]) }}
+  sketch c on xy(1.8 mm) {{ o = rect(3.2 mm, 1.6 mm, center: [12.1 mm, -12.6 mm]) }}
   kondensator = extrude(c, 1.6 mm)
-  sketch l on xy(1.8 mm) {{ o = rect(2.0 mm, 1.25 mm, center: [0, 15.6 mm]) }}
+  sketch l on xy(1.8 mm) {{ o = repeat(rect(2.0 mm, 1.25 mm), at: [[0, 17.35 mm], [0, 15.45 mm]]) }}
   led = extrude(l, 0.8 mm)
 '''
 open(D+'platine.part.txt','w').write(pl+fr)
@@ -144,7 +153,19 @@ part "Knopfzelle CR2016" {{
   sketch z on xy(1.3 mm) {{ o = circle(d: 20.0 mm, center: [{CX} mm, 0]) }}
   zelle = extrude(z, 1.6 mm)
 '''+fr)
-u="\n".join(f'  use {n} = part("{n}.part")' for n in ('haube','deckel','platine','zelle'))
-j="\n".join(f'  joint {n}_sitz = fixed(haube.ursprung, {n}.ursprung, same_way: true)' for n in ('deckel','platine','zelle'))
+def band(P,b=.1): return LineString(P).buffer(b,cap_style=2,join_style=2)
+plus=band([(-13.9,1.9),(-11.3,1.9),(-10.9,3.0),(-1.5,3.0)])
+minus=band([(13.9,.9),(9.0,.9),(6.0,.78),(3.0,1.0),(1.2,1.2)])
+open(D+'kontakte.part.txt','w').write(f'''partdown 3
+part "Batteriekontakte (Messing 0,2 mm)" {{
+  material "Brass" (density: 8500 kg/m3)
+  color "#d8b24a"
+  sketch p on yz({CX-1.5} mm) {{ a = {poly(plus)} }}
+  plus = extrude(p, 3 mm)
+  sketch m on yz({CX-1.5} mm) {{ a = {poly(minus)} }}
+  minus = extrude(m, 3 mm)
+'''+fr)
+u="\n".join(f'  use {n} = part("{n}.part")' for n in ('haube','deckel','platine','zelle','kontakte'))
+j="\n".join(f'  joint {n}_sitz = fixed(haube.ursprung, {n}.ursprung, same_way: true)' for n in ('deckel','platine','zelle','kontakte'))
 open(D+'main.asm.txt','w').write(f'partdown 3\nassembly "Satzball Fernbedienung, flach mit Clip" {{\n{u}\n{j}\n}}\n')
-json.dump({"title":"Flache Clip-Version, 5,2 mm","reason":"David: Armband verworfen, Clip bleibt, möglichst flach, Tasten nicht kleiner, Taster mittig unter den Tasten. Zelle liegt neben dem Chip, der Clip ist Teil der Rückwand."},open(D+'change.json','w'),ensure_ascii=False)
+json.dump({"title":"Platine und Batteriekontakte","reason":"Passende Platine mit Programmieranschluss, Halter für die Platine und Rille für die Minusfeder. Außenform unverändert."},open(D+'change.json','w'),ensure_ascii=False)

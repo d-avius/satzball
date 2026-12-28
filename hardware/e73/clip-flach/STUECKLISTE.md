@@ -21,7 +21,10 @@ Preise vom 27.12.2026 für **ein** Gerät. Platine am 28.12.2026 bei JLCPCB hoch
 | Menge | Datei | Drucklage |
 |---|---|---|
 | 1 | `haube.stl` | Oberseite aufs Bett, ohne Stützen |
-| 1 | `deckel-mit-clip.stl` | hochkant wie exportiert, ohne Stützen, mit Brim |
+| 1 | `bodenplatte.stl` | Außenseite aufs Bett, ohne Stützen |
+| 1 | `clip.stl` | auf der Seite stehend wie exportiert, ohne Stützen, mit Brim |
+
+Dazu 2 Senkkopfschrauben M2 × 4 mm (DIN 965 oder ISO 7046, Kopf 3,8 mm). Preis nicht geprüft, meist nur im Beutel zu haben. Nicht länger als 4 mm.
 
 ## Einmalig zum Aufspielen der Firmware
 

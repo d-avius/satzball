@@ -7,7 +7,7 @@ Preise vom 27.12.2026 für **ein** Gerät. Platine am 28.12.2026 bei JLCPCB hoch
 | Pos. | Menge | Teil | Genaue Bezeichnung | Günstigste gefundene Quelle | Warenpreis |
 |---|---|---|---|---|---|
 | PCB | 1 (min. 5) | Platine 33,7 × 33,1 × **0,8 mm**, 2-lagig | `pcb/fertigung/satzball-e73-flach-gerber.zip`, **grün** (Davids Wahl vom 28.12. wegen der Bestückung), HASL bleifrei (nicht das voreingestellte OSP) | JLCPCB | 5,10 $ für 5 Stück |
-| U1 | 1 | Bluetooth-Modul nRF52840 | **Ebyte E73-2G4M08S1C** (nicht M04S1B) | AliExpress, CDEBYTE Official Store, [Artikel 1005010470367755](https://www.aliexpress.com/item/1005010470367755.html) | 7,69 € |
+| U1 | 1 | Bluetooth-Modul nRF52840 | **Ebyte E73-2G4M08S1C** (nicht M04S1B) | AliExpress, [COJXU, Artikel 1005002481454577](https://de.aliexpress.com/item/1005002481454577.html) (28.12.: 7,59 € versandfrei, 2 Stück 14,22 € mit Rabatt); gleichwertig: CDEBYTE Official Store, [Artikel 1005010470367755](https://de.aliexpress.com/item/1005010470367755.html), 7,69 € | 7,59 € |
 | SW1, SW2 | 2 | Taster SMD, 4 Beine, 5,1 × 5,1 mm, Bauhöhe **1,5 mm** | XKB **TS-1187A-B-A-B** (LCSC C318884) oder maßgleich | AliExpress Choice, 100 Stück „5.2×5.2×1.5“ | 3,58 € |
 | D1 | 1 | LED rot, 0805 | LCSC C84256 (NCD0805R1, bestückt JLCPCB); einzeln z. B. Everlight 17-21/R6C | Reichelt „EVL 17-21/R6C-A“ | 0,05 € |
 | R1 | 1 | Widerstand 1 kΩ, 0805 | LCSC C17513 | Reichelt „SMD-0805 1,00K“ | 0,03 € |
@@ -36,7 +36,7 @@ Preise vom 27.12.2026 für **ein** Gerät. Platine am 28.12.2026 bei JLCPCB hoch
 | Bestellung | Ware | Versand | Zoll, Gebühr, MwSt | Summe |
 |---|---|---|---|---|
 | JLCPCB, 5 schwarze Platinen unbestückt | 3,10 $ | 1,50 $ (Global Standard Direct Line) | 3–5 € + 19 % | ca. 8,70–11,10 € |
-| AliExpress, E73 | 7,69 € | frei | 3–5 € (MwSt im Preis) | ca. 10,70–12,70 € |
+| AliExpress, E73 | 7,59 € | frei | 3–5 € (MwSt im Preis) | ca. 10,60–12,60 € |
 | AliExpress, Taster | 3,58 € | frei | 3–5 € (MwSt im Preis) | ca. 6,60–8,60 € |
 | Reichelt, LED, R, C, Zelle | 0,85 € | 5,95 € | keine | 6,80 € |
 | LCSC, 5 Federclips | 0,83 $ | nicht abgefragt | 3–5 € + 19 % | ca. 4,50–7 € **ohne Versand** |

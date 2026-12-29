@@ -18,7 +18,7 @@
 
 ## Programmieranschluss
 
-Vier Löcher (1,0 mm, Raster 2,54 mm) am unteren Rand der Platine. Von oben gesehen, von links nach rechts:
+Vier Löcher (1,0 mm, Raster 2,54 mm) an dem Platinenrand, der der LED gegenüberliegt. Von der Bauteilseite gesehen, LED oben, von links nach rechts:
 
 | Loch | Signal | Pico mit debugprobe-Firmware |
 |---|---|---|
@@ -35,9 +35,9 @@ Vier Löcher (1,0 mm, Raster 2,54 mm) am unteren Rand der Platine. Von oben gese
 ## Zusammenbau
 
 1. E73, Taster, LED, R1, C1 und den Federclip auf die Oberseite löten. Die offene, eingebuchtete Seite des Clips zeigt zum rechten Platinenrand. Auf die runde Kupferfläche darunter kommt **kein** Lötzinn, sie ist der Minuskontakt.
-2. Firmware aufspielen (siehe oben, ohne Knopfzelle).
+2. Firmware `satzball-e73-clip-flach.hex` aufspielen (siehe oben, ohne Knopfzelle). In ihr sind die Tasten passend zur gedrehten Platine vertauscht; mit der alten `satzball-e73-komplett.hex` wären oben und unten vertauscht. Die Aufdrucke OBEN und UNTEN auf der Platine sind deshalb im Gehäuse umgekehrt.
 3. CR2016 von rechts unter den Clip schieben, **Plus nach oben zum Clip**. Verkehrt herum eingelegt wird die Schaltung verpolt und kann kaputtgehen.
-4. Haube mit den Tasten nach unten hinlegen und die Platine gerade hineinlegen, Bauteile nach unten.
+4. Haube mit den Tasten nach unten hinlegen und die Platine gerade hineinlegen, Bauteile nach unten. **Die LED gehört nach unten, zum Lichtloch zwischen den Schrauben** (die Platine liegt um 180° gedreht, anders passt die Hakenleiste nicht).
 5. Clip vom oberen Rand her in den Ausschnitt der Bodenplatte schieben, bis die Spitze in der Nut sitzt.
 6. Bodenplatte mit Clip oben schräg ansetzen, die Hakenleiste in die Nut der Haubenwand schieben, dann unten zuklappen.
 7. Zwei Schrauben M2 × 4 mm mit Senkkopf (DIN 965 oder ISO 7046) unten eindrehen, nur handfest. Sie schneiden sich ihr Gewinde selbst ins 1,6-mm-Loch. **Keine 5 mm langen nehmen**, die drücken gegen die Oberseite.
@@ -46,6 +46,7 @@ Batteriewechsel: die zwei Schrauben lösen, Bodenplatte abnehmen, Platine heraus
 
 ## Geprüft
 
+- Hakenleiste des Clips: über die vollen 18 mm Clipbreite keilförmig abgestützt, am Fuß 4,2 mm statt vorher 0,8 mm dick
 - Platine: KiCad-Regelprüfung ohne Fehler und ohne offene Verbindungen (nur Hinweise), Netze gegen die Pinbelegung der Firmware verglichen
 - Gehäuse: keine Überschneidung der Teile; 0,15 mm Luft zwischen Taste und Taster, 0,3 mm über dem Federclip (unter den Tasten 0,55 mm)
 - Druck: jede 0,2-mm-Schicht liegt auf der darunter auf; steiler als 45° sind nur die ersten Schichten der Außenrundung (höchstens rund 0,5 mm je Schicht, wie bei der ersten Haube)

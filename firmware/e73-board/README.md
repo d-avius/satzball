@@ -4,7 +4,7 @@ Dieselbe Firmware wie für den XIAO (`../satzball-remote`), nur mit einer eigene
 
 | | XIAO | E73 |
 |---|---|---|
-| Tasten | D7 (P1.12) / D8 (P1.13) | **Pad 4 (P0.28)** / **Pad 6 (P1.13)** |
+| Tasten | D7 (P1.12) / D8 (P1.13) | **Pad 4 (P0.28)** / **Pad 6 (P1.13)**; im flachen Clip-Gehäuse vertauscht (`PLATINE_GEDREHT` in `config.h`, Vorgabe 1) |
 | LED | RGB, Farben | **eine LED an Pad 7 (P0.02)**: Farben werden zu Blinkmustern (siehe unten) |
 | 32-kHz-Takt | Quarz | interner RC-Oszillator (Modul hat keinen Quarz) |
 | Versorgung | Zelle über Schottky-Diode | Zelle direkt: Schwellen 2,55 V (Warnung) / 2,15 V (aus) |
@@ -15,7 +15,7 @@ Dieselbe Firmware wie für den XIAO (`../satzball-remote`), nur mit einer eigene
 
 ## Schnellweg: fertige Datei aufspielen
 
-In den Projektdateien liegt **`firmware/satzball-e73-komplett.hex`** (Bluetooth-Stack S140 7.3.0 + Firmware in einer Datei). Damit braucht man die Arduino-IDE nicht.
+In den Projektdateien liegt **`firmware/satzball-e73-komplett.hex`** (Bluetooth-Stack S140 7.3.0 + Firmware in einer Datei). Damit braucht man die Arduino-IDE nicht. Für das flache Clip-Gehäuse (`hardware/e73/clip-flach`) stattdessen **`firmware/satzball-e73-clip-flach.hex`** nehmen, dort sind die beiden Tasten vertauscht.
 
 ### 1. Raspberry Pi Pico zum Programmer machen (einmalig)
 

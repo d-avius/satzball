@@ -2,11 +2,13 @@
 import numpy as np,json
 from shapely.geometry import Polygon,Point,LineString,box
 from shapely.ops import unary_union
+from shapely.affinity import rotate
 D='/tmp/flach/project/'
 import os,sys
 HIER=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,os.path.join(HIER,'pcb','tools'))
 import umriss as M
-X0=-1.3; SY=12.1; CX=M.ZELLE[0]
+# Die Platine liegt um 180 Grad gedreht (LED unten), damit oben Platz fuer die breite Stuetze der Hakenleiste ist.
+X0=1.3; SY=12.1; CX=-M.ZELLE[0]
 U=M.UHR  # Uhr-Umriss, rundum 0,75 groesser
 H=6.0; T=1.8; R=2.99; DZ=T-1.0   # Gesamthoehe, Bodenplatte (= Trennfuge), Kantenradius, Hoehenlage der Platine
 DECKE=H-.9
@@ -21,12 +23,12 @@ RUND=f"""  // why: Kante rundum ein Radius = halbe Höhe, geht über alle drei D
   koerper = extrude(umriss, {H} mm)
   kante = fillet(edges(koerper.start, koerper.sides) + edges(koerper.end, koerper.sides), {R} mm)
 """
-b=M.platine()
+b=rotate(M.platine(),180,origin=(0,0))
 rrect=lambda w,h,cy,r:box(-w/2+r,cy-h/2+r,w/2-r,cy+h/2-r).buffer(r,quad_segs=24)
 SLOT=rrect(29.4,13.8,10.2,4.7)
 SX,SYS=7.0,-18.4          # Schrauben
 WAND=20.0                 # innere Wand oben (gerade), dahinter die Nut fuer die Hakenleiste
-ECK=box(12.0,9.7,19,17).intersection(U.buffer(-1.2)).difference(b.buffer(.2)).difference(SLOT.buffer(.25))
+ECK=box(-19,9.7,-12.0,17).intersection(U.buffer(-1.2)).difference(b.buffer(.2)).difference(SLOT.buffer(.25))
 ECK=max(ECK.geoms,key=lambda q:q.area) if hasattr(ECK,'geoms') else ECK
 ECK=ECK.buffer(-.35).buffer(.35).simplify(.01); print('Eckpfosten',[round(v,2) for v in ECK.bounds],round(ECK.area,1))
 ECKU=Polygon([(x,-y) for x,y in ECK.exterior.coords]); assert ECKU.distance(b)>.15
@@ -46,7 +48,7 @@ part "Haube mit zwei Tasten" {{
   sketch nut on yz(-9.5 mm) {{ r = polygon([[{WAND-.1} mm, 2.35 mm], [{WAND+.65} mm, 3.1 mm], [{WAND+.65} mm, 3.2 mm], [{WAND-.1} mm, 3.95 mm]]) }}
   hakennut = cut(nut, depth: -19 mm)
   // why: Die Tasten sind über dem Federclip etwas dünner, damit sie beim Drücken nicht aufsetzen
-  sketch clipluft on xy({DECKE+.25} mm) {{ r = repeat(rect(14.5 mm, 5.0 mm), at: [[7.55 mm, 8.5 mm], [7.55 mm, -8.5 mm]]) }}
+  sketch clipluft on xy({DECKE+.25} mm) {{ r = repeat(rect(14.5 mm, 5.0 mm), at: [[-7.55 mm, 8.5 mm], [-7.55 mm, -8.5 mm]]) }}
   cliptasche = cut(clipluft, depth: 0.3 mm)
   // Zwei volle Schraubdome am unteren Rand
   sketch dome on xy({DECKE} mm) {{ d = repeat(rect(4.2 mm, 3.9 mm), at: [[-{SX} mm, -18.7 mm], [{SX} mm, -18.7 mm]]) }}
@@ -62,10 +64,10 @@ part "Haube mit zwei Tasten" {{
   gelenke = cut(gelenk, depth: 0.3 mm)
   sketch nasen on xy({DECKE} mm) {{ n = repeat(circle(d: 3.0 mm), at: [[{X0} mm, {SY} mm], [{X0} mm, -{SY} mm]]) }}
   druecker = extrude(nasen, 0.85 mm, down: true)
-  // Anschläge: über dem Chip und an den rechten Platinenecken; links hält die Wand
-  sketch halt_chip on xy({DECKE} mm) {{ h = rect(2.4 mm, 1.4 mm, center: [-15.0 mm, 0]) }}
+  // Anschläge: über dem Chip und an den linken Platinenecken; rechts hält die Wand
+  sketch halt_chip on xy({DECKE} mm) {{ h = rect(2.4 mm, 1.4 mm, center: [15.0 mm, 0]) }}
   chiphalter = extrude(halt_chip, 0.35 mm, down: true)
-  sketch pfosten_plan on xy({DECKE} mm) {{ h = repeat(rect(3.0 mm, 2.6 mm), at: [[16.4 mm, 11.0 mm], [16.4 mm, -11.0 mm]]) }}
+  sketch pfosten_plan on xy({DECKE} mm) {{ h = repeat(rect(3.0 mm, 2.6 mm), at: [[-16.4 mm, 11.0 mm], [-16.4 mm, -11.0 mm]]) }}
   pfosten = extrude(pfosten_plan, {DECKE-T-.9:.2f} mm, down: true)
   sketch ecken_plan on xy({DECKE} mm) {{ a = {poly(ECK)}
     b = {poly(ECKU)} }}
@@ -73,7 +75,7 @@ part "Haube mit zwei Tasten" {{
   // why: 1,6 mm für selbstfurchende M2-Schrauben
   sketch kern on xy(2.0 mm) {{ k = repeat(circle(d: 1.6 mm), at: [[-{SX} mm, {SYS} mm], [{SX} mm, {SYS} mm]]) }}
   kernloch = cut(kern, depth: -2.75 mm)
-  frame licht_oben = place(origin: [0, 18.0 mm, {H} mm], z: [0, 0, 1])
+  frame licht_oben = place(origin: [0, -18.0 mm, {H} mm], z: [0, 0, 1])
   licht = hole(licht_oben, at: [0, 0], d: 1.0 mm, depth: 1 mm)
   frame print_bed = place(origin: [0, 0, {H} mm], z: [0, 0, 1], x: [1, 0, 0])
 """
@@ -83,7 +85,7 @@ open(D+'haube.part.txt','w').write(hb+fr)
 # --- Clip: Fuss in der Bodenplatte, Haken oben hinter der Haubenwand, Arm unten
 A=1.6; G=2.0; YE=-5.0; BC=9.0
 yb=16.4; ri=G/2; cz=-ri
-fuss=Polygon([(YE,0),(YE,.25),(YE-.65,.9),(YE,1.55),(YE,T),(19.05,T),(19.05,3.9),(19.8,3.9),(WAND+.5,3.2),(WAND+.5,3.15),(WAND-.15,2.5),(WAND-.15,T),(26,T),(26,0)])
+fuss=Polygon([(YE,0),(YE,.25),(YE-.65,.9),(YE,1.55),(YE,T),(15.6,T),(15.6,2.4),(17.1,3.9),(19.8,3.9),(WAND+.5,3.2),(WAND+.5,3.15),(WAND-.15,2.5),(WAND-.15,T),(26,T),(26,0)])
 ring=Point(yb,cz).buffer(ri+A,quad_segs=40).difference(Point(yb,cz).buffer(ri,quad_segs=40)).intersection(box(yb,-9,30,.9))
 f=lambda y:-G+(G-.25)*min(max((yb-y)/(yb+6),0),1)**1.15
 inn=[(y,f(y)) for y in np.linspace(yb+.05,-6,50)]+[(-7.2,-.3),(-9,-.55),(-11,-1.0),(-14.0,-1.9)]
@@ -104,13 +106,14 @@ part "Hosenclip" {{
   material "PETG" (density: 1270 kg/m3)
   color "#2b2f36"
   made by print(walls: 4, infill: 100)
-{RUND}  // Fuß: füllt den Ausschnitt der Bodenplatte, unten mit Federkante, oben mit Hakenleiste
+{RUND}  // Fuß: füllt den Ausschnitt der Bodenplatte, unten mit Federkante, oben mit Hakenleiste.
+  // why: Die Hakenleiste ist über die ganze Clipbreite keilförmig abgestützt, damit sie nicht abbricht (Wunsch von David). Dafür liegt die Platine um 180 Grad gedreht.
   oben_ab = cut(above: xy({T} mm))
   sketch fuss on yz({BC} mm) {{ f = {poly(fuss.intersection(box(-9,0,26,T)))} }}
   fuss_form = cut(fuss, outside: true)
   sketch breite on xy {{ r = rect({2*BC} mm, 60 mm) }}
   fuss_breite = cut(breite, outside: true)
-  sketch haken on yz(-{BC} mm) {{ f = {poly(fuss.intersection(box(19,1.0,WAND+.6,4.5)))} }}
+  sketch haken on yz(-{BC} mm) {{ f = {poly(fuss.intersection(box(15,1.0,WAND+.6,4.5)))} }}
   hakenleiste = extrude(haken, {2*BC} mm)
   // why: Arm und Fuß sind ein Teil. Auf der Seite gedruckt laufen die Lagen entlang der Feder, so bricht sie nicht zwischen den Lagen.
   sketch profil on yz(-{BC-.4} mm) {{ p = {poly(P)} }}
@@ -122,8 +125,8 @@ part "Hosenclip" {{
   fase_b = loft([rand_b, rand_c])
   // why: Die schrägen Flanken halten die Bodenplatte an der Haube und bleiben auf der Seite gedruckt stützfrei
   sketch flanken on xz {{
-    a = polygon([[{BC+.1} mm, 0.4 mm], [{BC+.1} mm, 6 mm], [{BC-5.5} mm, 6 mm]])
-    b = polygon([[-{BC+.1} mm, 0.4 mm], [-{BC+.1} mm, 6 mm], [-{BC-5.5} mm, 6 mm]]) }}
+    a = polygon([[{BC+.1} mm, 0.4 mm], [{BC+.1} mm, {T+.15:.2f} mm], [{BC-T-.15+.5:.2f} mm, {T+.15:.2f} mm]])
+    b = polygon([[-{BC+.1} mm, 0.4 mm], [-{BC+.1} mm, {T+.15:.2f} mm], [-{BC-T-.15+.5:.2f} mm, {T+.15:.2f} mm]]) }}
   flanke = cut(flanken)
   frame print_bed = place(origin: [-{BC} mm, 0, 0], z: [-1, 0, 0])
 """
@@ -164,15 +167,15 @@ part "Platine mit Modul und Tastern" {{
   bought
   sketch p on xy(1.8 mm) {{ o = {poly(b)} }}
   platte = extrude(p, 0.8 mm)
-  sketch m on xy(2.6 mm) {{ o = rect(13 mm, 18 mm, center: [-10.2 mm, 0]) }}
+  sketch m on xy(2.6 mm) {{ o = rect(13 mm, 18 mm, center: [10.2 mm, 0]) }}
   modul = extrude(m, 2.05 mm)
   sketch t on xy(2.6 mm) {{ o = repeat(rect(5.1 mm, 5.1 mm), at: [[{X0} mm, {SY} mm], [{X0} mm, -{SY} mm]]) }}
   taster = extrude(t, 1.0 mm)
   sketch k on xy(3.6 mm) {{ o = repeat(circle(d: 2 mm), at: [[{X0} mm, {SY} mm], [{X0} mm, -{SY} mm]]) }}
   knopf = extrude(k, 0.5 mm)
-  sketch c on xy(2.6 mm) {{ o = rect(3.2 mm, 1.6 mm, center: [12.1 mm, -12.6 mm]) }}
+  sketch c on xy(2.6 mm) {{ o = rect(3.2 mm, 1.6 mm, center: [-12.1 mm, 12.6 mm]) }}
   kondensator = extrude(c, 1.6 mm)
-  sketch l on xy(2.6 mm) {{ o = repeat(rect(2.0 mm, 1.25 mm), at: [[0, 17.35 mm], [0, 15.45 mm]]) }}
+  sketch l on xy(2.6 mm) {{ o = repeat(rect(2.0 mm, 1.25 mm), at: [[0, -17.35 mm], [0, -15.45 mm]]) }}
   led = extrude(l, 0.8 mm)
 '''
 open(D+'platine.part.txt','w').write(pl+fr)
@@ -184,8 +187,8 @@ part "Knopfzelle CR2016" {{
   sketch z on xy(2.6 mm) {{ o = circle(d: 20.0 mm, center: [{CX} mm, 0]) }}
   zelle = extrude(z, 1.6 mm)
 '''+fr)
-# Federclip MY-2016-02 nach Zeichnung: Blech 0,25, gesamt 2,2 hoch, Öffnung nach rechts
-def um(P): return Polygon([(CX+a,b) for a,b in P])
+# Federclip MY-2016-02 nach Zeichnung: Blech 0,25, gesamt 2,2 hoch, Öffnung nach links
+def um(P): return Polygon([(CX-a,-b) for a,b in P])
 u=[(-7.4,7.65),(-4.5,10.55),(5.0,10.55),(7.8,7.0),(6.3,0)]; u+=[(a,-b) for a,b in u[-2::-1]]
 platte=um(u); innenkante=platte.buffer(-.25,join_style=2)
 stopp=unary_union([um([(-7.4,7.65),(-4.5,10.55),(-4.32,10.37),(-7.22,7.47)]),um([(-7.4,-7.65),(-4.5,-10.55),(-4.32,-10.37),(-7.22,-7.47)])])
@@ -203,10 +206,10 @@ part "Federclip MY-2016-02" {{
   beine = extrude(l, 2.0 mm, down: true)
   sketch f on xy(2.85 mm) {{ a = repeat(rect(2.0 mm, 1.1 mm), at: [[{CX-1.55} mm, 10.85 mm], [{CX+1.55} mm, 10.85 mm], [{CX-1.55} mm, -10.85 mm], [{CX+1.55} mm, -10.85 mm]]) }}
   fuesse = extrude(f, 0.25 mm, down: true)
-  sketch n on xy(4.6 mm) {{ a = repeat(rect(2.0 mm, 3.3 mm), at: [[{CX-1} mm, 5.6 mm], [{CX-1} mm, -5.6 mm]]) }}
+  sketch n on xy(4.6 mm) {{ a = repeat(rect(2.0 mm, 3.3 mm), at: [[{CX+1} mm, 5.6 mm], [{CX+1} mm, -5.6 mm]]) }}
   federn = extrude(n, 0.4 mm, down: true)
 '''+fr)
 u="\n".join(f'  use {n} = part("{n}.part")' for n in ('haube','bodenplatte','clip','platine','zelle','kontakte'))
 j="\n".join(f'  joint {n}_sitz = fixed(haube.ursprung, {n}.ursprung, same_way: true)' for n in ('bodenplatte','clip','platine','zelle','kontakte'))
 open(D+'main.asm.txt','w').write(f'partdown 3\nassembly "Satzball Fernbedienung, flach mit Clip" {{\n{u}\n{j}\n}}\n')
-json.dump({"title":"Drei Teile ohne Stützen","reason":"Rastung brach, Innenrand der Haube druckte schlecht. Jetzt Schrauben, gerade Innenwand, eigener Clip."},open(D+'change.json','w'),ensure_ascii=False)
+json.dump({"title":"Hakenleiste breit abgestützt","reason":"Die Hakenleiste am Clip war zu dünn und könnte abbrechen. Platine dafür um 180 Grad gedreht."},open(D+'change.json','w'),ensure_ascii=False)

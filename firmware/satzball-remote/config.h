@@ -9,8 +9,19 @@
 #if defined(SATZBALL_E73)
 // Variante E73: Ebyte E73-2G4M08S1C frei verdrahtet (hardware/e73/), Board
 // "Satzball E73" aus firmware/e73-board. CR2032 direkt an VDD/VDDH, ohne Diode.
+// Im flachen Clip-Gehäuse (hardware/e73/clip-flach) liegt die Platine um 180°
+// gedreht (LED unten), dort ist die obere Taste also die an Pad 6. Für alle
+// anderen E73-Gehäuse PLATINE_GEDREHT auf 0 stellen.
+#ifndef PLATINE_GEDREHT
+#define PLATINE_GEDREHT 1
+#endif
+#if PLATINE_GEDREHT
+#define PIN_BTN_LEFT    D1   // P1.13  Pad 6  Taste OBEN
+#define PIN_BTN_RIGHT   D0   // P0.28  Pad 4  Taste UNTEN
+#else
 #define PIN_BTN_LEFT    D0   // P0.28  Pad 4  Taste OBEN
 #define PIN_BTN_RIGHT   D1   // P1.13  Pad 6  Taste UNTEN
+#endif
 #define PIN_LED_MONO    D2   // P0.02  Pad 7  eine LED über 1 kΩ, Kathode an GND
 #else
 // Variante XIAO: Seeed XIAO nRF52840, abgestimmt mit hardware/elektronik.

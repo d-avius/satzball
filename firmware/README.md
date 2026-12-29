@@ -40,7 +40,7 @@ Abgestimmt mit dem Elektronik-Thread (Doku dort: `hardware/elektronik/README.md`
 | LED rot/grün/blau | – | P0.26 / P0.30 / P0.06 | Onboard-RGB, aktiv LOW |
 | Knopfzelle | 3V3 / GND | – | CR2032 über Schottky BAT85 an 3V3, 100 µF Keramik als Puffer |
 
-Board: **Seeed XIAO nRF52840** (ohne „Sense“). Andere Pins stellt man in `satzball-remote/config.h` ein.
+Board: **Seeed XIAO nRF52840** (ohne „Sense“). Der Nachbau **Super52840** hat dieselben Pins (`112` = D7, `113` = D8) und nutzt dieselbe Datei, Aufbau in `hardware/super52840`; vor dem Aufspielen in `INFO_UF2.TXT` prüfen, dass SoftDevice S140 7.x drauf ist. Andere Pins stellt man in `satzball-remote/config.h` ein.
 
 ## Bauen und Aufspielen
 

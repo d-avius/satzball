@@ -28,6 +28,8 @@
 // Die Taster sitzen über und unter dem um 90° gedrehten XIAO (Draufsicht,
 // USB-C rechts). D7/D8 sind sonst UART-RX bzw. SPI-SCK; beides wird nicht
 // benutzt (Debug läuft über USB).
+// Gilt unverändert für den Super52840 (XIAO-Klon, gleiche Pins), siehe
+// hardware/super52840. Dort zeigt USB-C nach unten.
 #define PIN_BTN_LEFT    D7   // P1.12  Taste OBEN
 #define PIN_BTN_RIGHT   D8   // P1.13  Taste UNTEN
 

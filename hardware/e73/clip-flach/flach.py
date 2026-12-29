@@ -27,9 +27,9 @@ b=rotate(M.platine(),180,origin=(0,0))
 rrect=lambda w,h,cy,r:box(-w/2+r,cy-h/2+r,w/2-r,cy+h/2-r).buffer(r,quad_segs=24)
 SLOT=rrect(29.4,13.8,10.2,4.7)
 def tasten(s,HB=5.0):
-  taste=unary_union([rrect(28,12.4,10.2,4.0),box(14-HB,.8,14,8.2),box(-14,.8,-14+HB,8.2)])
+  taste=unary_union([rrect(28,12.4,10.2,4.0),box(14-HB,-6,14,8.2),box(-14,-6,-14+HB,8.2)]).buffer(1.7,quad_segs=10).buffer(-1.7,quad_segs=10)  # Schlitzecken innen r=1,0, aussen r=1,7
   sl=taste.buffer(.7,join_style=2).difference(taste).intersection(box(-20,.8,20,10.2)).union(rrect(29.4,13.8,10.2,4.7).difference(taste).intersection(box(-20,10.2,20,18)))
-  sl=sl.buffer(.02,join_style=2).buffer(-.02,join_style=2).simplify(.005)
+  sl=sl.buffer(.02,join_style=2).buffer(-.02,join_style=2).buffer(-.345,quad_segs=8).buffer(.345,quad_segs=8).simplify(.004)  # runde Schlitzenden
   t=[Polygon(p.exterior) for p in getattr(sl,'geoms',[sl]) if p.area>.1]; assert all(not p.interiors for p in sl.geoms); return [Polygon([(x,s*y) for x,y in p.exterior.coords]) for p in t]
 SCHL=''.join(f"    s{i} = {poly(p)}\n" for i,p in enumerate(tasten(1)+tasten(-1)))
 def balken():
@@ -38,7 +38,6 @@ def balken():
   return list(oben.geoms)+[Polygon([(x,-y) for x,y in p.exterior.coords]) for p in unten.geoms]
 BALK=''.join(f"    b{i} = {poly(p)}\n" for i,p in enumerate(balken()))
 RT=.6; RX=[2.6*i for i in range(-3,4)]   # Rillentiefe, Lage
-RILL=''.join(f"    r{i} = {poly(Polygon([(x-.85,H+.05),(x+.85,H+.05),(x+.2,H-RT),(x-.2,H-RT)]))}\n" for i,x in enumerate(RX))
 SX,SYS=7.0,-17.5          # Schrauben
 WAND=20.0                 # innere Wand oben (gerade), dahinter die Nut fuer die Hakenleiste
 ECK=box(-19,9.7,-12.0,17).intersection(U.buffer(-1.2)).difference(b.buffer(.2)).difference(SLOT.buffer(.25))
@@ -83,9 +82,8 @@ part "Haube mit zwei Tasten" {{
   sketch balken_flach on xy({DECKE} mm) {{ m = repeat(rect(6.8 mm, 4.3 mm), at: [[1.3 mm, 13.15 mm], [1.3 mm, -13.15 mm]]) }}
   balken_mitte = extrude(balken_flach, 0.8 mm, down: true)
   // why: Sieben fühlbare Rillen auf der oberen Taste. Sie sind eingelassen, weil die Haube mit den Tasten nach unten druckt, und haben 45-Grad-Flanken, damit sie ohne Stützen und ohne breite Brücken drucken. Sie liegen nur über dem dicken Balken.
-  sketch rillen on xz(-11.4 mm) {{
-{RILL}  }}
-  griffrillen = cut(rillen, depth: 3.5 mm)
+  sketch rillen on xy({H} mm) {{ r = repeat(slot(from: [0, 12.2 mm], to: [0, 14.1 mm], width: 1.6 mm), at: [{', '.join(f'[{x:.1f} mm, 0]' for x in RX)}]) }}
+  griffrillen = cut(rillen, depth: {RT} mm, draft: 45 deg)
   sketch nasen on xy({DECKE} mm) {{ n = repeat(circle(d: 3.0 mm), at: [[{X0} mm, {SY} mm], [{X0} mm, -{SY} mm]]) }}
   druecker = extrude(nasen, 0.9 mm, down: true)
   // Anschläge: über dem Chip und an den linken Platinenecken; rechts hält die Wand
@@ -256,4 +254,4 @@ part "Federclip MY-2016-02" {{
 u="\n".join(f'  use {n} = part("{n}.part")' for n in ('haube','bodenplatte','clip','schraube_1','schraube_2','platine','zelle','kontakte'))
 j="\n".join(f'  joint {n}_sitz = fixed(haube.ursprung, {n}.ursprung, same_way: true)' for n in ('bodenplatte','clip','schraube_1','schraube_2','platine','zelle','kontakte'))
 open(D+'main.asm.txt','w').write(f'partdown 3\nassembly "Satzball Fernbedienung, flach mit Clip" {{\n{u}\n{j}\n}}\n')
-json.dump({"title":"Rillen auf der oberen Taste","reason":"Die Taste für das eigene Feld soll man sehen und fühlen können."},open(D+'change.json','w'),ensure_ascii=False)
+json.dump({"title":"Ecken an Schlitzen und Rillen verrundet","reason":"Wunsch: keine spitzen Ecken mehr."},open(D+'change.json','w'),ensure_ascii=False)

@@ -40,7 +40,7 @@ Abgestimmt mit dem Elektronik-Thread (Doku dort: `hardware/elektronik/README.md`
 | LED rot/grün/blau | – | P0.26 / P0.30 / P0.06 | Onboard-RGB, aktiv LOW |
 | Knopfzelle | 3V3 / GND | – | CR2032 über Schottky BAT85 an 3V3, 100 µF Keramik als Puffer |
 
-Board: **Seeed XIAO nRF52840** (ohne „Sense“). Andere Pins stellt man in `satzball-remote/config.h` ein.
+Board: **Seeed XIAO nRF52840** (ohne „Sense“). Der Nachbau **Super52840** hat dieselben Pins (`112` = D7, `113` = D8) und nutzt dieselbe Datei, Aufbau in `hardware/super52840`; vor dem Aufspielen in `INFO_UF2.TXT` prüfen, dass SoftDevice S140 7.x drauf ist. Andere Pins stellt man in `satzball-remote/config.h` ein.
 
 ## Bauen und Aufspielen
 
@@ -57,6 +57,10 @@ Getestet: Kompiliert mit Seeed nRF52 Boards 1.1.13 (122 KB Flash, 15 KB RAM). Di
 USB darf beim Aufspielen stecken, während die Zelle drin ist: Die Schottky-Diode sperrt den Rückstrom in die Zelle.
 
 **Debuggen:** In `config.h` `DEBUG_SERIAL 1` setzen; Meldungen kommen über USB-Seriell (115200).
+
+## Variante E73 (frei verdrahtet, ohne XIAO)
+
+Für die kleinere, günstigere Bauform mit dem Funkmodul Ebyte E73-2G4M08S1C ([`hardware/e73`](../hardware/e73/README.md)) gibt es eine eigene Board-Definition in [`e73-board/`](e73-board/README.md). Der Code ist derselbe; mit dem Board „Satzball E73“ gelten andere Pins, eine einfarbige LED (Blinkmuster statt Farben) und Spannungsschwellen ohne Diode. Aufgespielt wird per SWD mit einem Raspberry Pi Pico.
 
 ## Koppeln
 

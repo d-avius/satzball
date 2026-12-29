@@ -47,7 +47,8 @@ Batteriewechsel: die zwei Schrauben lösen, Bodenplatte abnehmen, Platine heraus
 ## Geprüft
 
 - Schrauben (DIN 965, Kopf 3,8 mm) mitmodelliert: Die Köpfe liegen überall mindestens 0,35 mm unter der Außenfläche, die Spitzen enden 0,6 mm unter der Haubenoberseite innen und neben der Taste
-- Tasten: Querbalken innen und Gelenkstege ganz außen gegen Verkippen. Als Platte gerechnet (PETG, Taster 2,5 N, mit Aufsetzen auf Clip und Funkmodul) löst die Taste mittig bei ca. 3 N aus und außen auf der äußeren Tastenhälfte bei ca. 2,5–7 N. Nicht ausgelöst wird in der Rechnung ganz am linken Rand auf Höhe des Federclips und innen nahe der Gehäusemitte neben dem Taster. Die Zahlen sind eine Schätzung, kein Versuch
+- Obere Taste (Punkt links) mit sieben fühlbaren Rillen: 3,5 mm lang, 1,6 mm breit, 0,6 mm tief, Flanken 45°, darunter bleiben mindestens 1,1 mm. Eingelassen statt erhaben, weil die Haube mit den Tasten nach unten druckt; keine Stützen nötig. Bei zu dicht gedrückter erster Schicht werden sie schmaler, dann in der Slicer-Einstellung „Elefantenfuß-Kompensation“ nachstellen
+- Tasten: Querbalken innen und Gelenkstege ganz außen gegen Verkippen. Als Platte gerechnet (PETG, Taster 2,5 N, mit Aufsetzen auf Clip und Funkmodul) löst die Taste mittig bei ca. 3 N aus und außen auf der äußeren Tastenhälfte bei ca. 2,5–8 N (mit Rillen). Nicht ausgelöst wird in der Rechnung ganz am linken Rand auf Höhe des Federclips und innen nahe der Gehäusemitte neben dem Taster. Die Zahlen sind eine Schätzung, kein Versuch
 - Hakenleiste des Clips: über die vollen 18 mm Clipbreite keilförmig abgestützt, am Fuß 4,2 mm statt vorher 0,8 mm dick
 - Platine: KiCad-Regelprüfung ohne Fehler und ohne offene Verbindungen (nur Hinweise), Netze gegen die Pinbelegung der Firmware verglichen
 - Gehäuse: keine Überschneidung der Teile; 0,1 mm Luft zwischen Taste und Taster, 0,3 mm über dem Federclip (unter den Tasten 0,6 mm)

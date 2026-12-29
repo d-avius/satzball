@@ -37,6 +37,8 @@ def balken():
   oben=q.difference(box(-20,10,-9.5,14.4)).difference(box(-2,10,4.6,20)); unten=q.difference(box(-2,10,4.6,20))
   return list(oben.geoms)+[Polygon([(x,-y) for x,y in p.exterior.coords]) for p in unten.geoms]
 BALK=''.join(f"    b{i} = {poly(p)}\n" for i,p in enumerate(balken()))
+RT=.6; RX=[2.6*i for i in range(-3,4)]   # Rillentiefe, Lage
+RILL=''.join(f"    r{i} = {poly(Polygon([(x-.85,H+.05),(x+.85,H+.05),(x+.2,H-RT),(x-.2,H-RT)]))}\n" for i,x in enumerate(RX))
 SX,SYS=7.0,-17.5          # Schrauben
 WAND=20.0                 # innere Wand oben (gerade), dahinter die Nut fuer die Hakenleiste
 ECK=box(-19,9.7,-12.0,17).intersection(U.buffer(-1.2)).difference(b.buffer(.2)).difference(SLOT.buffer(.25))
@@ -80,6 +82,10 @@ part "Haube mit zwei Tasten" {{
   balken = extrude(balken_tief, 1.2 mm, down: true)
   sketch balken_flach on xy({DECKE} mm) {{ m = repeat(rect(6.8 mm, 4.3 mm), at: [[1.3 mm, 13.15 mm], [1.3 mm, -13.15 mm]]) }}
   balken_mitte = extrude(balken_flach, 0.8 mm, down: true)
+  // why: Sieben fühlbare Rillen auf der oberen Taste. Sie sind eingelassen, weil die Haube mit den Tasten nach unten druckt, und haben 45-Grad-Flanken, damit sie ohne Stützen und ohne breite Brücken drucken. Sie liegen nur über dem dicken Balken.
+  sketch rillen on xz(-11.4 mm) {{
+{RILL}  }}
+  griffrillen = cut(rillen, depth: 3.5 mm)
   sketch nasen on xy({DECKE} mm) {{ n = repeat(circle(d: 3.0 mm), at: [[{X0} mm, {SY} mm], [{X0} mm, -{SY} mm]]) }}
   druecker = extrude(nasen, 0.9 mm, down: true)
   // Anschläge: über dem Chip und an den linken Platinenecken; rechts hält die Wand
@@ -250,4 +256,4 @@ part "Federclip MY-2016-02" {{
 u="\n".join(f'  use {n} = part("{n}.part")' for n in ('haube','bodenplatte','clip','schraube_1','schraube_2','platine','zelle','kontakte'))
 j="\n".join(f'  joint {n}_sitz = fixed(haube.ursprung, {n}.ursprung, same_way: true)' for n in ('bodenplatte','clip','schraube_1','schraube_2','platine','zelle','kontakte'))
 open(D+'main.asm.txt','w').write(f'partdown 3\nassembly "Satzball Fernbedienung, flach mit Clip" {{\n{u}\n{j}\n}}\n')
-json.dump({"title":"Tasten mit Querbalken","reason":"Beim Drücken an der Seite verkippte die Taste, ohne den Taster auszulösen."},open(D+'change.json','w'),ensure_ascii=False)
+json.dump({"title":"Rillen auf der oberen Taste","reason":"Die Taste für das eigene Feld soll man sehen und fühlen können."},open(D+'change.json','w'),ensure_ascii=False)

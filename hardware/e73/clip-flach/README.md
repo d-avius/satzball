@@ -46,6 +46,7 @@ Batteriewechsel: die zwei Schrauben lösen, Bodenplatte abnehmen, Platine heraus
 
 ## Geprüft
 
+- Schrauben (DIN 965, Kopf 3,8 mm) mitmodelliert: Die Köpfe liegen überall mindestens 0,35 mm unter der Außenfläche, die Spitzen enden 0,6 mm unter der Haubenoberseite innen und neben der Taste
 - Hakenleiste des Clips: über die vollen 18 mm Clipbreite keilförmig abgestützt, am Fuß 4,2 mm statt vorher 0,8 mm dick
 - Platine: KiCad-Regelprüfung ohne Fehler und ohne offene Verbindungen (nur Hinweise), Netze gegen die Pinbelegung der Firmware verglichen
 - Gehäuse: keine Überschneidung der Teile; 0,15 mm Luft zwischen Taste und Taster, 0,3 mm über dem Federclip (unter den Tasten 0,55 mm)

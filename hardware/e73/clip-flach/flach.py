@@ -26,7 +26,7 @@ RUND=f"""  // why: Kante rundum ein Radius = halbe Höhe, geht über alle drei D
 b=rotate(M.platine(),180,origin=(0,0))
 rrect=lambda w,h,cy,r:box(-w/2+r,cy-h/2+r,w/2-r,cy+h/2-r).buffer(r,quad_segs=24)
 SLOT=rrect(29.4,13.8,10.2,4.7)
-SX,SYS=7.0,-18.4          # Schrauben
+SX,SYS=7.0,-17.5          # Schrauben
 WAND=20.0                 # innere Wand oben (gerade), dahinter die Nut fuer die Hakenleiste
 ECK=box(-19,9.7,-12.0,17).intersection(U.buffer(-1.2)).difference(b.buffer(.2)).difference(SLOT.buffer(.25))
 ECK=max(ECK.geoms,key=lambda q:q.area) if hasattr(ECK,'geoms') else ECK
@@ -51,8 +51,13 @@ part "Haube mit zwei Tasten" {{
   sketch clipluft on xy({DECKE+.25} mm) {{ r = repeat(rect(14.5 mm, 5.0 mm), at: [[-7.55 mm, 8.5 mm], [-7.55 mm, -8.5 mm]]) }}
   cliptasche = cut(clipluft, depth: 0.3 mm)
   // Zwei volle Schraubdome am unteren Rand
+  // why: Die Schrauben sitzen so weit innen, dass die Köpfe ganz in der ebenen Rückseite versinken. Der Dom reicht dafür unter die Tastenkante; dort ist er 45 Grad abgeschrägt, damit die Taste frei bleibt und er ohne Stützen druckt.
   sketch dome on xy({DECKE} mm) {{ d = repeat(rect(4.2 mm, 3.9 mm), at: [[-{SX} mm, -18.7 mm], [{SX} mm, -18.7 mm]]) }}
   schraubdome = extrude(dome, {DECKE-2.5:.2f} mm, down: true)
+  sketch domfuss on yz({SX+2.1} mm) {{ d = polygon([[-18 mm, 2.5 mm], [-15.9 mm, 2.5 mm], [-15.9 mm, 3.75 mm], [-16.75 mm, 4.6 mm], [-18 mm, 4.6 mm]]) }}
+  domfuss_a = extrude(domfuss, 4.2 mm, down: true)
+  sketch domfuss_l on yz(-{SX-2.1} mm) {{ d = polygon([[-18 mm, 2.5 mm], [-15.9 mm, 2.5 mm], [-15.9 mm, 3.75 mm], [-16.75 mm, 4.6 mm], [-18 mm, 4.6 mm]]) }}
+  domfuss_b = extrude(domfuss_l, 4.2 mm, down: true)
   // why: Zwei Tasten 28 x 12,4 mm. Je zwei schmale, dünne Stege zur Mitte sind das Gelenk; der Taster liegt fast in der Mitte darunter.
   sketch tasten on xy({H} mm) {{
     a = rect(29.4 mm, 13.8 mm, center: [0, 10.2 mm], corner: 4.7 mm) - rect(28 mm, 12.4 mm, center: [0, 10.2 mm], corner: 4.0 mm) - repeat(rect(5 mm, 1.6 mm), at: [[-7 mm, 3.65 mm], [7 mm, 3.65 mm]])
@@ -133,8 +138,8 @@ part "Hosenclip" {{
 open(D+'clip.part.txt','w').write(cl+fr)
 # --- Bodenplatte
 c=.15
-KEG="".join(f"""  sketch kegel_a{n} on xy(0.49 mm) {{ k = circle(d: 4.1 mm, center: [{x} mm, {SYS} mm]) }}
-  sketch kegel_b{n} on xy(1.39 mm) {{ k = circle(d: 2.3 mm, center: [{x} mm, {SYS} mm]) }}
+KEG="".join(f"""  sketch kegel_a{n} on xy(0.29 mm) {{ k = circle(d: 4.1 mm, center: [{x} mm, {SYS} mm]) }}
+  sketch kegel_b{n} on xy(1.19 mm) {{ k = circle(d: 2.3 mm, center: [{x} mm, {SYS} mm]) }}
   senkung{n} = cut(loft: [kegel_a{n}, kegel_b{n}])
 """ for n,x in ((1,-SX),(2,SX)))
 bp=f"""partdown 3
@@ -149,16 +154,36 @@ part "Bodenplatte" {{
   sketch federnut on yz(9.4 mm) {{ n = polygon([[{YE-c+.02:.2f} mm, 0.13 mm], [{YE-c-.75:.2f} mm, 0.9 mm], [{YE-c+.02:.2f} mm, 1.67 mm]]) }}
   nut_unten = cut(federnut, depth: 18.8 mm)
   // why: Verdickung unter den Schrauben, damit der Senkkopf Material hat; sie zentriert zugleich die Haube
-  sketch polster on xy({T} mm) {{ p = repeat(rect(4.2 mm, 3.0 mm, corner: 0.4 mm), at: [[-{SX} mm, -18.3 mm], [{SX} mm, -18.3 mm]]) }}
+  sketch polster on xy({T} mm) {{ p = repeat(rect(4.2 mm, 4.0 mm, corner: 0.4 mm), at: [[-{SX} mm, -17.8 mm], [{SX} mm, -17.8 mm]]) }}
   schraubpolster = extrude(polster, 0.6 mm)
   sketch loch on xy(2.4 mm) {{ l = repeat(circle(d: 2.3 mm), at: [[-{SX} mm, {SYS} mm], [{SX} mm, {SYS} mm]]) }}
   durchgang = cut(loch, depth: 2.4 mm)
-  // Senkung für M2 Senkkopf (Kopf 3,8 mm), 0,5 mm versenkt
-  sketch kopf on xy(0.5 mm) {{ k = repeat(circle(d: 4.1 mm), at: [[-{SX} mm, {SYS} mm], [{SX} mm, {SYS} mm]]) }}
-  kopfraum = cut(kopf, depth: 0.5 mm)
+  // Senkung für M2 Senkkopf (Kopf 3,8 mm)
+  sketch kopf on xy(0.3 mm) {{ k = repeat(circle(d: 4.1 mm), at: [[-{SX} mm, {SYS} mm], [{SX} mm, {SYS} mm]]) }}
+  kopfraum = cut(kopf, depth: 0.3 mm)
 {KEG}  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1])
 """
 open(D+'bodenplatte.part.txt','w').write(bp+fr)
+# --- Schrauben: DIN 965 M2 x 4, Kopf 3,8 mm; Kopfoberseite dort, wo der Kegel aufsitzt
+ZK=.46
+sc={n:f"""  sketch s{n}a on xy({ZK} mm) {{ k = circle(d: 3.8 mm, center: [{x} mm, {SYS} mm]) }}
+  sketch s{n}b on xy({ZK+.9:.2f} mm) {{ k = circle(d: 2.0 mm, center: [{x} mm, {SYS} mm]) }}
+  kopf{n} = loft([s{n}a, s{n}b])
+  sketch s{n}c on xy({ZK+.89:.2f} mm) {{ k = circle(d: 2.0 mm, center: [{x} mm, {SYS} mm]) }}
+  schaft{n} = extrude(s{n}c, {2.45-ZK-.89:.2f} mm)
+  sketch s{n}d on xy(2.44 mm) {{ k = circle(d: 1.55 mm, center: [{x} mm, {SYS} mm]) }}
+  gewinde{n} = extrude(s{n}d, {ZK+4-2.44:.2f} mm)
+  sketch s{n}e on xy({ZK+.5:.2f} mm) {{ k = rect(1.9 mm, 0.45 mm, center: [{x} mm, {SYS} mm]) + rect(0.45 mm, 1.9 mm, center: [{x} mm, {SYS} mm]) }}
+  kreuz{n} = cut(s{n}e, depth: 0.5 mm)
+""" for n,x in ((1,-SX),(2,SX))}
+for n in sc: open(D+f'schraube_{n}.part.txt','w').write(f"""partdown 3
+part "Senkkopfschraube M2 x 4 ({n})" {{
+  material "304 stainless"
+  color "#b8bcc2"
+  bought
+  designation "DIN 965 M2 x 4"
+  // rough: Gewinde vereinfacht; im Dom ist nur der Kern (1,55 mm) gezeichnet, weil sich das Gewinde dort einschneidet
+{sc[n]}"""+fr)
 # --- Platine + Teile
 pl=f'''partdown 3
 part "Platine mit Modul und Tastern" {{
@@ -209,7 +234,7 @@ part "Federclip MY-2016-02" {{
   sketch n on xy(4.6 mm) {{ a = repeat(rect(2.0 mm, 3.3 mm), at: [[{CX+1} mm, 5.6 mm], [{CX+1} mm, -5.6 mm]]) }}
   federn = extrude(n, 0.4 mm, down: true)
 '''+fr)
-u="\n".join(f'  use {n} = part("{n}.part")' for n in ('haube','bodenplatte','clip','platine','zelle','kontakte'))
-j="\n".join(f'  joint {n}_sitz = fixed(haube.ursprung, {n}.ursprung, same_way: true)' for n in ('bodenplatte','clip','platine','zelle','kontakte'))
+u="\n".join(f'  use {n} = part("{n}.part")' for n in ('haube','bodenplatte','clip','schraube_1','schraube_2','platine','zelle','kontakte'))
+j="\n".join(f'  joint {n}_sitz = fixed(haube.ursprung, {n}.ursprung, same_way: true)' for n in ('bodenplatte','clip','schraube_1','schraube_2','platine','zelle','kontakte'))
 open(D+'main.asm.txt','w').write(f'partdown 3\nassembly "Satzball Fernbedienung, flach mit Clip" {{\n{u}\n{j}\n}}\n')
-json.dump({"title":"Hakenleiste breit abgestützt","reason":"Die Hakenleiste am Clip war zu dünn und könnte abbrechen. Platine dafür um 180 Grad gedreht."},open(D+'change.json','w'),ensure_ascii=False)
+json.dump({"title":"Schrauben weiter innen","reason":"Die Schraubenköpfe lagen fast bündig mit der Verrundung. Schrauben jetzt mitmodelliert."},open(D+'change.json','w'),ensure_ascii=False)

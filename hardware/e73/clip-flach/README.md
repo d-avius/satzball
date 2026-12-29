@@ -47,9 +47,10 @@ Batteriewechsel: die zwei Schrauben lösen, Bodenplatte abnehmen, Platine heraus
 ## Geprüft
 
 - Schrauben (DIN 965, Kopf 3,8 mm) mitmodelliert: Die Köpfe liegen überall mindestens 0,35 mm unter der Außenfläche, die Spitzen enden 0,6 mm unter der Haubenoberseite innen und neben der Taste
+- Tasten: Querbalken innen und Gelenkstege ganz außen gegen Verkippen. Als Platte gerechnet (PETG, Taster 2,5 N, mit Aufsetzen auf Clip und Funkmodul) löst die Taste mittig bei ca. 3 N aus und außen auf der äußeren Tastenhälfte bei ca. 2,5–7 N. Nicht ausgelöst wird in der Rechnung ganz am linken Rand auf Höhe des Federclips und innen nahe der Gehäusemitte neben dem Taster. Die Zahlen sind eine Schätzung, kein Versuch
 - Hakenleiste des Clips: über die vollen 18 mm Clipbreite keilförmig abgestützt, am Fuß 4,2 mm statt vorher 0,8 mm dick
 - Platine: KiCad-Regelprüfung ohne Fehler und ohne offene Verbindungen (nur Hinweise), Netze gegen die Pinbelegung der Firmware verglichen
-- Gehäuse: keine Überschneidung der Teile; 0,15 mm Luft zwischen Taste und Taster, 0,3 mm über dem Federclip (unter den Tasten 0,55 mm)
+- Gehäuse: keine Überschneidung der Teile; 0,1 mm Luft zwischen Taste und Taster, 0,3 mm über dem Federclip (unter den Tasten 0,6 mm)
 - Druck: jede 0,2-mm-Schicht liegt auf der darunter auf; steiler als 45° sind nur die ersten Schichten der Außenrundung (höchstens rund 0,5 mm je Schicht, wie bei der ersten Haube)
 - Zusammenbau: Einhängen und Zuklappen der Bodenplatte in fünf Querschnitten durchgerechnet, geht frei
 - Maße des Federclips aus der Herstellerzeichnung vom 1.3.2022, kein Muster gemessen

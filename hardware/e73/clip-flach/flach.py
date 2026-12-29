@@ -26,6 +26,17 @@ RUND=f"""  // why: Kante rundum ein Radius = halbe Höhe, geht über alle drei D
 b=rotate(M.platine(),180,origin=(0,0))
 rrect=lambda w,h,cy,r:box(-w/2+r,cy-h/2+r,w/2-r,cy+h/2-r).buffer(r,quad_segs=24)
 SLOT=rrect(29.4,13.8,10.2,4.7)
+def tasten(s,HB=5.0):
+  taste=unary_union([rrect(28,12.4,10.2,4.0),box(14-HB,.8,14,8.2),box(-14,.8,-14+HB,8.2)])
+  sl=taste.buffer(.7,join_style=2).difference(taste).intersection(box(-20,.8,20,10.2)).union(rrect(29.4,13.8,10.2,4.7).difference(taste).intersection(box(-20,10.2,20,18)))
+  sl=sl.buffer(.02,join_style=2).buffer(-.02,join_style=2).simplify(.005)
+  t=[Polygon(p.exterior) for p in getattr(sl,'geoms',[sl]) if p.area>.1]; assert all(not p.interiors for p in sl.geoms); return [Polygon([(x,s*y) for x,y in p.exterior.coords]) for p in t]
+SCHL=''.join(f"    s{i} = {poly(p)}\n" for i,p in enumerate(tasten(1)+tasten(-1)))
+def balken():
+  k=rrect(28,12.4,10.2,4.0).buffer(-.3); q=k.intersection(box(-13.4,11,13.4,15.3))
+  oben=q.difference(box(-20,10,-9.5,14.4)).difference(box(-2,10,4.6,20)); unten=q.difference(box(-2,10,4.6,20))
+  return list(oben.geoms)+[Polygon([(x,-y) for x,y in p.exterior.coords]) for p in unten.geoms]
+BALK=''.join(f"    b{i} = {poly(p)}\n" for i,p in enumerate(balken()))
 SX,SYS=7.0,-17.5          # Schrauben
 WAND=20.0                 # innere Wand oben (gerade), dahinter die Nut fuer die Hakenleiste
 ECK=box(-19,9.7,-12.0,17).intersection(U.buffer(-1.2)).difference(b.buffer(.2)).difference(SLOT.buffer(.25))
@@ -47,9 +58,10 @@ part "Haube mit zwei Tasten" {{
   wand_oben = extrude(wand, {DECKE-T:.2f} mm, down: true)
   sketch nut on yz(-9.5 mm) {{ r = polygon([[{WAND-.1} mm, 2.35 mm], [{WAND+.65} mm, 3.1 mm], [{WAND+.65} mm, 3.2 mm], [{WAND-.1} mm, 3.95 mm]]) }}
   hakennut = cut(nut, depth: -19 mm)
-  // why: Die Tasten sind über dem Federclip etwas dünner, damit sie beim Drücken nicht aufsetzen
-  sketch clipluft on xy({DECKE+.25} mm) {{ r = repeat(rect(14.5 mm, 5.0 mm), at: [[-7.55 mm, 8.5 mm], [-7.55 mm, -8.5 mm]]) }}
-  cliptasche = cut(clipluft, depth: 0.3 mm)
+  // why: Über Federclip und Funkmodul sind die Tasten innen etwas dünner, damit sie beim Drücken nicht vorzeitig aufsetzen
+  sketch clipluft on xy({DECKE+.3} mm) {{ r = repeat(rect(14.6 mm, 5.7 mm), at: [[-7.0 mm, 8.05 mm], [-7.0 mm, -8.05 mm]])
+    m = repeat(rect(11.1 mm, 4.3 mm), at: [[8.75 mm, 7.35 mm], [8.75 mm, -7.35 mm]]) }}
+  luft = cut(clipluft, depth: 0.35 mm)
   // Zwei volle Schraubdome am unteren Rand
   // why: Die Schrauben sitzen so weit innen, dass die Köpfe ganz in der ebenen Rückseite versinken. Der Dom reicht dafür unter die Tastenkante; dort ist er 45 Grad abgeschrägt, damit die Taste frei bleibt und er ohne Stützen druckt.
   sketch dome on xy({DECKE} mm) {{ d = repeat(rect(4.2 mm, 3.9 mm), at: [[-{SX} mm, -18.7 mm], [{SX} mm, -18.7 mm]]) }}
@@ -58,17 +70,18 @@ part "Haube mit zwei Tasten" {{
   domfuss_a = extrude(domfuss, 4.2 mm, down: true)
   sketch domfuss_l on yz(-{SX-2.1} mm) {{ d = polygon([[-18 mm, 2.5 mm], [-15.9 mm, 2.5 mm], [-15.9 mm, 3.75 mm], [-16.75 mm, 4.6 mm], [-18 mm, 4.6 mm]]) }}
   domfuss_b = extrude(domfuss_l, 4.2 mm, down: true)
-  // why: Zwei Tasten 28 x 12,4 mm. Je zwei schmale, dünne Stege zur Mitte sind das Gelenk; der Taster liegt fast in der Mitte darunter.
+  // why: Zwei Tasten 28 x 12,4 mm. Die Gelenkstege sitzen ganz außen und sind so dick wie die Taste, damit sie beim Drücken an der Seite nicht verkippt.
   sketch tasten on xy({H} mm) {{
-    a = rect(29.4 mm, 13.8 mm, center: [0, 10.2 mm], corner: 4.7 mm) - rect(28 mm, 12.4 mm, center: [0, 10.2 mm], corner: 4.0 mm) - repeat(rect(5 mm, 1.6 mm), at: [[-7 mm, 3.65 mm], [7 mm, 3.65 mm]])
-    b = rect(29.4 mm, 13.8 mm, center: [0, -10.2 mm], corner: 4.7 mm) - rect(28 mm, 12.4 mm, center: [0, -10.2 mm], corner: 4.0 mm) - repeat(rect(5 mm, 1.6 mm), at: [[-7 mm, -3.65 mm], [7 mm, -3.65 mm]])
-    schlitze = repeat(rect(0.7 mm, 2.9 mm), at: [[-9.85 mm, 2.25 mm], [-4.15 mm, 2.25 mm], [4.15 mm, 2.25 mm], [9.85 mm, 2.25 mm], [-9.85 mm, -2.25 mm], [-4.15 mm, -2.25 mm], [4.15 mm, -2.25 mm], [9.85 mm, -2.25 mm]])
-  }}
+{SCHL}  }}
   schlitz = cut(tasten, depth: 0.95 mm)
-  sketch gelenk on xy({DECKE+.3} mm) {{ g = repeat(rect(5.0 mm, 3.3 mm), at: [[-7 mm, 2.45 mm], [7 mm, 2.45 mm], [-7 mm, -2.45 mm], [7 mm, -2.45 mm]]) }}
-  gelenke = cut(gelenk, depth: 0.3 mm)
+  // why: Balken über die Tastenbreite, damit der Taster auch beim Drücken am Rand auslöst (Wunsch von David). Oben links ist er für den Kondensator ausgespart, in der Mitte flacher über dem Taster.
+  sketch balken_tief on xy({DECKE} mm) {{
+{BALK}  }}
+  balken = extrude(balken_tief, 1.2 mm, down: true)
+  sketch balken_flach on xy({DECKE} mm) {{ m = repeat(rect(6.8 mm, 4.3 mm), at: [[1.3 mm, 13.15 mm], [1.3 mm, -13.15 mm]]) }}
+  balken_mitte = extrude(balken_flach, 0.8 mm, down: true)
   sketch nasen on xy({DECKE} mm) {{ n = repeat(circle(d: 3.0 mm), at: [[{X0} mm, {SY} mm], [{X0} mm, -{SY} mm]]) }}
-  druecker = extrude(nasen, 0.85 mm, down: true)
+  druecker = extrude(nasen, 0.9 mm, down: true)
   // Anschläge: über dem Chip und an den linken Platinenecken; rechts hält die Wand
   sketch halt_chip on xy({DECKE} mm) {{ h = rect(2.4 mm, 1.4 mm, center: [15.0 mm, 0]) }}
   chiphalter = extrude(halt_chip, 0.35 mm, down: true)
@@ -90,7 +103,7 @@ open(D+'haube.part.txt','w').write(hb+fr)
 # --- Clip: Fuss in der Bodenplatte, Haken oben hinter der Haubenwand, Arm unten
 A=1.6; G=2.0; YE=-5.0; BC=9.0
 yb=16.4; ri=G/2; cz=-ri
-fuss=Polygon([(YE,0),(YE,.25),(YE-.65,.9),(YE,1.55),(YE,T),(15.6,T),(15.6,2.4),(17.1,3.9),(19.8,3.9),(WAND+.5,3.2),(WAND+.5,3.15),(WAND-.15,2.5),(WAND-.15,T),(26,T),(26,0)])
+fuss=Polygon([(YE,0),(YE,.25),(YE-.65,.9),(YE,1.55),(YE,T),(15.6,T),(15.6,2.4),(16.8,3.6),(20.1,3.6),(WAND+.5,3.2),(WAND+.5,3.15),(WAND-.15,2.5),(WAND-.15,T),(26,T),(26,0)])
 ring=Point(yb,cz).buffer(ri+A,quad_segs=40).difference(Point(yb,cz).buffer(ri,quad_segs=40)).intersection(box(yb,-9,30,.9))
 f=lambda y:-G+(G-.25)*min(max((yb-y)/(yb+6),0),1)**1.15
 inn=[(y,f(y)) for y in np.linspace(yb+.05,-6,50)]+[(-7.2,-.3),(-9,-.55),(-11,-1.0),(-14.0,-1.9)]
@@ -237,4 +250,4 @@ part "Federclip MY-2016-02" {{
 u="\n".join(f'  use {n} = part("{n}.part")' for n in ('haube','bodenplatte','clip','schraube_1','schraube_2','platine','zelle','kontakte'))
 j="\n".join(f'  joint {n}_sitz = fixed(haube.ursprung, {n}.ursprung, same_way: true)' for n in ('bodenplatte','clip','schraube_1','schraube_2','platine','zelle','kontakte'))
 open(D+'main.asm.txt','w').write(f'partdown 3\nassembly "Satzball Fernbedienung, flach mit Clip" {{\n{u}\n{j}\n}}\n')
-json.dump({"title":"Schrauben weiter innen","reason":"Die Schraubenköpfe lagen fast bündig mit der Verrundung. Schrauben jetzt mitmodelliert."},open(D+'change.json','w'),ensure_ascii=False)
+json.dump({"title":"Tasten mit Querbalken","reason":"Beim Drücken an der Seite verkippte die Taste, ohne den Taster auszulösen."},open(D+'change.json','w'),ensure_ascii=False)

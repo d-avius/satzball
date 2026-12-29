@@ -7,14 +7,19 @@ D='/tmp/flach/project/'
 import os
 HIER=os.path.dirname(os.path.abspath(__file__))
 UHR=Polygon(json.load(open(os.path.join(HIER,'uhr-umriss.json')))).buffer(0.75,quad_segs=32)
-BREIT=2.4                 # jede Haelfte um so viel nach aussen gerueckt, Rundungen bleiben gleich
-U=Polygon([(x+(BREIT if x>0 else -BREIT if x<0 else 0),y) for x,y in UHR.exterior.coords]).buffer(0)
-H=7.6; T=1.8; R=3.79      # Gesamthoehe, Bodenplatte (= Trennfuge), Kantenradius
+BREIT,HOCH=3.0,0.5                 # jede Haelfte um so viel nach aussen gerueckt, Rundungen bleiben gleich
+U=Polygon([(x+(BREIT if x>0 else -BREIT if x<0 else 0),y*(1+HOCH/21.75)) for x,y in UHR.exterior.coords]).buffer(0)
+H=8.6; T=1.8; R=4.29      # Gesamthoehe, Bodenplatte (= Trennfuge), Kantenradius
 DECKE=H-.9
-X0,SY=-2.6,12.6           # Taster
-CX,CZ=-9.7,2.5            # Zelle: Mitte, Unterseite
-BX,BB,BL=10.6,17.8,21.0   # Board: Mitte, Breite, Laenge
+X0,SY=-2.6,13.5           # Taster
+CX=-10.3                  # Mitte Zelle und Halter
+HZ=1.9; HH=5.08           # Halter Keystone 1058: Unterkante (offene Seite zur Bodenplatte), Hoehe laut Zeichnung
+BX,BB,BL=11.2,17.8,21.0   # Board: Mitte, Breite, Laenge
 BY=2.5                    # Board nach oben geschoben, damit die untere Taste nicht vorher auf der USB-Buchse aufsetzt (Masse aus dem Angebotsbild)
+HALTER=unary_union([Point(CX,0).buffer(11.18,quad_segs=48).intersection(box(CX-8,-12,CX+8,12)),box(CX-3.45,-14.2,CX+3.45,14.2)]).buffer(.6,quad_segs=8).buffer(-.6,quad_segs=8)
+HALTER=HALTER.union(Point(CX,0).buffer(.1)).buffer(0)
+ZELLE=Point(CX,0).buffer(10.0,quad_segs=48)
+FAHNEN=box(CX-1.75,-15.0,CX+1.75,15.0)   # am Halterende umgebogen, mit Loetstelle
 def spl(P,n=80):
   P=P.exterior; Q=[P.interpolate(i/n,normalized=True) for i in range(n)]
   return "spline(["+", ".join(f"[{q.x:.3f} mm, {q.y:.3f} mm]" for q in Q)+"])" 
@@ -35,13 +40,19 @@ def tasten(s,HB=5.0):
   t=[Polygon(p.exterior) for p in getattr(sl,'geoms',[sl]) if p.area>.1]; assert all(not p.interiors for p in sl.geoms); return [Polygon([(x,s*y) for x,y in p.exterior.coords]) for p in t]
 SCHL=''.join(f"    s{i} = {poly(p)}\n" for i,p in enumerate(tasten(1)+tasten(-1)))
 def balken():
-  k=rrect(28,12.4,10.2,4.0).buffer(-.3); q=k.intersection(box(-13.4,11,13.4,15.3))
-  m=box(X0-3.4,10,X0+3.4,20); oben=unten=q.difference(m)
-  return list(oben.geoms)+[Polygon([(x,-y) for x,y in p.exterior.coords]) for p in unten.geoms]
+  k=rrect(28,12.4,10.2,4.0).buffer(-.3)
+  t=k.intersection(unary_union([box(-13.4,14.6,X0-3.3,15.9),box(X0+3.3,11,13.4,15.4)])).difference(box(X0-3.4,10,X0+3.4,20))
+  return [q for s in(1,-1) for q in [Polygon([(x,s*y) for x,y in p.exterior.coords]) for p in t.geoms]]
 BALK=''.join(f"    b{i} = {poly(p)}\n" for i,p in enumerate(balken()))
-RT=.6; RX=[2.6*i for i in range(-3,4)]   # Rillentiefe, Lage
-SX,SYS=8.0,-16.85         # Schrauben
-WAND=20.0                 # innere Wand oben (gerade), dahinter die Nut fuer die Hakenleiste
+RT=.6; RX=[2.6*i for i in range(-2,3)]   # Rillentiefe, Lage
+SX,SYS=8.0,-16.95         # Schrauben
+WAND=20.5                 # innere Wand oben (gerade), dahinter die Nut fuer die Hakenleiste
+def poly2(L): return ' '.join(f'\n    e{i} = {poly(p)}' for i,p in enumerate(L))+'\n  '
+def eck(d): return box(-30,6.0,-15.25,20).intersection(U.buffer(-d)).difference(unary_union([HALTER.buffer(.35),ZELLE.buffer(.35),SLOT.buffer(.3)]))
+def eckp(d):
+  e=eck(d).buffer(-.5,quad_segs=8).buffer(.5,quad_segs=8).simplify(.01); e=max(getattr(e,'geoms',[e]),key=lambda q:q.area); return [e,Polygon([(x,-y) for x,y in e.exterior.coords])]
+ECK,ECKW=eckp(2.0),eckp(1.4)
+print('Eckpfosten',[(round(e.area,1),[round(v,1) for v in e.bounds]) for e in ECK])
 # --- Haube
 hb=f"""partdown 3
 part "Haube mit zwei Tasten" {{
@@ -51,45 +62,54 @@ part "Haube mit zwei Tasten" {{
 {RUND}  boden_ab = cut(below: xy({T} mm))
   // why: Der Innenraum ist ein gerader Topf ohne nach innen ragenden Rand, damit nichts in der Luft gedruckt wird
   // why: Zur Oberseite hin wird der Innenraum in Stufen enger, damit die Wand hinter der grossen Aussenrundung überall über 0,7 mm dick bleibt
-  sketch innen on xy({DECKE} mm) {{ r = {spl(U.buffer(-2.9))} }}
+  sketch innen on xy({DECKE} mm) {{ r = {spl(U.buffer(-3.0))} }}
   raum = cut(innen, depth: {DECKE-T:.2f} mm)
-  sketch innen_b on xy(6.3 mm) {{ r = {spl(U.buffer(-2.1))} }}
-  raum_b = cut(innen_b, depth: {6.3-T:.2f} mm)
-  sketch innen_c on xy(5.8 mm) {{ r = {spl(U.buffer(-1.6))} }}
-  raum_c = cut(innen_c, depth: {5.8-T:.2f} mm)
+  sketch innen_b on xy(7.4 mm) {{ r = {spl(U.buffer(-2.5))} }}
+  raum_b = cut(innen_b, depth: {7.4-T:.2f} mm)
+  sketch innen_d on xy(7.05 mm) {{ r = {spl(U.buffer(-2.1))} }}
+  raum_d = cut(innen_d, depth: {7.05-T:.2f} mm)
+  sketch innen_c on xy(6.5 mm) {{ r = {spl(U.buffer(-1.6))} }}
+  raum_c = cut(innen_c, depth: {6.5-T:.2f} mm)
   // why: Oben ist die Wand innen gerade. Die V-Nut darin hält die Hakenleiste des Clips; ihre Flanken haben 45 Grad und drucken ohne Stützen.
-  sketch wand on xy(5.8 mm) {{ r = rect(20 mm, 0.4 mm, center: [0, {WAND+.2} mm]) }}
-  wand_oben = extrude(wand, {5.8-T:.2f} mm, down: true)
+  sketch wand on xy(6.4 mm) {{ r = rect(20 mm, 0.4 mm, center: [0, {WAND+.2} mm]) }}
+  wand_oben = extrude(wand, {6.4-T:.2f} mm, down: true)
   sketch nut on yz(-9.5 mm) {{ r = polygon([[{WAND-.1} mm, 2.35 mm], [{WAND+.65} mm, 3.1 mm], [{WAND+.65} mm, 3.2 mm], [{WAND-.1} mm, 3.95 mm]]) }}
   hakennut = cut(nut, depth: -19 mm)
   // Zwei volle Schraubdome am unteren Rand
   // why: Die Schrauben sitzen so weit innen, dass die Köpfe ganz in der ebenen Rückseite versinken. Der Dom reicht dafür unter die Tastenkante; dort ist er 45 Grad abgeschrägt, damit die Taste frei bleibt und er ohne Stützen druckt.
-  sketch dome on xy({DECKE} mm) {{ d = repeat(rect(4.2 mm, 2.75 mm), at: [[-{SX} mm, -18.125 mm], [{SX} mm, -18.125 mm]]) }}
+  sketch dome on xy({DECKE} mm) {{ d = repeat(rect(4.2 mm, 3.05 mm), at: [[-{SX} mm, -18.275 mm], [{SX} mm, -18.275 mm]]) }}
   schraubdome = extrude(dome, {DECKE-2.5:.2f} mm, down: true)
-  sketch dome_b on xy(5.6 mm) {{ d = repeat(rect(4.2 mm, 3.75 mm), at: [[-{SX} mm, -18.625 mm], [{SX} mm, -18.625 mm]]) }}
-  schraubdome_b = extrude(dome_b, 3.1 mm, down: true)
-  sketch domfuss on yz({SX+2.1} mm) {{ d = polygon([[-18 mm, 2.5 mm], [-15.25 mm, 2.5 mm], [-15.25 mm, 4.7 mm], [-16.75 mm, 6.2 mm], [-18 mm, 6.2 mm]]) }}
+  sketch dome_b on xy(6.5 mm) {{ d = repeat(rect(4.2 mm, 4.15 mm), at: [[-{SX} mm, -18.825 mm], [{SX} mm, -18.825 mm]]) }}
+  schraubdome_b = extrude(dome_b, 4.0 mm, down: true)
+  sketch domfuss on yz({SX+2.1} mm) {{ d = polygon([[-18 mm, 2.5 mm], [-15.35 mm, 2.5 mm], [-15.35 mm, 4.7 mm], [-16.75 mm, 6.2 mm], [-18 mm, 6.2 mm]]) }}
   domfuss_a = extrude(domfuss, 4.2 mm, down: true)
-  sketch domfuss_l on yz(-{SX-2.1} mm) {{ d = polygon([[-18 mm, 2.5 mm], [-15.25 mm, 2.5 mm], [-15.25 mm, 4.7 mm], [-16.75 mm, 6.2 mm], [-18 mm, 6.2 mm]]) }}
+  sketch domfuss_l on yz(-{SX-2.1} mm) {{ d = polygon([[-18 mm, 2.5 mm], [-15.35 mm, 2.5 mm], [-15.35 mm, 4.7 mm], [-16.75 mm, 6.2 mm], [-18 mm, 6.2 mm]]) }}
   domfuss_b = extrude(domfuss_l, 4.2 mm, down: true)
   // why: Zwei Tasten 28 x 12,4 mm. Die Gelenkstege sitzen ganz außen und sind so dick wie die Taste, damit sie beim Drücken an der Seite nicht verkippt.
   sketch tasten on xy({H} mm) {{
 {SCHL}  }}
   schlitz = cut(tasten, depth: 0.95 mm)
-  // why: Balken über die Tastenbreite, damit der Taster auch beim Drücken am Rand auslöst (Wunsch von David). In der Mitte ist er flacher über dem Taster.
+  // why: Balken über die Tastenbreite, damit der Taster auch beim Drücken am Rand auslöst (Wunsch von David). Über dem Batteriehalter ist er bis an den Tastenrand ausgespart, über dem Taster sitzt eine runde Nase.
   sketch balken_tief on xy({DECKE} mm) {{
 {BALK}  }}
-  balken = extrude(balken_tief, 1.2 mm, down: true)
-  sketch balken_flach on xy({DECKE} mm) {{ m = repeat(rect(6.8 mm, 4.3 mm), at: [[{X0} mm, 13.15 mm], [{X0} mm, -13.15 mm]]) }}
-  balken_mitte = extrude(balken_flach, 0.5 mm, down: true)
-  // why: Sieben fühlbare Rillen auf der oberen Taste. Sie sind eingelassen, weil die Haube mit den Tasten nach unten druckt, und haben 45-Grad-Flanken, damit sie ohne Stützen und ohne breite Brücken drucken. Sie liegen nur über dem dicken Balken.
+  balken = extrude(balken_tief, {DECKE-6.2:.2f} mm, down: true)
+  sketch balken_flach on xy({DECKE} mm) {{ m = repeat(rect(6.8 mm, 4.4 mm), at: [[{X0} mm, 13.2 mm], [{X0} mm, -13.2 mm]]) }}
+  balken_mitte = extrude(balken_flach, {DECKE-6.5:.2f} mm, down: true)
+  sketch nasen on xy({DECKE} mm) {{ n = repeat(circle(d: 4.4 mm), at: [[{X0} mm, {SY} mm], [{X0} mm, -{SY} mm]]) }}
+  druecker = extrude(nasen, {DECKE-6.2:.2f} mm, down: true)
+  // why: Fünf fühlbare Rillen auf der oberen Taste. Sie sind eingelassen, weil die Haube mit den Tasten nach unten druckt, und haben 45-Grad-Flanken, damit sie ohne Stützen und ohne breite Brücken drucken. Sie liegen nur über dem dicken Balken.
   sketch rillen on xy({H} mm) {{ r = repeat(slot(from: [0, 12.2 mm], to: [0, 14.1 mm], width: 1.6 mm), at: [{', '.join(f'[{x:.1f} mm, 0]' for x in RX)}]) }}
   griffrillen = cut(rillen, depth: {RT} mm, draft: 45 deg)
-  // Anschläge zwischen den Tasten: links über der Zelle, rechts über dem Board
+  // Anschläge zwischen den Tasten: links über dem Batteriehalter, rechts über dem Board
   sketch halt_a on xy({DECKE} mm) {{ h = rect(4.0 mm, 1.4 mm, center: [{CX} mm, 0]) }}
-  halter_zelle = extrude(halt_a, 0.7 mm, down: true)
+  halter_zelle = extrude(halt_a, {DECKE-HZ-HH-.1:.2f} mm, down: true)
   sketch halt_b on xy({DECKE} mm) {{ h = rect(5.0 mm, 1.4 mm, center: [{BX} mm, 0]) }}
-  halter_board = extrude(halt_b, 2.3 mm, down: true)
+  halter_board = extrude(halt_b, {DECKE-4.4:.2f} mm, down: true)
+  // why: Zwei Eckpfosten halten den Batteriehalter an der linken Seite; sie stehen neben den Tasten und drucken ohne Stützen
+  sketch ecken_plan on xy({DECKE} mm) {{ {poly2(ECK)} }}
+  eckpfosten = extrude(ecken_plan, {DECKE-T-.15:.2f} mm, down: true)
+  sketch ecken_wand on xy(6.4 mm) {{ {poly2(ECKW)} }}
+  eckpfosten_wand = extrude(ecken_wand, {6.4-T-.15:.2f} mm, down: true)
   // why: 1,6 mm für selbstfurchende M2-Schrauben
   sketch kern on xy(2.0 mm) {{ k = repeat(circle(d: 1.6 mm), at: [[-{SX} mm, {SYS} mm], [{SX} mm, {SYS} mm]]) }}
   kernloch = cut(kern, depth: -2.75 mm)
@@ -101,7 +121,7 @@ open(D+'haube.part.txt','w').write(hb+fr)
 # --- Clip: Fuss in der Bodenplatte, Haken oben hinter der Haubenwand, Arm unten
 A=1.6; G=2.0; YE=-5.0; BC=9.0
 yb=16.4; ri=G/2; cz=-ri
-fuss=Polygon([(YE,0),(YE,.25),(YE-.65,.9),(YE,1.55),(YE,T),(15.9,T),(15.9,2.4),(17.1,3.6),(20.1,3.6),(WAND+.5,3.2),(WAND+.5,3.15),(WAND-.15,2.5),(WAND-.15,T),(26,T),(26,0)])
+fuss=Polygon([(YE,0),(YE,.25),(YE-.65,.9),(YE,1.55),(YE,T),(17.1,T),(17.1,2.4),(18.3,3.6),(20.6,3.6),(WAND+.5,3.2),(WAND+.5,3.15),(WAND-.15,2.5),(WAND-.15,T),(26,T),(26,0)])
 ring=Point(yb,cz).buffer(ri+A,quad_segs=40).difference(Point(yb,cz).buffer(ri,quad_segs=40)).intersection(box(yb,-9,30,.9))
 f=lambda y:-G+(G-.25)*min(max((yb-y)/(yb+6),0),1)**1.15
 inn=[(y,f(y)) for y in np.linspace(yb+.05,-6,50)]+[(-7.2,-.3),(-9,-.55),(-11,-1.0),(-14.0,-1.9)]
@@ -165,7 +185,7 @@ part "Bodenplatte" {{
   sketch federnut on yz(9.4 mm) {{ n = polygon([[{YE-c+.02:.2f} mm, 0.13 mm], [{YE-c-.75:.2f} mm, 0.9 mm], [{YE-c+.02:.2f} mm, 1.67 mm]]) }}
   nut_unten = cut(federnut, depth: 18.8 mm)
   // why: Verdickung unter den Schrauben, damit der Senkkopf Material hat; sie zentriert zugleich die Haube
-  sketch polster on xy({T} mm) {{ p = repeat(rect(4.2 mm, 4.0 mm, corner: 0.4 mm), at: [[-{SX} mm, -17.15 mm], [{SX} mm, -17.15 mm]]) }}
+  sketch polster on xy({T} mm) {{ p = repeat(rect(4.2 mm, 4.0 mm, corner: 0.4 mm), at: [[-{SX} mm, -17.25 mm], [{SX} mm, -17.25 mm]]) }}
   schraubpolster = extrude(polster, 0.6 mm)
   sketch loch on xy(2.4 mm) {{ l = repeat(circle(d: 2.3 mm), at: [[-{SX} mm, {SYS} mm], [{SX} mm, {SYS} mm]]) }}
   durchgang = cut(loch, depth: 2.4 mm)
@@ -198,38 +218,31 @@ part "Senkkopfschraube M2 x 4 ({n})" {{
 # --- Einsatz: Rahmen, der Zelle, Board, Taster und Diode festhaelt
 innen=U.buffer(-1.8,quad_segs=24)
 taster=[box(X0-3.3,s*SY-3.3,X0+3.3,s*SY+3.3) for s in(1,-1)]
-beine=[box(min(X0,X0+w*5.2),s*SY+w*s*2.25-.7,max(X0,X0+w*5.2),s*SY+w*s*2.25+.7) for s in(1,-1) for w in(1,-1)]
-frei=[Point(CX,0).buffer(10.25,quad_segs=48),box(CX-3.4,-13.2,CX+3.4,13.2),box(BX-BB/2-.2,BY-BL/2-.2,BX+BB/2+.3,BY+BL/2+.2),box(BX-4.8,BY-12.2,BX+4.8,BY-10),
-  box(-15.9,-16.1,-10.0,-13.9),box(-9.7,15.4,9.7,30),box(-SX-2.4,-30,-SX+2.4,-15.0),box(SX-2.4,-30,SX+2.4,-15.0)]+taster+beine
-# Boden 0,4 mm unter der Zelle: isoliert sie und verbindet den Rahmen zu einem Teil
-boden=unary_union([Point(CX,0).buffer(10.8,quad_segs=48),box(CX-3.9,-13.7,CX+3.9,13.7)]).intersection(innen).difference(unary_union(taster+beine+[frei[2]]))
-boden=boden.buffer(-.4,quad_segs=8).buffer(.4,quad_segs=8)
-ein=innen.difference(unary_union(frei)); ein=ein.buffer(-.36,quad_segs=8).buffer(.36,quad_segs=8)
-teile=sorted(getattr(ein,'geoms',[ein]),key=lambda q:-q.area); verb=unary_union(teile+[boden]); assert verb.geom_type=='Polygon' or max(g.area for g in verb.geoms)>.97*verb.area,[(g.area,g.bounds) for g in verb.geoms]
-print('Einsatz',[(round(q.area,1),[round(v,1) for v in q.bounds]) for q in teile])
-teile=[q.simplify(.01) for q in teile if q.area>3 and q.distance(boden)<.01 or q.area>60]; ein=unary_union(teile)
+beine=[box(X0,s*SY+q*2.25-.9,1.35,s*SY+q*2.25+.9) for s in(1,-1) for q in(1,-1)]  # beide rechten Beine, hochgebogen
+frei=[HALTER.buffer(.35),ZELLE.buffer(.25),FAHNEN.buffer(.4),box(BX-BB/2-.2,BY-BL/2-.2,BX+BB/2+.3,BY+BL/2+.2),box(BX-4.8,BY-12.2,BX+4.8,BY-10),box(-40,-40,-5.5,40),
+  box(4.0,-13.8,10.0,-11.6),box(-9.7,16.8,9.7,30),box(-SX-2.4,-30,-SX+2.4,-15.1),box(SX-2.4,-30,SX+2.4,-15.1)]+taster+beine
+ein=innen.difference(unary_union(frei)); ein=ein.buffer(-.34,quad_segs=8).buffer(.34,quad_segs=8)
+teile=sorted(getattr(ein,'geoms',[ein]),key=lambda q:-q.area); print('Einsatz',[(round(q.area,1),[round(v,1) for v in q.bounds]) for q in teile])
+teile=[teile[0].simplify(.01)]; ein=teile[0]
 def loch(P):
   t=poly(P)
   for i in P.interiors: t+=" - "+poly(Polygon(i))
   return t
-zapf=[Polygon(q.exterior).simplify(.01) for q in unary_union([box(sx*15.4,sy*11.6,sx*18.0,sy*14.6 if sx*sy<0 or sx<0 else 16.4) for sx in(1,-1) for sy in(1,-1)]).intersection(U.buffer(-3.1)).intersection(ein).buffer(-.3).buffer(.3).geoms]
+zapf=[Polygon(q.exterior).simplify(.01) for q in unary_union([box(15.4,sy*11.6,19.2,sy*14.6 if sy<0 else 16.6) for sx in(1,) for sy in(1,-1)]).intersection(U.buffer(-3.2)).intersection(ein).buffer(-.3).buffer(.3).geoms]
 print('Zapfen',[round(z.area,1) for z in zapf])
 open(D+'einsatz.part.txt','w').write(f'''partdown 3
 part "Einsatz (Halter für die Elektronik)" {{
   material "PETG" (density: 1270 kg/m3)
   color "#7f8a94"
   made by print(walls: 3, infill: 100)
-  // why: Hält Zelle, Board, Taster und Diode an ihrem Platz, ohne eigene Platine. Unten offen, die Teile liegen auf der Bodenplatte auf.
+  // why: Hält Board, Taster und Diode an ihrem Platz und den Batteriehalter von rechts, ohne eigene Platine. Unten offen, die Teile liegen auf der Bodenplatte auf.
   sketch rahmen on xy(1.9 mm) {{
 {chr(10).join(f'    r{i} = {loch(q)}' for i,q in enumerate(teile))} }}
   platte = extrude(rahmen, 2.5 mm)
-  // why: Der dünne Boden unter der Zelle isoliert sie und hält den Rahmen als ein Teil zusammen
-  sketch boden on xy(1.9 mm) {{ b = {poly(boden.simplify(.01))} }}
-  zellboden = extrude(boden, 0.4 mm)
-  // why: Vier Zapfen reichen bis unter die Haube und halten den Einsatz unten. Sie stehen neben den Tasten.
+  // why: Zwei Zapfen reichen bis unter die Haube und halten den Einsatz unten. Sie stehen neben den Tasten.
   sketch zapfen on xy(4.4 mm) {{
 '''+"".join(f"    z{i} = {poly(z)}\n" for i,z in enumerate(zapf))+f'''  }}
-  stuetzen = extrude(zapfen, 2.2 mm)
+  stuetzen = extrude(zapfen, {DECKE-.1-4.4:.2f} mm)
   frame print_bed = place(origin: [0, 0, 1.9 mm], z: [0, 0, -1])
 '''+fr)
 # --- Kaufteile
@@ -260,17 +273,35 @@ part "Super52840 (nRF52840-Board)" {{
   reset = extrude(t, 0.8 mm)
 '''+fr)
 open(D+'zelle.part.txt','w').write(f'''partdown 3
-part "Knopfzelle CR2032 mit Lötfahnen" {{
+part "Knopfzelle CR2032" {{
   material "Steel" (density: 7900 kg/m3)
   color "#c9ccd1"
   bought
-  // rough: Lage und Form der Lötfahnen vereinfacht, flach nach außen gebogen
-  sketch z on xy({CZ} mm) {{ o = circle(d: 20.0 mm, center: [{CX} mm, 0]) }}
+  // rough: Höhenlage im Halter geschätzt
+  sketch z on xy({HZ+.8:.2f} mm) {{ o = circle(d: 20.0 mm, center: [{CX} mm, 0]) }}
   zelle = extrude(z, 3.2 mm)
-  sketch m on xy({CZ-.2:.1f} mm) {{ o = rect(3.0 mm, 14.4 mm, center: [{CX} mm, 3.7 mm]) }}
-  minusfahne = extrude(m, 0.2 mm)
-  sketch p on xy({CZ+3.2} mm) {{ o = rect(3.0 mm, 14.4 mm, center: [{CX} mm, -3.7 mm]) }}
-  plusfahne = extrude(p, 0.2 mm)
+'''+fr)
+bl=HALTER.difference(Point(CX,0).buffer(10.135,quad_segs=48))
+open(D+'halter.part.txt','w').write(f'''partdown 3
+part "Batteriehalter Keystone 1058" {{
+  material "PPS" (density: 1600 kg/m3)
+  color "#cdb98f"
+  bought
+  designation "Keystone 1058"
+  // rough: Umriss nach der Herstellerzeichnung, Federn vereinfacht; offene Seite zeigt zur Bodenplatte
+  sketch o on xy({HZ+HH:.2f} mm) {{ o = {poly(HALTER)} }}
+  boden = extrude(o, 1.0 mm, down: true)
+  sketch w on xy({HZ+HH-.9:.2f} mm) {{ {poly2([p.buffer(-.02).simplify(.01) for p in bl.geoms if p.area>1])} }}
+  wand = extrude(w, {HH-.9:.2f} mm, down: true)
+'''+fr)
+open(D+'fahnen.part.txt','w').write(f'''partdown 3
+part "Lötfahnen des Halters" {{
+  material "Phosphor bronze" (density: 8800 kg/m3)
+  color "#d8b24a"
+  bought
+  // why: Die Fahnen sind an der Stirnseite des Halters umgebogen, damit sie nicht unter der Taste liegen
+  sketch f on xy({HZ+HH:.2f} mm) {{ o = repeat(rect(3.5 mm, 0.18 mm), at: [[{CX} mm, 14.3 mm], [{CX} mm, -14.3 mm]]) }}
+  fahnen = extrude(f, 1.9 mm, down: true)
 '''+fr)
 for n,s in(('oben',1),('unten',-1)):
   y=s*SY
@@ -285,19 +316,18 @@ part "Taster 6 x 6 x 4,3 ({n})" {{
   knopf = extrude(k, 0.8 mm)
   sketch q on xy(5.3 mm) {{ o = repeat(circle(d: 0.8 mm), at: [{', '.join(f'[{X0+a*2.15:.2f} mm, {y+c_*2.15:.2f} mm]' for a in (1,-1) for c_ in (1,-1))}]) }}
   nieten = extrude(q, 0.5 mm)
-  // Genutzt werden zwei schräg gegenüberliegende Beine, flach nach außen gebogen; die anderen zwei sind abgeknipst
-  sketch b on xy(2.0 mm) {{ a = rect(2.1 mm, 0.7 mm, center: [{X0-3.9} mm, {y-s*2.25} mm])
-    b = rect(2.1 mm, 0.7 mm, center: [{X0+3.9} mm, {y+s*2.25} mm]) }}
-  beine = extrude(b, 0.3 mm)
+  // Genutzt werden die beiden rechten Beine, am Gehäuse hochgebogen; die linken sind abgeknipst
+  sketch b on xy(1.9 mm) {{ a = repeat(rect(0.3 mm, 0.7 mm), at: [[{X0+3.3} mm, {y-2.25} mm], [{X0+3.3} mm, {y+2.25} mm]]) }}
+  beine = extrude(b, 2.0 mm)
 '''+fr)
 open(D+'diode.part.txt','w').write(f'''partdown 3
 part "Diode BAT85" {{
   material "Glass" (density: 2500 kg/m3)
   color "#c8742e"
   bought
-  sketch d on yz(-14.9 mm) {{ o = circle(d: 1.9 mm, center: [-15.0 mm, 2.8 mm]) }}
+  sketch d on yz(5.05 mm) {{ o = circle(d: 1.9 mm, center: [-12.7 mm, 2.8 mm]) }}
   koerper = extrude(d, 3.9 mm)
-  sketch w on yz(-15.6 mm) {{ o = circle(d: 0.5 mm, center: [-15.0 mm, 2.8 mm]) }}
+  sketch w on yz(4.3 mm) {{ o = circle(d: 0.5 mm, center: [-12.7 mm, 2.8 mm]) }}
   draht = extrude(w, 5.3 mm)
 '''+fr)
 open(D+'kondensator.part.txt','w').write(f'''partdown 3
@@ -308,8 +338,8 @@ part "Kondensator 100 µF (1206)" {{
   sketch k on xy(2.9 mm) {{ o = rect(1.6 mm, 3.2 mm, center: [{xl+.9:.2f} mm, {BY-3.81:.2f} mm]) }}
   koerper = extrude(k, 1.6 mm)
 '''+fr)
-NAMEN=('haube','bodenplatte','clip','einsatz','schraube_1','schraube_2','board','zelle','taster_oben','taster_unten','diode','kondensator')
+NAMEN=('haube','bodenplatte','clip','einsatz','schraube_1','schraube_2','board','halter','fahnen','zelle','taster_oben','taster_unten','diode','kondensator')
 u="\n".join(f'  use {n} = part("{n}.part")' for n in NAMEN)
 j="\n".join(f'  joint {n}_sitz = fixed(haube.ursprung, {n}.ursprung, same_way: true)' for n in NAMEN[1:])
 open(D+'main.asm.txt','w').write(f'partdown 3\nassembly "Satzball Fernbedienung, flach mit Clip" {{\n{u}\n{j}\n}}\n')
-json.dump({"title":"Umbau auf Super52840","reason":"Neues Funkmodul mit USB-Buchse, freie Verdrahtung statt eigener Platine."},open(D+'change.json','w'),ensure_ascii=False)
+json.dump({"title":"Steckbarer Batteriehalter","reason":"Zellwechsel ohne Löten."},open(D+'change.json','w'),ensure_ascii=False)
